@@ -148,9 +148,11 @@ Vorschlag, **ausdrücklich zur Entscheidung**:
 | 6a | KI-Kern, Pflege | Gemeinsames Repo, in beiden Projekten als Untermodul mit fester Version eingebunden; die installierte App liefert es mit |
 | 6b | KI-Kern, Ausbau | Dieser Strang baut Medienverwaltung, Bild-Eingabe, JSON-Modus, Zeitlimit und später `generateImage` im Kern-Repo; AIUIheinz bindet danach ein |
 | 6c | Test-Adapter | Die Direktanbindung an Gemini bleibt nur als Adapter im Kern (für Tests) |
-| 7 | Medien | Liste 480 px, Detail größer (Vorschlag 1600 px, noch zu bestätigen), Original **optional pro Foto** behalten |
+| 7 | Medien | Liste 480 px, Detail **1600 px** (bestätigt), Original **optional pro Foto** behalten (sinnvoll für Fotos von Datenblättern, Etiketten, Zetteln); keine 3200-px-Fassung. Größen sind Schätzwerte: 480 px ca. 30–60 KB, 1600 px ca. 250–500 KB |
 | 8 | Datenmodell | Relational entwerfen (Ids und Verweise statt eingebetteter Kopien), Backend zunächst IndexedDB, SQLite später möglich |
 | 9 | Release v0.1 | Pflicht: Module, Speicherschicht mit getrennten Medien, KI-Kern. Nicht Pflicht: Scanner-Engine, Labor, LiteRT, Wissensdatenbank, SQLite, Termdatenbank |
 | 10 | Branch | Phase 3 auf neuem Branch `fundament/module`; `fundament/phase1` bleibt die Dokumentation |
 
-**Noch zu klären (kein Beschluss):** Name und Ort des gemeinsamen Kern-Repos (z. B. `PythonHeinz/heinz-kern`); Detailgröße der Fotos (1600 px als Vorschlag); Reihenfolge von Phase 3b bis 3d im Einzelnen; ob die Termdatenbank zugleich als Wissensbasis für die Scanner dient.
+**Kern-Repo:** `PythonHeinz/heinz-kern` (privat, angelegt vom Entwickler am 30.11.2026, enthält nur den ersten Commit mit README).
+
+**Noch zu klären (kein Beschluss):** Reihenfolge von Phase 3b bis 3d im Einzelnen; ob die Termdatenbank zugleich als Wissensbasis für die Scanner dient.
