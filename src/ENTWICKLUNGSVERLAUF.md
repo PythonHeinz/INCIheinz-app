@@ -554,3 +554,8 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - Neuer Strang `INCIheinz-Fundament` (Auftrag `AUFTRAG_FUNDAMENT.md`, Register in `STAND.md`): Phase 1 Bestandsaufnahme ohne Codeänderung (`src/FUNDAMENT_INVENTUR.md`), Phase 2 Entscheidungen (Build ja/nein, Aufteilung Kern/Fachlogik, Pflege des gemeinsamen KI-Kerns), Phase 3 Umbau, Phase 4 KI-Schicht und Bildgenerierung. Gearbeitet wird auf einem Arbeitsbranch, `main` und GitHub Pages bleiben bis zur Freigabe unverändert.
 - Eigene Domain bleibt in der Planung (kein Beschluss).
 
+
+## Fundament Phase 1: Bestandsaufnahme (30.11.2026, Chat „INCIheinz-Fundament“, nur Dokument, kein App-Code)
+- Neu `src/FUNDAMENT_INVENTUR.md` auf dem Arbeitsbranch `fundament/phase1` (`main` und GitHub Pages unverändert). Inhalt: Build-Kette (Stufen, tote Patchskripte `patch.py` bis `patch5.py`), 75 mehrfach deklarierte oder umhüllte Funktionen mit Ketten, globaler Zustand (`S`, `Q`, `R` u. a.), Service Worker, Update-Wege, Katalog, OCR, Vergleich `kiCall` mit `lib/providers.js` aus AIUIheinz samt Schnittstellenentwurf, Risiken und Fragen für Phase 2.
+- Befunde mit Folgen: Bildgenerierung ist in AIUIheinz nur als Daten in `capabilities.json` beschrieben, kein Aufrufcode gefunden; 245 Handlernamen stehen als `onclick`-Text im erzeugten HTML; 81 Testdateien rufen globale Funktionen direkt über `page.evaluate` auf; der Service Worker hat einen festen Cache-Namen (Mischstand bei mehreren Dateien möglich).
+- Zahlen stammen aus Textsuch-Skripten (Heuristik, siehe Dokument). Regression nicht gelaufen, weil kein App-Code geändert wurde.
