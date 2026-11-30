@@ -568,3 +568,9 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 ## Fundament: Konzept freigegeben, Beschlüsse (30.11.2026, Chat „INCIheinz-Fundament“, nur Dokument, kein App-Code)
 - `src/KONZEPT_FUNDAMENT.md` freigegeben, Abschnitt 11 hält die zehn Beschlüsse fest: ohne Build, Brücke für Handler, Katalog als Datei, Schlüssel mit Termdatenbank als eigener Schritt nach dem Umbau, gemeinsames Kern-Repo als Untermodul (Ausbau und Test-Adapter im Kern durch diesen Strang), Medien mit Original optional, relationales Datenmodell auf IndexedDB, v0.1 ohne Scanner und Labor, neuer Branch `fundament/module` für Phase 3.
 - Noch nichts gebaut. Offen: Name und Ort des Kern-Repos, Detailgröße der Fotos.
+
+## Fundament Phase 3a: Prüfskripte und Ausgangsmessung (30.11.2026, Chat „INCIheinz-Fundament“, Branch `fundament/module`, kein App-Code)
+- Neu `src/proto/werkzeuge/`: `inventur.py` (Ketten, Globale, Handler, Testnamen), `regression.py` (Tests t83 bis t136 parallel, Vergleich mit Ausgangsausgaben), `basis_2026-11-30.json`, `golden_2026-11-30/` (54 Ausgaben), `README.md`.
+- Ausgangswerte (Skript, zählt auch Namen aus der Vorlage): 108 Namen mit Kette, 18 mehrfach deklariert, 93 umhüllt, 156 Umhüllungen; längste `artikel` (12), `sheetMehr` (8); 133 globale `let`/`var`, 48 von mehreren Dateien beschrieben; 271 Handlernamen; 82 Testdateien mit `evaluate`, 41 verschiedene Funktionsnamen. Die Zahlen aus `FUNDAMENT_INVENTUR.md` waren Untergrenzen.
+- Regression im Chat-Container: 54 Tests, keine Auffälligkeit; 9 Tests geben `ok N bad 0` aus (118 Einzelprüfungen), die anderen nur Werte, deshalb der Vergleich mit den gespeicherten Ausgaben. Zwei Tests (t89, t90) haben Zufalls-Ids, werden maskiert. Der Build ist bis auf den Zeitstempel identisch mit `index.html` im Repo.
+- Nicht am Gerät geprüft, nur Playwright im Container.
