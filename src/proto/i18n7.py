@@ -1357,3 +1357,18 @@ P7.extend([
 (r"^Alternativen für (.*)$",r"Alternatives for \1",r"Alternativas para \1"),
 (r"^(\d+) eingetragen$",r"\1 entered",r"\1 introducidas"),
 ])
+N7.update({
+"App":("App","App"),
+"Nach Update suchen":("Check for update","Buscar actualización"),
+"Prüfe …":("Checking …","Comprobando …"),
+"Jetzt aktualisieren":("Update now","Actualizar ahora"),
+"Aktualisiere …":("Updating …","Actualizando …"),
+"Updates gibt es nur in der installierten App, nicht in der Vorschau.":("Updates only work in the installed app, not in the preview.","Las actualizaciones solo funcionan en la app instalada, no en la vista previa."),
+"Keine Internetverbindung. Prüfe die Verbindung und versuche es noch einmal.":("No internet connection. Check the connection and try again.","Sin conexión a internet. Comprueba la conexión e inténtalo de nuevo."),
+"Prüfung nicht möglich. Bist du online?":("Check not possible. Are you online?","No se pudo comprobar. ¿Estás conectado?"),
+})
+P7.extend([
+(r"^Version vom (.*)$",r"Version from \1",r"Versión del \1"),
+(r"^Aktuell\. Du hast die neueste Version vom (.*)\.$",r"Up to date. You have the latest version from \1.",r"Actualizada. Tienes la versión más reciente del \1."),
+(r"^Neue Version vom (.*) gefunden\.$",r"New version from \1 found.",r"Nueva versión del \1 encontrada."),
+])

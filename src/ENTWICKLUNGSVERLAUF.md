@@ -540,3 +540,10 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - Arbeitsorte klargestellt: Gearbeitet und gepusht wird im angehängten Repo, die PC-Kopie `repo/` ist nur lesbar und wird per `git pull` aktualisiert.
 - Zuordnung der bisherigen Chat-Titel zu Strängen: Projektdokument `claude/chat-namen.md`.
 - Dokumente zusammengeführt: Die Ordnerfassung dieser Datei enthielt die Abschnitte Bestand/Testbestand Sonja bis Import-Entwurf, das Repo die ausführlichen Alternativen-Abschnitte; beide sind jetzt in einer Fassung vereint (Sicherung der alten Ordnerfassung in `archiv/`).
+
+## Knopf „Nach Update suchen“ im Mehr-Menü (30.11.2026, Chat „INCIheinz“ Root)
+- Anlass: Der Auto-Update-Balken erscheint nur bei neuer Version; der Entwickler wollte per Tipp prüfen können, ob die App mit GitHub aktualisiert ist (Vorbild: Update-Pille im Heinz Dashboard, hier im INCIheinz-Design statt LED-Schrift).
+- Neu `src/proto/js55.js` (in `patch7.py` nach js54): `upd55Row`, `upd55Go`, `upd55Ver`, `upd55Fmt`; umhüllt `sheetMehr` und hängt am Ende den Abschnitt „App“ mit grüner Pille und Statuszeile an (Lager und Rezeptbuch). Vergleich der Meta `inci-build` mit `index.html?u=…` (no-store), wie `chkUpd` in js14. Ergebnis: „Aktuell. Du hast die neueste Version vom …“, „Neue Version vom … gefunden“ (Knopf wird „Jetzt aktualisieren“, schreibt die neue Seite in den Cache und lädt neu), Fehlertext offline/Serverfehler, Hinweis in der Vorschau (file://). Stile `.upd55*` in `css18.css`, EN/ES in `i18n7.py` (N7 und drei P7-Regeln).
+- Der Auto-Balken (`showUpd`/`chkUpd`) bleibt unverändert. Die angezeigte Zeit ist die Build-Zeit des Containers, nicht unbedingt die Ortszeit.
+- Test `src/tests/t136.js` (lokaler http-Server): gleiche Version, simulierte neuere Version mit Neuladen, Serverfehler, Englisch, Rezeptbuch-Menü. Regression t83 bis t135 ohne Fehler. Landkarte ergänzt.
+
