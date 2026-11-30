@@ -1,6 +1,6 @@
-# INCIheinz – Konzept Fundament (Entwurf)
+# INCIheinz – Konzept Fundament
 
-Strang `INCIheinz-Fundament`, 30.11.2026. **Entwurf zur Freigabe**, es wird nichts gebaut, bis der Entwickler ihn freigibt. Grundlage: `src/FUNDAMENT_INVENTUR.md` (Bestand), Beschreibungen des Entwicklers im Chat vom 30.11.2026. Aussagen über AIUIheinz stammen aus dessen Repo-Dokumenten und sind nicht am Gerät geprüft.
+Strang `INCIheinz-Fundament`, 30.11.2026. **Freigegeben am 30.11.2026 vom Entwickler** mit den Beschlüssen aus Abschnitt 11. Gebaut wird erst mit Phase 3 auf dem Branch `fundament/module`. Grundlage: `src/FUNDAMENT_INVENTUR.md` (Bestand), Beschreibungen des Entwicklers im Chat vom 30.11.2026. Aussagen über AIUIheinz stammen aus dessen Repo-Dokumenten und sind nicht am Gerät geprüft.
 
 ## 1 Ziel und Leitsätze
 
@@ -105,7 +105,9 @@ Ein **Scanner** ist ein Datensatz, kein Code. Er beschreibt, wie aus einer Einga
 | 3a | Prüfskripte (Ketten, Zustand, Handler), Brücke für Tests vorbereiten | Messwerte, nichts ändert sich |
 | 3b | Datenmodell als Dokument festhalten, Speicherschicht dahinter, Medien getrennt | gleiche Bedienung, kleinere Schreibvorgänge |
 | 3c | Umbau in Module von den Verbrauchern zu den Bibliotheken, Ketten zu endgültigen Fassungen | Modulgraph ohne Kreise, Regression grün |
+| 3d | Katalog als Datei laden, Service-Worker-Cache an die Version koppeln | eine Katalogquelle, kein Mischstand |
 | 4 | KI-Kern einbinden (Kopie/Untermodul), `kiRaw` auf Kern, Direktanbindung nur für Tests | gleiche Funktionen über den Kern |
+| 4b | Termdatenbank und Schlüssel statt Textersetzung (eigener Schritt, vor den Scannern) | konsistente Terminologie je Sprache |
 | 5 | Scanner-Engine, erste zwei Scanner (Rezept, Rohstoff) überführen | gleiches Ergebnis wie heute, aber aus Datensatz |
 | 6 | Hub-Labor (eigener Auftrag im AIUIheinz-Projekt), Konfigurationsexport/-import | Testen im Labor, Übernahme in die App |
 
@@ -134,15 +136,21 @@ Vorschlag, **ausdrücklich zur Entscheidung**:
 5. **Umfang:** Das Labor und die Scanner-Idee sind groß. Sie werden an zwei Scannern bewiesen und nicht vorher verallgemeinert.
 6. **LiteRT aus dem Browser:** Erreichbarkeit, Browser-Regeln (gemischte Inhalte, CORS) und Modellqualität sind ungeprüft.
 
-## 11 Offene Entscheidungen (für den Entwickler)
+## 11 Beschlüsse des Entwicklers (30.11.2026)
 
-1. Konzept so freigeben (Schichten, Scanner als Datensatz, zwei Hüllen)?
-2. **Build:** reine ES-Module ohne Build (wie AIUIheinz) oder optionaler Bündelschritt für den Store?
-3. **Handler:** erst Brücke (global lassen) oder gleich `data-click` mit Aktionstabelle?
-4. **Katalog:** weiter eingebettet oder als geladene Datei?
-5. **Übersetzung:** DOM-Textersetzung beibehalten (kein Teil des Umbaus)?
-6. **KI-Kern:** Kopie, Untermodul oder gemeinsames Repo? Wer baut `generateImage` und die Medienverwaltung zuerst? Soll die Direktanbindung für Tests im Kern oder in INCIheinz liegen?
-7. **Medien:** Obergrenze der Detailgröße, Original optional behalten?
-8. **SQLite:** Datenmodell schon relational entwerfen (Vorschlag: ja, nur als Modell, Backend bleibt IndexedDB)?
-9. **v0.1-Umfang** wie in Abschnitt 8?
-10. **Arbeitsbranch** für Phase 3: `fundament/phase1` weiterverwenden oder neuer Branch?
+| Nr. | Thema | Beschluss |
+|---|---|---|
+| 1 | Konzept | Grundform gilt: Schichten, Scanner als Datensatz, zwei Hüllen mit denselben Modulen, kein Klon |
+| 2 | Build | Ohne Build (ES-Module, über http). Bündelschritt erst später, etwa für den Store |
+| 3 | Handler | Zuerst Brücke (Funktionen bleiben global erreichbar über `window`), Umstellung auf `data-click` später |
+| 4 | Katalog | Als Datei laden (eine Quelle `katalog.json`), nicht mehr eingebettet |
+| 5 | Übersetzung | Schlüssel mit Termdatenbank (Terminologie ist bei Rohstoffen und Rezepten sensibel), aber als **eigener Schritt nach dem Modulumbau und vor den Scannern**; bis dahin bleibt die Textersetzung |
+| 6a | KI-Kern, Pflege | Gemeinsames Repo, in beiden Projekten als Untermodul mit fester Version eingebunden; die installierte App liefert es mit |
+| 6b | KI-Kern, Ausbau | Dieser Strang baut Medienverwaltung, Bild-Eingabe, JSON-Modus, Zeitlimit und später `generateImage` im Kern-Repo; AIUIheinz bindet danach ein |
+| 6c | Test-Adapter | Die Direktanbindung an Gemini bleibt nur als Adapter im Kern (für Tests) |
+| 7 | Medien | Liste 480 px, Detail größer (Vorschlag 1600 px, noch zu bestätigen), Original **optional pro Foto** behalten |
+| 8 | Datenmodell | Relational entwerfen (Ids und Verweise statt eingebetteter Kopien), Backend zunächst IndexedDB, SQLite später möglich |
+| 9 | Release v0.1 | Pflicht: Module, Speicherschicht mit getrennten Medien, KI-Kern. Nicht Pflicht: Scanner-Engine, Labor, LiteRT, Wissensdatenbank, SQLite, Termdatenbank |
+| 10 | Branch | Phase 3 auf neuem Branch `fundament/module`; `fundament/phase1` bleibt die Dokumentation |
+
+**Noch zu klären (kein Beschluss):** Name und Ort des gemeinsamen Kern-Repos (z. B. `PythonHeinz/heinz-kern`); Detailgröße der Fotos (1600 px als Vorschlag); Reihenfolge von Phase 3b bis 3d im Einzelnen; ob die Termdatenbank zugleich als Wissensbasis für die Scanner dient.

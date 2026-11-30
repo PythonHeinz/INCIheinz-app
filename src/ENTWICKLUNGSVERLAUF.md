@@ -564,3 +564,7 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - Neu `src/KONZEPT_FUNDAMENT.md` (Entwurf zur Freigabe) auf `fundament/phase1`. Richtung des Entwicklers: Werkzeugkasten aus gemeinsamen Modulen, Labor im Hub und installierbare, vom Hub unabhängige INCIheinz als zwei Hüllen derselben Module (kein Klon); Scanner als Datensatz (Eingabe, Prompt, Schema, Prüfung, Zuordnung); KI-Kern mit der App ausgeliefert, Apps sprechen nur mit dem Kern, Direktanbindung nur für Tests; Datenmodell zuerst unabhängig vom Speicher, Speicherschicht mit austauschbarem Backend (IndexedDB heute, SQLite offen), Medien getrennt.
 - Befund: AIUIheinz hat den Medienspeicher nur reserviert (leerer Objektspeicher `media`), die Bildverwaltung ist dort noch nicht gebaut.
 - Nichts gebaut, keine Entscheidung ohne Freigabe; Fragen in Abschnitt 11 des Konzepts.
+
+## Fundament: Konzept freigegeben, Beschlüsse (30.11.2026, Chat „INCIheinz-Fundament“, nur Dokument, kein App-Code)
+- `src/KONZEPT_FUNDAMENT.md` freigegeben, Abschnitt 11 hält die zehn Beschlüsse fest: ohne Build, Brücke für Handler, Katalog als Datei, Schlüssel mit Termdatenbank als eigener Schritt nach dem Umbau, gemeinsames Kern-Repo als Untermodul (Ausbau und Test-Adapter im Kern durch diesen Strang), Medien mit Original optional, relationales Datenmodell auf IndexedDB, v0.1 ohne Scanner und Labor, neuer Branch `fundament/module` für Phase 3.
+- Noch nichts gebaut. Offen: Name und Ort des Kern-Repos, Detailgröße der Fotos.
