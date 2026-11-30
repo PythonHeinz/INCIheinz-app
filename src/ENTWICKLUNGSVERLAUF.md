@@ -574,3 +574,7 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - Ausgangswerte (Skript, zählt auch Namen aus der Vorlage): 108 Namen mit Kette, 18 mehrfach deklariert, 93 umhüllt, 156 Umhüllungen; längste `artikel` (12), `sheetMehr` (8); 133 globale `let`/`var`, 48 von mehreren Dateien beschrieben; 271 Handlernamen; 82 Testdateien mit `evaluate`, 41 verschiedene Funktionsnamen. Die Zahlen aus `FUNDAMENT_INVENTUR.md` waren Untergrenzen.
 - Regression im Chat-Container: 54 Tests, keine Auffälligkeit; 9 Tests geben `ok N bad 0` aus (118 Einzelprüfungen), die anderen nur Werte, deshalb der Vergleich mit den gespeicherten Ausgaben. Zwei Tests (t89, t90) haben Zufalls-Ids, werden maskiert. Der Build ist bis auf den Zeitstempel identisch mit `index.html` im Repo.
 - Nicht am Gerät geprüft, nur Playwright im Container.
+
+## 2026-11-30 – INCIheinz-Fundament, Phase 3b-1 (Datenmodell)
+- Neu: `src/proto/werkzeuge/datenmodell_messen.js` (zählt Sammlungen/Felder/Verweise/Fotos im geladenen Zustand), `src/DATENMODELL.md` (Ist-Zustand + relationale Sicht + offene Punkte). Kein App-Code geändert, keine Daten migriert.
+- Befund: Zutat→Rohstoff per Id sauber (192/192 gültig); Orte und Lieferanten nur per Name; Fotos als Base64 im Zustand (Testbestand ohne Fotos).
