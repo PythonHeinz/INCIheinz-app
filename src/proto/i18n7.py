@@ -1361,6 +1361,8 @@ N7.update({
 "App":("App","App"),
 "Neuer Speicher (Test)":("New storage (test)","Nuevo almacenamiento (prueba)"),
 "Aus: nur in der installierten App":("Off: only in the installed app","Desactivado: solo en la app instalada"),
+"Beim Start aus dem neuen Speicher gelesen.":("Read from the new storage at startup.","Leído del nuevo almacenamiento al iniciar."),
+"Beim Start aus dem alten Speicher gelesen.":("Read from the old storage at startup.","Leído del almacenamiento antiguo al iniciar."),
 "Noch nicht geprüft":("Not checked yet","Aún sin comprobar"),
 "Wird geprüft …":("Checking …","Comprobando …"),
 "In Ordnung. Dein Bestand ist doppelt gespeichert.":("OK. Your data is stored twice.","Correcto. Tus datos están guardados dos veces."),

@@ -598,3 +598,10 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - i18n: sechs neue Texte (EN/ES) in `i18n7.py`. Tests: `t139` (+ Golden). `regression.py` maskiert Datum/Build-Kennung bei t110 und t136.
 - Prüfung: Regression t83–t139 ohne Befund (57). Inventur: +1 umhüllter Name (save), +1 Umhüllung (sheetMehr).
 - Fallstrick: neuer Test fürs Mehr-Menü muss auf `SP56.st==='ok'` warten (Hintergrundlauf).
+
+## 2026-12-01 – INCIheinz-Fundament, Phase 3b-3b (Start liest aus neuem Speicher, mit Rückfall)
+- `js56.js`: `sp56Pick(v)` wird über eine Textersetzung in `load()` eingehängt (`if(v)S=v` → `if(v)S=await sp56Pick(v)`, patch7.py). Stimmt der Fingerabdruck des alten Datensatzes mit dem beim letzten erfolgreichen Spiegeln gespeicherten überein und liefert `exportAlt()` denselben Fingerabdruck, wird `S` aus dem neuen Speicher gelesen, sonst aus dem alten (Status im Mehr-Menü: „Beim Start aus dem neuen/alten Speicher gelesen“). Der alte Datensatz wird weiter bei jedem Speichern geschrieben (Rückweg).
+- `lib/speicher.js`: `fingerabdruck()`; `exportAlt` überspringt alle Einstellungen mit führendem `_` (Fund beim Test: `_fp` landete sonst in `S`).
+- Test `t140` (Neustart: neu / Änderung vor Spiegelung: alt / danach neu / Fingerabdruck fehlt: alt). `regression.py`: Maske für Zufalls-Ids robuster (t89 war sporadisch auffällig).
+- Prüfung: Regression t83–t140 ohne Befund (58, dreimal wiederholt).
+- Offen vor Veröffentlichung: Handy-Test (Backup vorher); `lib/` und `index.html` in die Repo-Wurzel; Fotos bleiben vorerst in `S` (3b-3c).

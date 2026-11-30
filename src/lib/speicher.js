@@ -115,7 +115,7 @@ async function exportAlt(sp){
   if(vorh.includes('tm')){S.tm={};(await sp.alle('tm')).forEach(a=>S.tm[a.k]=sauber(a,['k','_pos']))}
   if(vorh.includes('orte'))S.orte=(await sp.alle('orte')).filter(o=>!o._impl).map(o=>o.name);
   if(vorh.includes('lief')){S.lief={};(await sp.alle('lieferanten')).filter(l=>!l._impl).forEach(l=>S.lief[l.name]=sauber(l,['k','_pos','name','_impl']))}
-  for(const e of await sp.alle('einstellungen')){if(e.k==='_vorhanden'||e.k.startsWith('_x_'))continue;S[e.k]=e.v}
+  for(const e of await sp.alle('einstellungen')){if(e.k.startsWith('_'))continue;S[e.k]=e.v}
   return S}
 
 /* Kennzahlen zum Vergleich vor/nach der Umstellung: Anzahlen, Summe total, gültige Zutaten-Verweise. */
@@ -123,6 +123,7 @@ export function kennzahlen(S){const ids=new Set((S.items||[]).map(i=>i.id));let 
   (S.rez||[]).forEach(r=>(r.vers||[]).forEach(v=>((v.d&&v.d.phasen)||[]).forEach(p=>(p.z||[]).forEach(x=>{z++;if(x.item&&ids.has(x.item))zg++}))));
   (S.items||[]).forEach(i=>{if(istBild(i.foto))fotos++});
   return {items:(S.items||[]).length,rez:(S.rez||[]).length,zutaten:z,zutatenGueltig:zg,total:(S.items||[]).reduce((a,i)=>a+(+i.total||0),0),fotos,orte:(S.orte||[]).length,lief:Object.keys(S.lief||{}).length}}
+export function fingerabdruck(S){return hash(kanonisch(S))}
 export function kanonisch(o){return JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v)}
 
 async function pruefen(sp,S){const E=await exportAlt(sp);const a=kennzahlen(S),b=kennzahlen(E);

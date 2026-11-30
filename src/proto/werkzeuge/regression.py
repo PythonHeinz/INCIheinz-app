@@ -34,7 +34,8 @@ def nummern(von, bis):
 DATUMTESTS = {110, 136}   # Ausgaben enthalten Tages-/Build-Datum
 
 def maske(text):
-    return re.sub(r'\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{7}\b', 'ID', text)
+    text = re.sub(r'\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{7}\b', 'ID', text)
+    return re.sub(r'"[a-z0-9]{7}"', '"ID"', text)   # auch reine Buchstaben-/Zifferngruppen in Anführungszeichen
 
 def datum(text):
     t = re.sub(r'\b\d{8}-\d{4,6}\b', 'BUILD', text)

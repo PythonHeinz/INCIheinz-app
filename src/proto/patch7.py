@@ -75,6 +75,7 @@ exec(open('p7b.py',encoding='utf-8').read().replace('css+=','CSSX+='))
 css+=CSSX
 css+=open('css18.css',encoding='utf-8').read()
 css+=open('css23.css',encoding='utf-8').read()
+R("if(v)S=v}catch(e){try{const v=JSON.parse(localStorage","if(v)S=await sp56Pick(v)}catch(e){try{const v=JSON.parse(localStorage")   # js56: Lesen aus dem neuen Speicher, wenn er mit dem alten übereinstimmt
 i=t.find('</style>')
 assert i>0
 t=t[:i]+css+t[i:]
