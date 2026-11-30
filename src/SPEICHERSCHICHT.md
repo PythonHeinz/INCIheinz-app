@@ -42,3 +42,12 @@ Erst 3b-3 verändert das Verhalten auf dem Gerät und braucht deinen Test auf de
 ## 8 Offen
 - Zutat.name-Kopie behalten? (Vorschlag: ja)
 - Größenlimit/Speicherplatzanzeige für Medien (Anzeige in Einstellungen)?
+
+## 9 Anbindung (Phase 3b-3) – Plan in drei kleinen Schritten
+Ist: `save()` (chk.js/Grundgerüst) schreibt `S` per `put(S,'state')` in IndexedDB `inciheinz-proto`; `load()` liest es zurück. Fotos liegen als Base64 in `S`. Die App ist eine einzige HTML-Datei ohne Module; Bibliotheken kommen als Dateien dazu (`./lib/*.js`, per `import()` geladen, vom Service Worker mitgecacht).
+
+**3b-3a Schattenmodus (kein Risiko für deine Daten):** `save()` schreibt weiter wie bisher. Zusätzlich wird nach 2 s Ruhe der ganze Zustand in die neue Schicht gespiegelt und mit `S` verglichen (Anzahl, Summe `total`, Zutaten-Verweise, Rundlauf). Fehler werden nur gezählt, nie angezeigt, nie wird das Alte verändert. In Mehr → Einstellungen eine Zeile „Neuer Speicher: ok / Abweichung (n) / aus“. Das Laden bleibt alt. Berührt: `save()`, Build (lib-Dateien in die Ausgabe kopieren, Service Worker-Liste), eine Zeile in den Einstellungen.
+**3b-3b Umschalten:** `load()` liest aus dem neuen Speicher, wenn die letzte Spiegelung „ok“ war, sonst wie bisher. Der alte Datensatz wird weiter mitgeschrieben (zwei Wochen Rückweg), danach dein Entscheid.
+**3b-3c Fotos raus aus S:** `foto`/`photo` werden zu `foto_id`, Anzeige holt das Bild asynchron (Liste 480, Detail 1600). Das berührt alle Stellen, die `i.foto` lesen, und gehört deshalb in 3c (Modulumbau).
+
+Test pro Schritt: Regression + neuer Test; auf dem Handy: Backup erstellen, App öffnen, einige Rohstoffe/Rezepte ändern, in den Einstellungen Status prüfen.
