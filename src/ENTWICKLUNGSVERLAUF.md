@@ -578,3 +578,6 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 ## 2026-11-30 – INCIheinz-Fundament, Phase 3b-1 (Datenmodell)
 - Neu: `src/proto/werkzeuge/datenmodell_messen.js` (zählt Sammlungen/Felder/Verweise/Fotos im geladenen Zustand), `src/DATENMODELL.md` (Ist-Zustand + relationale Sicht + offene Punkte). Kein App-Code geändert, keine Daten migriert.
 - Befund: Zutat→Rohstoff per Id sauber (192/192 gültig); Orte und Lieferanten nur per Name; Fotos als Base64 im Zustand (Testbestand ohne Fotos).
+
+## 2026-11-30 – INCIheinz-Fundament, Phase 3b-2 (Entwurf Speicherschicht)
+- Neu: `src/SPEICHERSCHICHT.md` (API, Stores, Verweise, Migration, Tests, Reihenfolge). Freigabe: Orte/Lieferanten auf Ids. Kein Code.
