@@ -1359,6 +1359,13 @@ P7.extend([
 ])
 N7.update({
 "App":("App","App"),
+"Neuer Speicher (Test)":("New storage (test)","Nuevo almacenamiento (prueba)"),
+"Aus: nur in der installierten App":("Off: only in the installed app","Desactivado: solo en la app instalada"),
+"Noch nicht geprüft":("Not checked yet","Aún sin comprobar"),
+"Wird geprüft …":("Checking …","Comprobando …"),
+"In Ordnung. Dein Bestand ist doppelt gespeichert.":("OK. Your data is stored twice.","Correcto. Tus datos están guardados dos veces."),
+"Abweichung gefunden. Deine Daten sind unverändert, bitte melde es.":("Mismatch found. Your data is unchanged, please report it.","Diferencia encontrada. Tus datos no han cambiado, por favor avísalo."),
+"Fehler beim Prüfen. Deine Daten sind unverändert.":("Error while checking. Your data is unchanged.","Error al comprobar. Tus datos no han cambiado."),
 "Nach Update suchen":("Check for update","Buscar actualización"),
 "Prüfe …":("Checking …","Comprobando …"),
 "Jetzt aktualisieren":("Update now","Actualizar ahora"),

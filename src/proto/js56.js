@@ -1,0 +1,16 @@
+/* ---------- Neuer Speicher im Schattenmodus (Phase 3b-3a, ab 01.12.2026) ----------
+   save() schreibt wie bisher. Zusätzlich wird der Zustand nach 2 s Ruhe in die neue Speicherschicht (lib/speicher.js)
+   gespiegelt und mit S verglichen. Gelesen wird weiter aus dem alten Speicher. Fehler ändern nie etwas am Alten. */
+const SP56={st:'aus',t:null,busy:false,dirty:false,sp:null,mod:null,info:''};
+async function sp56Init(){if(SP56.sp)return;SP56.mod=await import('./lib/speicher.js');SP56.sp=await SP56.mod.oeffnen()}
+function sp56Plan(){if(!location.protocol.startsWith('http'))return;SP56.st=SP56.st==='aus'?'offen':SP56.st;clearTimeout(SP56.t);SP56.t=setTimeout(sp56Run,2000)}
+async function sp56Run(){if(SP56.busy){SP56.dirty=true;return}SP56.busy=true;SP56.st='prueft';sp56Live();
+try{await sp56Init();const snap=JSON.parse(JSON.stringify(S));await SP56.sp.leeren(SP56.sp.arten);await SP56.sp.importAlt(snap);const p=await SP56.sp.pruefen(snap);SP56.st=p.ok?'ok':'abw';SP56.info=p.ok?'':JSON.stringify([p.vorher,p.nachher])}
+catch(e){SP56.st='fehler';SP56.info=String(e&&e.message||e)}
+SP56.busy=false;sp56Live();if(SP56.dirty){SP56.dirty=false;sp56Plan()}}
+const SP56T={aus:['Aus: nur in der installierten App',''],offen:['Noch nicht geprüft',''],prueft:['Wird geprüft …',''],ok:['In Ordnung. Dein Bestand ist doppelt gespeichert.','ok'],abw:['Abweichung gefunden. Deine Daten sind unverändert, bitte melde es.','err'],fehler:['Fehler beim Prüfen. Deine Daten sind unverändert.','err']};
+function sp56Live(){const e=document.getElementById('sp56s');const m=SP56T[SP56.st];if(e&&m){e.textContent=m[0];e.className='upd55s '+m[1]}}
+function sp56Row(){const m=SP56T[SP56.st]||['',''];return `<div class="cap" style="margin:12px 0 0">Neuer Speicher (Test)</div><div class="upd55s ${m[1]}" id="sp56s" style="margin-top:2px">${m[0]}</div>`+(SP56.info?`<div class="upd55s" style="font-size:.7rem;word-break:break-all">${esc(SP56.info.slice(0,300))}</div>`:'')}
+(function(){const o=save;save=function(){const r=o.apply(this,arguments);try{sp56Plan()}catch(_){}return r}})();
+(function(){const o=sheetMehr;sheetMehr=function(){o.apply(this,arguments);const s=shEl();if(s)s.insertAdjacentHTML('beforeend',sp56Row())}})();
+setTimeout(()=>{try{sp56Plan()}catch(_){}},4000);

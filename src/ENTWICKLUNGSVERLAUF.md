@@ -590,3 +590,11 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 ## 2026-11-30 – INCIheinz-Fundament, Phase 3b-2b (Medienverwaltung)
 - Neu: `src/lib/medien.js` (speichern mit Größen liste 480 / detail 1600 / Original optional, kein Hochskalieren, url, bereinigen, info, originalEntfernen), Test `src/tests/t138.js` (+ Golden). App unverändert.
 - Plan: `medien.js` (und der Mediaanteil von `speicher.js`) ist allgemein und zieht in Phase 4 ins Kern-Repo heinz-kern um; bis dahin liegt es hier.
+
+## 2026-12-01 – INCIheinz-Fundament, Phase 3b-3a (Schattenmodus neuer Speicher)
+- Neu: `src/proto/js56.js` (an patch7-Reihenfolge nach js55 angehängt): `save()` wird umhüllt (`const o=save; save=function…`), nach 2 s Ruhe wird `S` per `lib/speicher.js` in IndexedDB `inciheinz-v2` gespiegelt (leeren + importAlt) und mit `S` verglichen (`pruefen`). Status im Mehr-Menü „Neuer Speicher (Test)“: aus / noch nicht geprüft / wird geprüft / in Ordnung / Abweichung / Fehler. Gelesen wird weiter aus `inciheinz-proto`; der alte Speicher wird nicht verändert.
+- Nur unter http(s) aktiv (`import('./lib/speicher.js')`); unter file:// und in der Artefakt-Vorschau „aus“.
+- Build: `src/build.sh` kopiert `src/lib/*.js` nach `netlify/lib/`. Der Service Worker cached die Dateien zur Laufzeit (cache-first mit Nachladen), keine Änderung am SW. Für die Veröffentlichung muss `lib/` in die Repo-Wurzel (neben `index.html`) kopiert werden, sonst bleibt der Status „Fehler“.
+- i18n: sechs neue Texte (EN/ES) in `i18n7.py`. Tests: `t139` (+ Golden). `regression.py` maskiert Datum/Build-Kennung bei t110 und t136.
+- Prüfung: Regression t83–t139 ohne Befund (57). Inventur: +1 umhüllter Name (save), +1 Umhüllung (sheetMehr).
+- Fallstrick: neuer Test fürs Mehr-Menü muss auf `SP56.st==='ok'` warten (Hintergrundlauf).

@@ -15,7 +15,7 @@ function blobZuDataUrl(b){return new Promise((ok,err)=>{const r=new FileReader()
 export async function oeffnen({name='inciheinz-v2',idb=globalThis.indexedDB}={}){
   const db=await new Promise((ok,err)=>{const r=idb.open(name,1);r.onupgradeneeded=()=>{const d=r.result;STORES.forEach(s=>{const st=d.createObjectStore(s,{keyPath:'k'});(IDX[s]||[]).forEach(i=>st.createIndex(i,i))})};r.onsuccess=()=>ok(r.result);r.onerror=()=>err(r.error)});
   const T=(s,m='readonly')=>db.transaction(s,m);
-  const sp={db,name,
+  const sp={db,name,arten:STORES.filter(s=>s!=='alt_sicherung'),
     async lesen(art,k){return reqP(T(art).objectStore(art).get(k))},
     async alle(art,filter){const l=await reqP(T(art).objectStore(art).getAll());const r=filter?l.filter(filter):l;return r.sort((a,b)=>(a._pos||0)-(b._pos||0))},
     async nach(art,index,wert){return reqP(T(art).objectStore(art).index(index).getAll(wert))},

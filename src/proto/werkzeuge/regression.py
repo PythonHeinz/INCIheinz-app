@@ -31,8 +31,14 @@ def nummern(von, bis):
     return sorted(n)
 
 
+DATUMTESTS = {110, 136}   # Ausgaben enthalten Tages-/Build-Datum
+
 def maske(text):
     return re.sub(r'\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{7}\b', 'ID', text)
+
+def datum(text):
+    t = re.sub(r'\b\d{8}-\d{4,6}\b', 'BUILD', text)
+    return re.sub(r'\b\d{1,2}\.\d{1,2}\.20\d\d( \d\d:\d\d)?', 'DATUM', t)
 
 
 def lauf(nr, aus, limit):
@@ -58,6 +64,7 @@ def lauf(nr, aus, limit):
         if os.path.exists(gf):
             g = open(gf, encoding='utf-8').read()
             a, b = (maske(g), maske(out)) if nr in ZUFALL else (g, out)
+            if nr in DATUMTESTS: a, b = datum(a), datum(b)
             abw = a != b
         else:
             abw = True
