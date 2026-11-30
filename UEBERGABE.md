@@ -73,6 +73,7 @@ Jeder neue Chat im Projekt bekommt die Desktop-Verbindung zu `C:\Users\Andreas\T
 - Chatname = Strangname (siehe Abschnitt „Stränge“). Chats werden vom Entwickler benannt; sie nennen in Einträgen den Strangnamen und benennen nichts um.
 
 ## Stränge (Chats) – seit 10.11.2026
+**Seit 30.11.2026:** Die App ist eingefroren (Branch `einfrieren/v0-2026-11-30`, Kopie `archiv/einfrieren-2026-11-30/` im Ordner), Designphase bis Release v0.1. Der Umbau auf eine modulare Struktur läuft nur im Strang `INCIheinz-Fundament` (`AUFTRAG_FUNDAMENT.md`); andere Stränge bauen bis dahin nichts Neues auf dem alten Aufbau ohne Absprache.
 Das Projekt wird in Strängen entwickelt, jeder Strang hat einen eigenen Chat. Chat-Namen: `INCIheinz` (Root: Grundgerüst, Datenmodell, Querprüfung), `INCIheinz-<Strang>` (zum Beispiel `INCIheinz-Rezeptbuch`, `INCIheinz-Katalog`), `INCIheinz-Fix-<Thema>` (Korrekturen).
 - **Register:** Die Tabelle „Stränge (Chats)“ in `INCI-App-Projekt/STAND.md` (nur im Ordner) listet jeden Strang mit Chat-Name, Inhalt, Stand. Daneben liegt je Strang eine Datei `INCI-App-Projekt/AUFTRAG_<STRANG>.md` (Rolle, Zuständigkeit, Dateien, nächste Aufgaben, was nicht anzufassen ist). Nennt der Entwickler im neuen Chat nur den Strangnamen, liest der Chat diese Zeile und den Auftrag und weiß damit seine Rolle.
 - Standard: nacheinander. Erst baut ein Chat, dokumentiert und pusht, dann der nächste. Gleichzeitig nur, wenn die berührten Dateien verschieden sind und jeder Chat seine Zeile unter „Aktive Arbeit“ hat.

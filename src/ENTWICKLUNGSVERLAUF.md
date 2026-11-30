@@ -547,3 +547,10 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - Der Auto-Balken (`showUpd`/`chkUpd`) bleibt unverändert. Die angezeigte Zeit ist die Build-Zeit des Containers, nicht unbedingt die Ortszeit.
 - Test `src/tests/t136.js` (lokaler http-Server): gleiche Version, simulierte neuere Version mit Neuladen, Serverfehler, Englisch, Rezeptbuch-Menü. Regression t83 bis t135 ohne Fehler. Landkarte ergänzt.
 
+## App eingefroren, Strang „INCIheinz-Fundament“ angelegt (30.11.2026, Chat „INCIheinz“ Root, nur Dokumente, kein App-Code)
+- Beschluss des Entwicklers: Die App wird für den Umbau auf eine modulare Struktur (Vorbild AIUIheinz: ES-Module ohne Build, kleine Dateien, gemeinsame KI-Schicht und Bildgenerierung) eingefroren; ab hier Designphase bis zum ersten Release v0.1.
+- Eingefroren ist Commit `b000b0c`. Sicherungsbranch auf GitHub: `einfrieren/v0-2026-11-30`. Lauffähige, installierbare Kopie am PC: `INCI-App-Projekt/archiv/einfrieren-2026-11-30/` (index.html, sw.js, Manifest, Icons, katalog.json, wissen, ocr; `LIESMICH.md`, `START_Windows.bat`; Prüfsumme index.html b36648f7…). Aktivieren nur über http (nicht `file://`).
+- Ausgangslage Bestandsaufnahme: eine `index.html` (1,8 MB) aus 49 `js*.js` und Patch-Skripten, gemeinsamer globaler Namensraum, Funktionen werden mehrfach umhüllt. Die Module-Umstellung ist bisher nirgends umgesetzt (bis 30.11. nur die Strang-Organisation hatte AIUIheinz zum Vorbild).
+- Neuer Strang `INCIheinz-Fundament` (Auftrag `AUFTRAG_FUNDAMENT.md`, Register in `STAND.md`): Phase 1 Bestandsaufnahme ohne Codeänderung (`src/FUNDAMENT_INVENTUR.md`), Phase 2 Entscheidungen (Build ja/nein, Aufteilung Kern/Fachlogik, Pflege des gemeinsamen KI-Kerns), Phase 3 Umbau, Phase 4 KI-Schicht und Bildgenerierung. Gearbeitet wird auf einem Arbeitsbranch, `main` und GitHub Pages bleiben bis zur Freigabe unverändert.
+- Eigene Domain bleibt in der Planung (kein Beschluss).
+
