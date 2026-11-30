@@ -586,3 +586,7 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - Neu: `src/lib/speicher.js` (ES-Modul, IndexedDB `inciheinz-v2`, 17 Speicher, Medien in zwei Speichern, `importAlt/exportAlt/migrieren/pruefen`, `kennzahlen`, `kanonisch`), Test `src/tests/t137.js` (+ Golden). Die App benutzt die Schicht noch nicht; `index.html` unverändert.
 - Getestet (Chat-Container, Playwright): Rundlauf S → Speicher → S identisch (Testbestand Heinz+Sonja, 197 Rohstoffe/27 Rezepte), mit 50 Fotos, idempotent, Orte/Lieferanten mit Ids und Umbenennen wirkt, Abbruch bei kaputtem Bestand (Speicher leer, Sicherung bleibt), Medien-Rückfall der Größen. Regression t83–t137: 55 Tests ohne Befund.
 - Offen: Medien-Größen 480/1600 erzeugen (3b-2b), Anbindung der App (3b-3), echte Fotos messen.
+
+## 2026-11-30 – INCIheinz-Fundament, Phase 3b-2b (Medienverwaltung)
+- Neu: `src/lib/medien.js` (speichern mit Größen liste 480 / detail 1600 / Original optional, kein Hochskalieren, url, bereinigen, info, originalEntfernen), Test `src/tests/t138.js` (+ Golden). App unverändert.
+- Plan: `medien.js` (und der Mediaanteil von `speicher.js`) ist allgemein und zieht in Phase 4 ins Kern-Repo heinz-kern um; bis dahin liegt es hier.
