@@ -212,6 +212,7 @@ generateImage({ provider, model, key, prompt, size, signal }) → { mime, data }
 - **Fehlercodes** des Kerns = die zehn Codes aus INCIheinz (nutzerfreundlich, bereits im Einsatz), AIUIheinz mappt `HTTP`/`ENGINE` darauf (HTTP 400/403 → `key`, 404 → `modell`, 429 → `limit`, sonst `dienst`; Abbruch `zeit`/`netz`).
 - **Freigabe/Schlüssel gehören nicht in den Kern:** Die App reicht Schlüssel und Entscheidung „darf online“ herein (`callModel` prüft nichts selbst). INCIheinz behält `kiOn()` und `inciheinz-ki-key`, AIUIheinz `heinz_keys`.
 - **Test-Haken** als injizierbarer Transport (`setTransport(fn)`) statt `window.KI_MOCK`.
+- **Richtung (Entwickler, 30.11.2026):** Der Kern ist die gemeinsame Lösung und kommt von der Seite, die ihn pflegt (nach bisherigem Stand AIUIheinz). INCIheinz **übernimmt** ihn und ist nicht direkt an einen Anbieter angebunden: Die App ruft nur `callModel`/`listModels`/`generateImage` des Kerns auf, kein eigenes `fetch` an Google mehr. Eine direkte Anbindung (heutiges `kiRaw` gegen Gemini) darf nur **für Testzwecke** bleiben, etwa als Adapter oder Transport für Tests. Folgen: `kiRaw` in `js33.js` wird in Phase 4 zu einem dünnen Aufruf des Kerns; die zehn Aufrufstellen von `kiCall` und `kiErrText` bleiben unverändert; Bilder, JSON-Modus und Zeitlimit, die nur INCIheinz kann, müssen **im Kern** ergänzt werden (also Änderung an der AIUIheinz-Seite, nicht in INCIheinz).
 - Offen (Entscheidung Phase 2): Wo liegt der Kern (Kopie in beiden Repos, Git-Untermodul, drittes Repo), wer ändert ihn, wie wird Abweichung verhindert.
 
 ## 6 Risiken und Aufwand (Einschätzung, nicht entschieden)
@@ -235,5 +236,5 @@ Alle Zahlen lassen sich mit den Skripten reproduzieren, die im Chat liefen (rein
 3. **Katalog:** weiter eingebettet oder als geladene Datei?
 4. **Übersetzung:** DOM-Textersetzung beibehalten oder auf Schlüssel umstellen (eigener Strang, nicht Teil des Umbaus)?
 5. **Aufteilung Kern/Fachlogik:** zwei Ordner im selben Repo oder getrennte Repos?
-6. **KI-Kern:** Kopie, Untermodul oder gemeinsames Repo? Und: Wer baut `generateImage` zuerst (INCIheinz oder AIUIheinz)?
+6. **KI-Kern:** Richtung steht (INCIheinz übernimmt, keine direkte Anbindung außer für Tests). Offen: Kopie, Untermodul oder gemeinsames Repo? Wer baut `generateImage` zuerst? Soll die Direktanbindung für Tests ein Adapter im Kern oder eine Testdatei in INCIheinz sein?
 7. **Arbeitsbranch:** Soll `fundament/phase1` der dauerhafte Arbeitsbranch bleiben oder wechselt Phase 3 auf einen neuen (z. B. `fundament/module`)?
