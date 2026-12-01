@@ -1,5 +1,4 @@
-import re,subprocess,os
-subprocess.check_call(['python3','patch6.py']);subprocess.check_call(['python3','patch4.py'],stdout=subprocess.DEVNULL)
+import re,os
 old=open('/mnt/user-data/outputs/proto/index.html',encoding='utf-8').read()
 cat=re.search(r'const CAT=(\[.*?\]);\n',old,re.S).group(1)
 import json as _jj

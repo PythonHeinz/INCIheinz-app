@@ -1,12 +1,37 @@
-# Setzt die Quelle zusammen (seit Phase 3c-1, 01.12.2026). Früher: Vorlage tpl5_pre6.html plus 118 Textersetzungen (patch7.py, p7b.py);
-# diese stehen jetzt in den Quelldateien selbst. Ergebnis ist byte-gleich zum früheren tpl5_pre7.html.
-t=open('tpl7_quelle.html',encoding='utf-8',newline='').read()
+# Setzt die Quelle zusammen und erzeugt die Daten (seit Phase 3c-2a, 01.12.2026). Früher: patch7 (3c-1), patch6 (Symbole), patch4 (Sprache);
+# die Textersetzungen stehen jetzt in den Quelldateien. Erzeugt werden nur noch: Symboltabelle SY und Sprachtabellen LANGS; Ergebnis tpl6.html.
+import re,glob,os,json,sys,csv
+sys.path.insert(0,'.')
 rd=lambda n:open(n,encoding='utf-8',newline='').read()
+# --- Symbole (aus src/symbole, vom Build nach /mnt/user-data/outputs/symbole kopiert)
+SYM='/mnt/user-data/outputs/symbole'
+SY={}
+for f in sorted(glob.glob(SYM+'/*.svg')):
+    s=open(f,encoding='utf-8').read()
+    s=re.sub(r'<metadata>.*?</metadata>','',s,flags=re.S)
+    inner=re.search(r'<svg[^>]*>(.*)</svg>',s,re.S).group(1)
+    inner=re.sub(r'<circle cx="50" cy="50" r="42"[^>]*/>','',inner)       # Hintergrundkreis entfernen
+    inner=inner.replace('#2c5e3b','currentColor')
+    inner=re.sub(r'stroke-width="([\d.]+)"',lambda m:'stroke-width="%s"'%round(float(m.group(1))*2.2,1),inner)
+    inner=re.sub(r'\s+',' ',inner).strip()
+    SY[os.path.basename(f)[:-4]]=inner
+# --- Sprachtabellen
+import i18n_es as X
+from i18n_es import EN,ES,PATS,PES
+EN.pop('Noch',None);ES.pop('Noch',None)
+cv=lambda P:[[a,re.sub(r'\\(\d)',r'$\1',b)] for a,b in P]
+pats=cv(PATS);pes=cv(PES)
+LANGS='{en:{dict:%s,pats:%s},es:{dict:%s,pats:%s}}'%(json.dumps(EN,ensure_ascii=False),json.dumps(pats,ensure_ascii=False),json.dumps(ES,ensure_ascii=False),json.dumps(pes,ensure_ascii=False))
+# --- Zusammensetzen
+t=rd('tpl7_quelle.html')
 names=[l for l in rd('js_reihenfolge.txt').split('\n') if l]
 js='\n'.join(rd(n) for n in names)
 css=rd('css_zusatz.css')+rd('css18.css')+rd('css23.css')
-for k,v in (('/*@@INCLUDE_QR@@*/',rd('qr.js')),('/*@@INCLUDE_JS@@*/',js),('/*@@INCLUDE_CSS@@*/',css)):
+for k,v in (('/*@@INCLUDE_QR@@*/',rd('qr.js')),('/*@@INCLUDE_JS@@*/',js),('/*@@INCLUDE_CSS@@*/',css),('/*@@INCLUDE_SY@@*/',json.dumps(SY,ensure_ascii=False)),('/*@@INCLUDE_LANGS@@*/',LANGS)):
     assert t.count(k)==1,k
     t=t.replace(k,v)
-open('tpl5_pre7.html','w',encoding='utf-8',newline='').write(t)
-print('ok',len(t))
+open('tpl6.html','w',encoding='utf-8',newline='').write(t)
+print('ok',len(t),len(SY),'Symbole',len(EN),'Texte')
+rows=[('de','en','es')]+[(k,EN[k],ES.get(k,'')) for k in sorted(EN)]
+with open('/mnt/user-data/outputs/textbausteine.csv','w',encoding='utf-8-sig',newline='') as f:
+    csv.writer(f,delimiter=';').writerows(rows)

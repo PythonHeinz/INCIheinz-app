@@ -11,7 +11,7 @@ cp "$H/katalog_master.json" /home/claude/work/
 grep -q "const CAT=" /mnt/user-data/outputs/proto/index.html 2>/dev/null || cp "$H/../index.html" /mnt/user-data/outputs/proto/index.html
 cp "$H"/proto/*.* /home/claude/work/proto/
 cd /home/claude/work/proto
-python3 patch7.py && python3 patch6.py && python3 patch4.py && python3 build_netlify.py
+python3 patch7.py && python3 build_netlify.py
 node --check chk.js && echo "Build OK -> /mnt/user-data/outputs/netlify/"
 
 # Wissensdatei für den App-Guide: immer aus der Landkarte erzeugen
