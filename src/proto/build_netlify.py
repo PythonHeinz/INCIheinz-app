@@ -3,9 +3,11 @@
 import re,os,json,shutil,time as _t
 d='/mnt/user-data/outputs/netlify/'
 _mp='/home/claude/work/katalog_master.json'
-old=open('/mnt/user-data/outputs/proto/index.html',encoding='utf-8').read()
-cat=re.search(r'const CAT=(\[.*?\]);\n',old,re.S).group(1)
-if os.path.exists(_mp): cat=json.dumps(json.load(open(_mp,encoding='utf-8'))['items'],ensure_ascii=False,separators=(',',':'))
+# Katalog: eine einzige Quelle, src/katalog_master.json (build.sh kopiert sie nach /home/claude/work). Kein Rückgriff auf eingebettete Altstände.
+if not os.path.exists(_mp): raise SystemExit('FEHLER: Katalogquelle fehlt: '+_mp+' (build.sh kopiert src/katalog_master.json dorthin)')
+_cj=json.load(open(_mp,encoding='utf-8'))
+if not isinstance(_cj.get('items'),list) or not _cj['items']: raise SystemExit('FEHLER: katalog_master.json ohne items')
+cat=json.dumps(_cj['items'],ensure_ascii=False,separators=(',',':'))
 t=open('tpl6.html',encoding='utf-8').read().replace('__CAT__',cat,1)
 open('/mnt/user-data/outputs/proto/index.html','w',encoding='utf-8').write(t)   # Artefakt-Vorschau
 open('built.html','w',encoding='utf-8').write(t)
@@ -62,11 +64,6 @@ self.addEventListener('fetch',e=>{
 });
 """%(STAMP,V,STAMP,json.dumps(shell))
 open(d+'sw.js','w',encoding='utf-8').write(SW2)
-try:
-    _c=json.loads(cat)
-    if os.path.exists(_mp): shutil.copy(_mp,d+'katalog.json')
-    else: open(d+'katalog.json','w',encoding='utf-8').write(json.dumps({'version':'0.3','items':_c},ensure_ascii=False,separators=(',',':')))
-    print('katalog.json',len(_c))
-except Exception as ex:
-    print('katalog.json FAILED',ex)
+shutil.copy(_mp,d+'katalog.json')   # Update-Quelle der App (Katalog aktualisieren) = dieselbe Datei wie der eingebettete Grundkatalog
+print('katalog.json',len(_cj['items']),'Version',_cj.get('version'))
 print('Dateien',len(dateien),'SW-Liste',len(shell))

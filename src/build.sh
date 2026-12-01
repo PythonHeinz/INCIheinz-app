@@ -7,8 +7,7 @@ mkdir -p /mnt/user-data/uploads/lager-app /mnt/user-data/outputs/netlify /mnt/us
 cp -r "$H/symbole" /mnt/user-data/outputs/
 mkdir -p /mnt/user-data/outputs/netlify/lib && cp "$H"/lib/*.js /mnt/user-data/outputs/netlify/lib/
 cp "$H/katalog_master.json" /home/claude/work/
-# Vorlage für die Artefakt-Vorschau (wird von build_netlify.py gelesen und überschrieben)
-grep -q "const CAT=" /mnt/user-data/outputs/proto/index.html 2>/dev/null || cp "$H/../index.html" /mnt/user-data/outputs/proto/index.html
+# Katalog: einzige Quelle ist src/katalog_master.json (oben nach work kopiert); build_netlify.py bricht ohne sie ab.
 cp "$H"/proto/*.* /home/claude/work/proto/
 cd /home/claude/work/proto
 python3 patch7.py && python3 build_netlify.py

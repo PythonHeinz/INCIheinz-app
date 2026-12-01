@@ -656,3 +656,11 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 ## 2026-12-01 – INCIheinz-Fundament, Antwort AIUIheinz zur Regelfrage
 - Entscheidung Weg A: `tools/inciheinz/` kommt als Legacy-Seite (`"legacy": true`) in den Hub, Weg B (Einstiegsmodul lädt klassische Skripte) ist abgelehnt. Das Fundament baut weder ES-Module noch `data-click`, bis der Folgeauftrag nach Erstumzug (Handytest, Freigabe nach `main`) kommt. 3c-4/3c-5 sind damit zurückgestellt, nicht offen.
 - Nächster Schritt liegt bei `AIUIheinz-Portierung` (Auftrag, Trockenlauf, Paket in `release/inciheinz-<Datum>`); der Handytest findet erst danach statt.
+
+## 2026-12-01 – Phase 3d: Katalog hat eine Quelle, Build aus frischem Klon (Chat „INCIheinz“ Root, Auftrag des Entwicklers, Branch `fundament/module`)
+- Befund: Der Build aus einem frischen Klon schlug seit 3c-2 fehl (`build_netlify.py` suchte den Katalog in einer alten Vorschaudatei, die im Klon fehlt). Der Katalog stand an drei Stellen: `src/katalog_master.json` (Pflegequelle), eingebettet in `js/katalog-daten.js`, Update-Datei `katalog.json` in der Wurzel; der Build fiel ohne Master auf den eingebetteten Altstand zurück.
+- Jetzt: einzige Quelle `src/katalog_master.json`. `build_netlify.py` liest nur sie und bricht ohne sie ab (kein Rückgriff mehr); `js/katalog-daten.js` (Grundkatalog der App, offline sofort da) und `katalog.json` (Quelle für „Katalog aktualisieren“) werden daraus erzeugt und sind inhaltsgleich (1053 Einträge, Version 1.5.2, Inhalt unverändert). `build.sh`: überholte Zeilen zur Artefakt-Vorschau entfernt.
+- Service Worker: Version im Cachenamen mit Build-Stempel (aus 3c-2b) bleibt; `katalog.json` bleibt bewusst außerhalb des Caches (Update-Prüfung geht immer ins Netz), der Grundkatalog liegt als `js/katalog-daten.js` in der Dateiliste. Der Katalog wird zur Laufzeit nicht nachgeladen (kein asynchroner Start, Offline-Start unverändert).
+- Test `t143` (Quelle = eingebettet = Update-Datei, SW-Stempel = Seitenstempel, jede Datei der Liste vorhanden, „Katalog aktualisieren“ über HTTP meldet „aktuell“). Golden `t143.txt` ergänzt. Regression: 61 Tests ohne Auffälligkeit (file://, `--vergleich`, `--http`).
+- Bleibt zurückgestellt: 3b-3c, 3c-4 (ES-Module), 3c-5 (data-click). Nicht getestet auf dem Handy.
+

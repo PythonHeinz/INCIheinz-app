@@ -13,7 +13,7 @@ Stand 01.12.2026, Entwurf, nichts gebaut. Grundlage: `FUNDAMENT_INVENTUR.md`, `K
 3. **3c-3 Ketten auflösen** in Gruppen (zuerst die 18 Doppeldeklarationen: die überschriebenen Fassungen fallen weg; dann die 94 Umhüllungen: je Name eine endgültige Funktion). Jede Gruppe ein Commit mit Golden-Vergleich und Inventur (Ziel: Umhüllungen 156 → 0).
 4. **3c-4 ES-Module je Fachbereich** (Katalog, Lager, Rezept, Rechner, KI, Druck, Übersetzung …) in der Reihenfolge des Abhängigkeitsgraphen; `window.X`-Brücke für Handler und Tests (Beschluss 3). Importgraph ohne Kreise (Test wie in AIUIheinz).
 5. **3c-5 Inline-Handler → `data-click`** (271 Namen, 245 Stellen) mit einem Verteiler; Voraussetzung für die Plattform. Tests rufen weiter die Funktionen über die Brücke.
-6. **3d Katalog als Datei** (`katalog.json`, eine Quelle), Service Worker mit Version im Cachenamen (statt festem `inciheinz-v1.0`).
+6. **3d (fertig 01.12.2026, siehe ENTWICKLUNGSVERLAUF) Katalog als Datei** (`katalog.json`, eine Quelle), Service Worker mit Version im Cachenamen (statt festem `inciheinz-v1.0`).
 
 ## Risiken
 - Schritt 3 (Ketten) ist der heikelste: Reihenfolge der Umhüllungen bestimmt das Verhalten. Gegenmittel: je Name vorher/nachher durch Golden-Vergleich und gezielte Tests; kein Sammelschritt.
