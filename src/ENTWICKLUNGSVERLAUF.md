@@ -605,3 +605,7 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - Test `t140` (Neustart: neu / Änderung vor Spiegelung: alt / danach neu / Fingerabdruck fehlt: alt). `regression.py`: Maske für Zufalls-Ids robuster (t89 war sporadisch auffällig).
 - Prüfung: Regression t83–t140 ohne Befund (58, dreimal wiederholt).
 - Offen vor Veröffentlichung: Handy-Test (Backup vorher); `lib/` und `index.html` in die Repo-Wurzel; Fotos bleiben vorerst in `S` (3b-3c).
+
+## 2026-12-01 – INCIheinz-Fundament, Kern-Absprache mit AIUIheinz
+- Auf Wunsch des Entwicklers die Steuerdateien von AIUIheinz (`docs/agent/PROJEKTANWEISUNG.md`, `STAND.md`, `NEUES_WERKZEUG.md`, `MODULE.md`) gelesen. Befund: AIUIheinz hat Anbieter-, Bild-, Medien- und Kostenmodule bereits; Beschluss 6b ändert sich (Kern wird herausgelöst statt neu gebaut). Siehe `src/KERN_ANBINDUNG.md`.
+- Im Repo AIUIheinz (main, Commit d55d01d): `docs/agent/ANFRAGE_INCIheinz_Fundament.md` (Mitteilung Kern-Repo, Befund, sieben Fragen, Ablaufvorschlag), Zeile „AIUIheinz-Kern (vorgeschlagen, nicht beauftragt)“ in der Strangtabelle von `STAND.md`. Kein Code dort geändert.
