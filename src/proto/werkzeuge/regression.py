@@ -86,7 +86,8 @@ if __name__ == '__main__':
     a.add_argument('--aus', default='')
     a.add_argument('--json', default='')
     a.add_argument('--vergleich', default='')
-    a.add_argument('--http', action='store_true', help='App über einen statischen HTTP-Server (Port 8799) ausliefern statt über file://')
+    a.add_argument('--http', dest='http', action='store_true', default=True, help='(Standard seit Schritt 1b: ES-Module laufen nicht über file://) App über einen statischen HTTP-Server (Port 8799) ausliefern')
+    a.add_argument('--file', dest='http', action='store_false', help='App über file:// laden (funktioniert mit ES-Modulen nicht mehr)')
     x = a.parse_args()
     if x.aus:
         os.makedirs(x.aus, exist_ok=True)

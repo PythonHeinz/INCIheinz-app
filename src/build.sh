@@ -11,7 +11,8 @@ cp "$H/katalog_master.json" /home/claude/work/
 cp "$H"/proto/*.* /home/claude/work/proto/
 cd /home/claude/work/proto
 python3 patch7.py && python3 build_netlify.py
-node --check chk.js && echo "Build OK -> /mnt/user-data/outputs/netlify/"
+for f in /mnt/user-data/outputs/netlify/js/*.js; do cp "$f" /tmp/pruef.mjs; node --check /tmp/pruef.mjs || { echo "Syntaxfehler in $f"; exit 1; }; done
+echo "Build OK -> /mnt/user-data/outputs/netlify/"
 
 # Wissensdatei für den App-Guide: immer aus der Landkarte erzeugen
 mkdir -p "$H/../wissen" && cp "$H/APP_LANDKARTE.md" "$H/../wissen/app-landkarte.md"

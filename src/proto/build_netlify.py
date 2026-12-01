@@ -8,20 +8,16 @@ if not os.path.exists(_mp): raise SystemExit('FEHLER: Katalogquelle fehlt: '+_mp
 _cj=json.load(open(_mp,encoding='utf-8'))
 if not isinstance(_cj.get('items'),list) or not _cj['items']: raise SystemExit('FEHLER: katalog_master.json ohne items')
 cat=json.dumps(_cj['items'],ensure_ascii=False,separators=(',',':'))
-t=open('tpl6.html',encoding='utf-8').read().replace('__CAT__',cat,1)
-open('/mnt/user-data/outputs/proto/index.html','w',encoding='utf-8').write(t)   # Artefakt-Vorschau
-open('built.html','w',encoding='utf-8').write(t)
-open('chk.js','w',encoding='utf-8').write(re.findall(r'<script>(.*?)</script>',t,re.S)[-1])
+cat=cat
 V='1.0'
 STAMP=_t.strftime('%Y%m%d-%H%M%S')
 TJ=json.load(open('teile.json',encoding='utf-8'))
-kopf,teile,fuss=TJ['kopf'],TJ['teile'],TJ['fuss']
+kopf,teile=TJ['kopf'],TJ['teile']
 # Teile: JS-Dateien; der Text der Build-Version
 teile=[[n,x.replace('__CAT__',cat,1)] for n,x in teile]
 teile=[[n,x.replace('Version 0.3 (Bedienkonzept)','Version %s (Web-App)'%V)] for n,x in teile]
 css=re.search(r'<style>(.*?)</style>',kopf,re.S).group(1)
 head2=kopf.replace('<style>'+css+'</style>','<link rel="stylesheet" href="css/app.css">',1)
-head2=head2[:head2.rindex('<script>')]   # <script> am Kopfende weg; die Skripte kommen unten als Dateien
 extra='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2C5E3B">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,20 +25,27 @@ extra='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="INCIheinz">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>html.nlb #app{height:calc(100% - 72px)}html.nlb body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:72px;background:#2C5E3B;z-index:0}</style>
-<script>if(/\\.netlify\\.app$/.test(location.hostname))document.documentElement.classList.add('nlb')</script>
 <meta name="inci-build" content="@@STAMP@@">'''.replace('@@STAMP@@',STAMP)
 assert '</head><body>' in head2
 head2=head2.replace('</head><body>',extra+'</head><body>',1)
 for sub in ('js','css'):
     shutil.rmtree(d+sub,ignore_errors=True);os.makedirs(d+sub)
 open(d+'css/app.css','w',encoding='utf-8',newline='').write(css)
-dateien=[]
+dateien=['js/ns.js']
+open(d+'js/ns.js','w',encoding='utf-8',newline='').write("/* Gemeinsamer Namensraum der Module (Zwischenstufe des Umzugs, siehe src/MODULUMBAU.md). Alle Dateien holen ihn mit: import {NS} from './ns.js'. */\nexport const NS={};\n")
 for n,x in teile:
     open(d+'js/%s.js'%n,'w',encoding='utf-8',newline='').write(x);dateien.append('js/%s.js'%n)
-skripte=''.join('<script src="%s"></script>\n'%f for f in dateien)
-reg="<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}</script>"
-body=head2+skripte+reg+'</body></html>\n'
+main="""/* Einstieg der App: hier steht die Reihenfolge, in der die Module ausgewertet werden (sie ist die frühere Reihenfolge der Skripte). */
+import {NS} from './ns.js';
+"""+''.join("import './%s.js';\n"%n for n,x in teile)+"""
+/* Zugriff für Tests und Konsole: jeder Name des Namensraums NS ist auch als window.<Name> les- und schreibbar */
+for(const k of Object.keys(NS)){try{Object.defineProperty(window,k,{get:()=>NS[k],set:v=>{NS[k]=v},configurable:true})}catch(e){}}
+/* Service Worker (früher ein eingebettetes Skript am Ende der Seite) */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
+"""
+open(d+'js/main.js','w',encoding='utf-8',newline='').write(main);dateien.append('js/main.js')
+skripte='<script type="module" src="js/main.js"></script>\n'
+body=head2+skripte+'</body></html>\n'
 open(d+'index.html','w',encoding='utf-8',newline='').write(body)
 # Service Worker: alle Dateien einer Version in einen eigenen Cache (Name enthält die Build-Kennung); erst wenn alles da ist, übernimmt er
 lib=sorted('lib/'+f for f in os.listdir(d+'lib') if f.endswith('.js'))

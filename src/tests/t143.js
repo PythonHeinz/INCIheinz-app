@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const http=require('http');const fs=requi
 const o={};const rd=f=>fs.readFileSync(path.join(APP,f),'utf8');
 const master=JSON.parse(fs.readFileSync(path.join(APP,'src','katalog_master.json'),'utf8'));
 const root=JSON.parse(rd('katalog.json'));
-const kd=rd('js/katalog-daten.js');const cat=JSON.parse(kd.match(/^const CAT=(\[.*\]);\s*$/s)[1]);
+const kd=rd('js/katalog-daten.js');const cat=JSON.parse(kd.match(/^import \{NS\} from '\.\/ns\.js';\nNS\.CAT=(\[.*\]);\s*$/s)[1]);
 o.quelle=master.items.length;o.versionQuelle=master.version;
 o.rootGleichQuelle=JSON.stringify(root)===JSON.stringify(master);
 o.eingebettetGleichQuelle=JSON.stringify(cat)===JSON.stringify(master.items);

@@ -1,8 +1,8 @@
 {
  "inlineHandler": 0,
  "fehlendeSchluessel": [],
- "festeSchluessel": 380,
- "tabelle": 435,
+ "festeSchluessel": 447,
+ "tabelle": 505,
  "tabelleLaufzeit": 507,
  "argumente": "data-click=\"k\" data-click-a0=\"a&quot;b\" data-click-a1=\"3\"|data-input=\"k\"|\"\"",
  "V": "3,x,true,undefined",
