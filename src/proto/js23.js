@@ -241,7 +241,7 @@ outFile('INCIheinz-Chargen-'+today(),head,rows,RZX.fmt,txt,'Chargen');return}
 if(RZX.kind==='txt'){const txt=L.map(r=>rzTextOf(r.id)).join('\n\n----------\n\n');if(RZX.fmt==='file'){dl22('INCIheinz-Rezepte-'+today()+'.txt',new Blob(['﻿'+txt],{type:'text/plain;charset=utf-8'}));closeSheet();toast('Textdatei gespeichert')}else sheetText(txt);return}
 if(RZX.kind==='json'){const rez=L.map(r=>{const c=rzClone(r);if(!o.foto)delete c.photo;return c});const d={app:'INCIheinz-Rezepte',v:2,date:new Date().toISOString(),rez,chg:o.chg?rzChgAll().filter(c=>RZX.ids.has(c.rez)):[]};
 dl22('INCIheinz-Rezepte-'+today()+'.json',new Blob([JSON.stringify(d)],{type:'application/json'}));closeSheet();toast('Rezeptdaten gespeichert')}}
-function rzPrintBook(){RZX={kind:'book',ids:rzPubDefaultIds('book'),fmt:'pdf',o:{foto:1,eck:1,ablauf:1,inci:1,sh:1}};rzPubGo()}
+/* rzPrintBook: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 
 
 /* ---------- Mehr-Menüs v2: gleiche Gliederung in beiden Bereichen ---------- */

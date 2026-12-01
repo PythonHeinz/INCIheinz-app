@@ -29,22 +29,14 @@ function rzUnmark(d){d.phasen.forEach(p=>{delete p.imp;p.z.forEach(z=>{delete z.
 {const o=rzSave;rzSave=function(){const n=RE?rzImpCount(RE.d):0;if(n>0&&!RE.impAck){RE.impAck=true;rzAsk('Noch nicht bestätigte Einträge',n+(n===1?' Eintrag aus dem Import ist':' Einträge aus dem Import sind')+' noch nicht bestätigt. Sie werden so gespeichert.','Trotzdem speichern',()=>o());return}return o.apply(this,arguments)}}
 
 /* Zutatenzeile: grau, wenn unbestätigt; Hinweis zum Status */
-function rzRowHtml(pi,zi,z,sum){const dn=rzDensZ(z);const s=rzZState(z);return `<div class="rz-zr${z.imp?' imp':''}"><button class="rz-zn" onclick="rzZMenu(${pi},${zi})"><span class="nm">${esc(rzName(z))||'Zutat wählen'}</span>${s==='k'?'<small class="amb">nicht im Lager</small>':s==='t'?'<small class="rz-txt">nur Text</small>':''}${rzAltTag(pi,zi,z)}</button><input class="rz-g" id="rzg_${pi}_${zi}" inputmode="decimal" value="${rzZv(z)}" placeholder="0" oninput="rzZg(${pi},${zi},this.value)"><button class="rz-un ${z.u==='ml'?'on':''}" onclick="rzZU(${pi},${zi})" aria-label="Einheit wechseln, ${dn>0?'g oder ml':'ml braucht die Dichte'}">${z.u==='ml'?'ml':'g'}</button><span class="rz-pc" id="pc_${pi}_${zi}">${rzPc(z,sum)}</span></div>`}
+/* rzRowHtml: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 
 /* Kopfliste: antippen öffnet das Menü (ersetzen, anlegen, entfernen); Symbol zeigt den Status */
 const rzKatOf=z=>{const i=rzItem(z);if(i&&i.kat)return {k:i.kat,s:0};const c=z.cid&&CM[z.cid];if(c&&c.k)return {k:c.k,s:0};if(/^(wasser|aqua|dest|h2o|h₂o)/i.test(z.name||''))return {k:'Hydrolat & Wasser',s:0};if(z.kat)return {k:z.kat,s:1};return null};
-function rzRefRows(sum){const d=RE.d;let h='',any=false;d.phasen.forEach((p,pi)=>{if(p.pool)return;p.z.forEach((z,zi)=>{any=true;const s=rzZState(z);
-h+=`<div class="rz-ref${z.imp?' imp':''}" onclick="rzZMenu(${pi},${zi})">${rzStDot(s)}<span class="nm">${esc(rzName(z)||'Zutat')}${(()=>{const k=rzKatOf(z);return k?`<small class="rkat">${esc(k.k)}${k.s?' · Vorschlag':''}</small>`:''})()}${rzAltTag(pi,zi,z)}</span><span class="rgm">${z.g>0?rzG(z.g)+' g':''}</span><span class="rtag">${esc((p.name||'Phase').split(' · ')[0])}</span>${z.imp?`<button class="rz-ok" onclick="event.stopPropagation();rzConfirmZ('${z.id}')" aria-label="Zutat bestätigen">${ic('check','currentColor',22)}</button>`:''}</div>`})});
-return h+(any?`<div class="rz-leg"><span>${rzStDot('l')}im Lager</span><span>${rzStDot('k')}im Katalog</span><span>${rzStDot('t')}nur Text</span></div>`:'')}
+/* rzRefRows: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 
 /* Menü einer Zutat (Phasenzeile und Kopfliste) */
-function rzZMenu(pi,zi){const ph=RE.d.phasen[pi],z=ph.z[zi],n=ph.z.length,s=rzZState(z);
-const info=s==='l'?'Rohstoff im Lager':s==='k'?'Aus dem Katalog, noch nicht im Lager':'Nur Text, kein Rohstoff hinterlegt';
-openSheet(`<h2 class="nm">${esc(rzName(z)||'Zutat')}</h2><div class="s" style="margin-bottom:4px;display:flex;align-items:center;gap:8px">${rzStDot(s)}${info}</div>
-${z.imp?`<div class="row" onclick="rzConfirmZ('${z.id}')"><div class="t"><b>Bestätigen</b><div class="s">So übernehmen</div></div>${ic('check','var(--pri)',18)}</div>`:''}
-<div class="row" onclick="closeSheet();rzPickZ(${pi},${zi})"><div class="t"><b>Anderen Rohstoff wählen</b><div class="s">Aus Lager oder Katalog</div></div></div>
-${s!=='l'?`<div class="row" onclick="rzNewRaw(${pi},${zi})"><div class="t"><b>Als neuen Rohstoff anlegen</b><div class="s">Nur der Name, Menge offen</div></div></div>`:''}
-${RE.d.phasen.length>1?`<div class="row" onclick="rzMoveSheet(${pi},${zi})"><div class="t"><b>In andere Phase verschieben</b></div></div>`:''}${zi>0?`<div class="row" onclick="rzZMove(${pi},${zi},-1)"><div class="t"><b>Nach oben</b></div></div>`:''}${zi<n-1?`<div class="row" onclick="rzZMove(${pi},${zi},1)"><div class="t"><b>Nach unten</b></div></div>`:''}<div class="row" onclick="rzZDel(${pi},${zi})"><div class="t"><b style="color:var(--err)">Entfernen</b></div></div>`)}
+/* rzZMenu: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 
 /* Rohstoff schnell anlegen: nur Name, Menge offen */
 function rzRawMake(nm){nm=String(nm||'').replace(/\s+/g,' ').trim();if(!nm)return null;const f=FOLD(nm);

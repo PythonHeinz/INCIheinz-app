@@ -42,15 +42,13 @@ sheetSettings=function(){sheetSettings1();const s=shEl();if(!s)return;s.querySel
 s.querySelectorAll('div').forEach(d=>{const h=d.getAttribute('style')||'';if(/^height:(18|22)px$/.test(h.trim())){d.style.height='30px'}})};
 
 /* Rückgängig: bleibt bis zum Schließen oder Seitenwechsel, mit Namen */
-function undoOffer(label,snap,now,bar){hideUndo();UNDO={label,snap,post:hsh(now)};if(bar)showUndo()}
-function showUndo(){hideUndo();const d=document.createElement('div');d.id='undob';d.style.cssText='position:fixed;left:12px;right:12px;bottom:88px;z-index:130;background:#24332b;color:#fff;border-radius:12px;padding:8px 6px 8px 14px;display:flex;gap:6px;align-items:center;font-size:.88rem;box-shadow:0 6px 20px rgba(0,0,0,.25)';
-d.innerHTML=`<span style="flex:1;overflow-wrap:anywhere">${esc(UNDO.label)}</span><button style="background:transparent;color:#bfe3cf;border:1px solid #5f7a6b;border-radius:10px;padding:7px 12px;font:inherit;font-weight:600">Rückgängig</button><button aria-label="Schließen" style="background:transparent;border:0;color:#fff;padding:6px 10px;font-size:1.1rem">✕</button>`;
-const b=d.querySelectorAll('button');b[0].onclick=()=>{hideUndo();doUndo(true)};b[1].onclick=hideUndo;document.body.appendChild(d);clearTimeout(showUndo.t);showUndo.t=setTimeout(hideUndo,6000)}
+/* undoOffer: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
+/* showUndo: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 ['go','tab','back'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){hideUndo();return f.apply(this,arguments)}});
 const UNDO_BAR=new Set(['doDel','delVessel','impGo','restoreAll','restoreMerge','prodApply','delFoto','delLief','delShop']);
 let TOASTED=0;
-function toast(t){TOASTED=1;const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
-function undoWrap(n,label){const f=window[n];if(typeof f!=='function')return;window[n]=function(){const a0=arguments[0];const it=typeof a0==='string'&&getI?getI(a0):null;const lb=it&&it.name?'„'+it.name+'“: '+label:label;const snap=JSON.stringify(S);TOASTED=0;const r=f.apply(this,arguments);const fin=()=>{const now=JSON.stringify(S);if(now!==snap){undoOffer(lb,snap,now,UNDO_BAR.has(n));if(!UNDO_BAR.has(n)&&!TOASTED)toast('✓ '+lb)}};if(r&&typeof r.then==='function')r.then(fin);else fin();return r}}
+/* toast: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
+/* undoWrap: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 
 /* Packungsgrößen als Auswahl bei der Einkaufsliste */
 const sheetShop1=sheetShop;

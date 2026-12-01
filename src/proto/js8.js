@@ -1,5 +1,5 @@
 /* ================= v0.9: Export (Excel/CSV/Text), Sicherungs-Info ================= */
-function dlBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function dlBlob(name,blob){if(SHARE22&&navigator.share&&navigator.canShare){try{const f=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(e=>{if(!e||e.name!=='AbortError')dl22(name,blob)});return}}catch(_){}}dl22(name,blob)}
 function crc32(u8){if(!crc32.t){crc32.t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crc32.t[n]=c>>>0}}let crc=-1;for(let i=0;i<u8.length;i++)crc=crc32.t[(crc^u8[i])&255]^(crc>>>8);return (crc^-1)>>>0}
 function zipStore(files,mime){const enc=new TextEncoder();const parts=[],cd=[];let off=0;const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
 files.forEach(f=>{const nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data),sz=data.length;
@@ -29,7 +29,7 @@ function xtCopy(){const t=$('#xt');t.select();try{navigator.clipboard.writeText(
 function xtShare(){navigator.share({text:$('#xt').value}).catch(()=>{})}
 let XF='xlsx';
 function fmtRadios(){return `<div class="cap" style="margin:14px 0 2px">Format</div>`+[['xlsx','Excel (.xlsx)','empfohlen, öffnet sich überall korrekt'],['csv','CSV (.csv)','für Tabellen-Programme, UTF-8 mit Semikolon'],['txt','Text','zum Kopieren oder Teilen, z. B. per Messenger']].map(f=>`<label class="chk" style="align-items:flex-start;margin-top:10px"><input type="radio" name="xf" value="${f[0]}" ${XF===f[0]?'checked':''} onchange="XF=this.value"> <span>${f[1]}<br><span class="s">${f[2]}</span></span></label>`).join('')}
-function sheetExport(){openSheet(`<h2>Export</h2>`+[['cart','Einkaufsliste','Nach Lieferant oder als ganze Liste','sheetExpShop()'],['export','Bestandstabelle','Mit Filter, als Excel, CSV oder Text','sheetExpStock()'],['shield','Sicherung der ganzen App','Zum Wiederherstellen, z. B. auf einem neuen Handy','sheetBackup()']].map(x=>`<div class="row" style="padding:0 2px" onclick="${x[3]}"><div style="width:32px;display:flex;justify-content:center">${ic(x[0],'var(--pri)')}</div><div class="t"><b>${x[1]}</b><div class="s">${x[2]}</div></div>${ic('chev','var(--sub)',18)}</div>`).join(''))}
+/* sheetExport: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 /* Einkaufsliste */
 let XG='lief';
 function sheetExpShop(){if(!S.shop.some(s=>getI(s.item))){sheetMsg('Einkaufsliste leer','Es gibt nichts zu exportieren.');return}XG=E.mode==='liste'?'liste':'lief';
@@ -71,7 +71,7 @@ function sheetBackup(){openSheet(`<h2>Sicherung der ganzen App</h2>
 <p style="margin:6px 0"><b>Wichtig:</b> Die Daten der App liegen nur im Browser dieses Handys. Wer die App deinstalliert oder die Browserdaten löscht, verliert sie. Die Sicherungsdatei bleibt dagegen erhalten, solange du sie nicht löschst.</p></div>
 <div class="s" style="margin-top:8px">${S.lastBackup?'Letzte Sicherung: '+dde(S.lastBackup):'Noch keine Sicherung erstellt.'}</div>
 <div class="btns"><button class="btn" onclick="doBackup()">Sicherung jetzt speichern</button><button class="btn sec" onclick="closeSheet()">Schließen</button></div>`)}
-function doBackup(){S.lastBackup=today();save();closeSheet();dlFile('inciheinz-sicherung-'+today()+'.json',JSON.stringify(Object.assign({app:'inciheinz',v:1},S)),'application/json');toast('Sicherung im Ordner „Downloads“ gespeichert')}
+/* doBackup: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 HILFE.splice(HILFE.findIndex(h=>h[0]==='Katalog aktualisieren'),0,
 ['Wo liegt meine Sicherung?','Die Sicherung ist eine .json-Datei und landet im Download-Ordner deines Handys. Die Daten der App selbst liegen nur im Browser dieses Handys und sind weg, wenn du die App deinstallierst oder Browserdaten löschst. Kopiere die Sicherungsdatei deshalb nach außen, zum Beispiel in dein Google Drive, per E-Mail an dich selbst oder auf den PC. Auf einem neuen Handy installierst du die App, wählst Mehr › Import und die Datei und dann „Alles ersetzen“.'],
 ['Export als Excel, CSV oder Text','Unter Mehr › Export bekommst du die Einkaufsliste (nach Lieferant oder als ganze Liste) und die Bestandstabelle. Du wählst vorher das Format: Excel (empfohlen), CSV oder Text zum Kopieren und Teilen. Bei der Bestandstabelle filterst du, welche Rohstoffe und welche Spalten dabei sein sollen, zum Beispiel nur abgelaufene oder nur Rohstoffe über einem Preis. Das ist etwas anderes als die Sicherung, die immer die ganze App enthält.']);

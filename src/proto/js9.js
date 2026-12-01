@@ -1,10 +1,6 @@
 /* ================= v1.0: Produktseite einfügen ================= */
 const LBLRE=/^\s*(Produktname|Name|Artikelnummer|Artikel-?Nr\.?|Herkunft|Erscheinungsbild|Funktion|Beschreibung|Anwendung|Hersteller|Verwendung|Lieferzeit|Inhalt|EAN|GTIN|Dosierung|Besonderheit|Eigenschaften|Aussehen|Geruch|Haltbarkeit|Lagerung|Ideal for|Country of origin|Origin|Storage|Nutritional declaration|Energy|Best before|Net weight|Allergens|Usage|Description|Ingredientes|Almacenamiento|Conservación|País de origen|Origen|Contenido|Modo de empleo|Uso)\b[^:\n]{0,20}[:：]/i;
-function parseInci(text){const lines=String(text||'').split(/\r?\n/);
-for(let n=0;n<lines.length;n++){const m=lines[n].match(/^\s*(?:INCI(?:[- ](?:Deklaration|Bezeichnung|Name|Liste))?|Inhaltsstoffe|Ingredients|Ingredientes|Composición|Zusammensetzung)\s*[:：]\s*(.*)$/i);if(!m)continue;
-let acc=m[1].trim();for(let k=n+1;k<lines.length&&k<n+8;k++){const l=lines[k].trim();if(!l)break;if(LBLRE.test(l))break;if(acc&&/[.;]$/.test(acc)&&!/,$/.test(acc))break;acc+=(acc?' ':'')+l;const cut=acc.search(/[.;]\s+[A-ZÄÖÜ][a-zäöü]/);if(cut>0){acc=acc.slice(0,cut+1);break}if(acc.length>700)break}
-acc=acc.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim().replace(/[.;]+$/,'');if(acc)return acc}
-return ''}
+/* parseInci: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 function parseProduct(text){const t=String(text||'').replace(/ /g,' ');const r={name:'',inci:parseInci(t),nr:'',form:'',ean:'',url:'',offers:[]};
 let m=t.match(/Produktname\s*[:：]\s*(.+)/i);if(m)r.name=m[1].trim();
 m=t.match(/Artikel(?:nummer|-?\s?Nr\.?)\s*[:：]\s*([^\s|]+)/i);if(m)r.nr=m[1].trim();

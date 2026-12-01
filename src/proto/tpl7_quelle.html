@@ -196,7 +196,7 @@ let R={name:'lager',id:null},stack=[],Q={q:'',seg:0,cat:'',view:'uebersicht',sor
 function go(name,id){stack.push(R);R={name,id:id||null,edit:false};draw()}
 function tab(name){stack=[];R={name,id:null};if(name==='lager'){Q.q='';Q.seg=0;Q.cat='';Q.view='uebersicht'}draw()}
 function back(){R=stack.pop()||{name:'lager',id:null};draw()}
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
+function toast(t){TOASTED=1;const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
 function header(sub,bk){return `<header>${bk?`<button class="ib" onclick="back()" aria-label="Zurück">${ic('back')}</button>`:'<div style="width:44px"></div>'}<div class="logo"><div class="ring">${ic('drop','var(--pri)',17)}</div><div><b>INCI<span>heinz</span></b><small>${sub}</small></div></div><div style="width:44px"></div></header>`}
 function navb(a){const it=(k,l,i)=>`<button class="${a===k?'on':''}" onclick="tab('${k}')">${ic(i)}<span>${l}</span></button>`;
 return `<nav>${it('lager','Lager','list')}${it('scan','Eingabe','scan')}<div style="flex:1;display:flex;flex-direction:column;align-items:center"><button class="plus" onclick="sheetNeu()" aria-label="Neuer Rohstoff">${ic('plus','#fff',26)}</button><span style="font-size:.68rem;font-weight:500;color:var(--sub);margin-top:2px">Neu</span></div>${it('einkauf','Einkauf','cart')}<button onclick="sheetMehr()">${ic('more')}<span>Mehr</span></button></nav>`}
@@ -346,7 +346,11 @@ function pickForm(){pick('Form',FORMS.map(f=>[f,f||'–']),ED.form,v=>{ED.form=v
 function saveArt(id){const i=getI(id);const n=val('f_name').trim();if(!n){toast('Der Name darf nicht leer sein');return}
 i.name=n;i.inci=val('f_inci').trim();i.ist=$('#f_ok').checked&&i.inci?'geprüft':i.inci?'ungeprüft':'eigen';i.kat=ED.kat;i.form=ED.form;i.beschr=val('f_beschr');i.verw=val('f_verw');i.notiz=val('f_notiz');i.mhd=val('f_mhd');i.quelle=val('f_quelle').trim();i.ean=val('f_ean').trim();i.min=num(val('f_min'))||0;i.ort=ED.ort||'';if(document.getElementById('f_dens'))i.dens=num(val('f_dens'))||0;R.edit=false;save();draw();toast('Gespeichert')}
 function used(id){const i=getI(id);i.unk=false;i.total=0;i.vessels.forEach(v=>v.amount=0);save();draw();toast('Als aufgebraucht markiert')}
-function parseInci(text){const t=String(text||'');const m=t.match(/(?:INCI(?:[- ](?:Deklaration|Bezeichnung|Name|Liste))?|Inhaltsstoffe|Ingredients|Zusammensetzung)\s*[:：]\s*([^\n]+)/i);return m?m[1].replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim().replace(/[.;]+$/,''):''}
+function parseInci(text){const lines=String(text||'').split(/\r?\n/);
+for(let n=0;n<lines.length;n++){const m=lines[n].match(/^\s*(?:INCI(?:[- ](?:Deklaration|Bezeichnung|Name|Liste))?|Inhaltsstoffe|Ingredients|Ingredientes|Composición|Zusammensetzung)\s*[:：]\s*(.*)$/i);if(!m)continue;
+let acc=m[1].trim();for(let k=n+1;k<lines.length&&k<n+8;k++){const l=lines[k].trim();if(!l)break;if(LBLRE.test(l))break;if(acc&&/[.;]$/.test(acc)&&!/,$/.test(acc))break;acc+=(acc?' ':'')+l;const cut=acc.search(/[.;]\s+[A-ZÄÖÜ][a-zäöü]/);if(cut>0){acc=acc.slice(0,cut+1);break}if(acc.length>700)break}
+acc=acc.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim().replace(/[.;]+$/,'');if(acc)return acc}
+return ''}
 function sheetPaste(){
 openSheet(`<h2>INCI aus Text übernehmen</h2><div class="hint" style="margin:0 0 8px">Kopiere den Text der Produktseite oder nur die Zeile mit den Inhaltsstoffen und füge ihn hier ein. Gesucht wird nach „INCI:“, „Inhaltsstoffe:“ oder „Ingredients:“. Bitte das Ergebnis kurz prüfen.</div><textarea id="pt" rows="6" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit" placeholder="Text hier einfügen"></textarea><div class="err" id="er"></div><div class="btns"><button class="btn" id="pg">Übernehmen</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`);
 $('#pg').onclick=()=>{const r=parseInci(val('pt'));if(!r){$('#er').textContent='Keine INCI-Zeile gefunden. Bitte von Hand eintragen.';return}closeSheet();$('#f_inci').value=r;$('#f_ok').checked=false;dirty();toast('INCI übernommen – bitte prüfen')}}
@@ -363,27 +367,21 @@ let VS={typ:'dose',ort:''};
 const ortBtn=()=>`<button type="button" class="selbtn" id="vo" onclick="pickOrt()"><span>${esc(VS.ort||'–')}</span><span style="color:var(--sub)">▾</span></button>`;
 function pickOrt(){pick('Lagerort',[['','– kein Lagerort –']].concat(S.orte.map(o=>[o,o])),VS.ort,v=>{VS.ort=v;$('#vo').innerHTML=`<span>${esc(v||'–')}</span><span style="color:var(--sub)">▾</span>`})}
 function sheetVessel(id,vid){const i=getI(id);const v=vid?i.vessels.find(x=>x.id===vid):null;
-if(v){VS.ort=v.ort||'';const u=pickU(v.cap,i.kind);openSheet(`<h2>${vname(v)}</h2><div class="s" style="margin-bottom:6px">Nenninhalt ${fmt(v.cap,i.kind)}</div>
-<label class="fld"><span>Füllstand (${u})</span><input id="fz" inputmode="decimal" value="${nf(v.amount/U[u].f,3)}"></label>
-<input type="range" id="fr" min="0" max="${v.cap/U[u].f}" step="${v.cap/U[u].f>=20?1:.1}" value="${v.amount/U[u].f}" style="margin-top:12px">
+if(v){VS.ort=v.ort||'';const u=pickU(v.cap,i.kind);
+openSheet(`<h2>${vname(v)}</h2><div class="two" style="align-items:end"><label class="fld"><span>Nenninhalt</span><input id="vc" inputmode="decimal" value="${nf(v.cap/U[u].f,3)}"></label><label class="fld u" style="flex:0 0 28%"><span>Einheit</span><select id="vu">${unitSelD(i,u)}</select></label></div>
 <div class="fld"><span>Lagerort</span>${ortBtn()}</div>
-<div class="hint">Wenn du den Füllstand änderst, passt sich der Gesamtbestand an.</div>
-<div class="err" id="er"></div><div class="btns"><button class="btn" onclick="saveFill('${id}','${vid}','${u}')">Speichern</button><button class="btn danger" onclick="delVessel('${id}','${vid}')">Gefäß entfernen</button></div><div class="hint">Beim Entfernen bleibt der Inhalt im Vorrat.</div>`);
-$('#fr').oninput=e=>$('#fz').value=nf(e.target.value,3);$('#fz').oninput=e=>{const n=num(e.target.value);if(n!=null)$('#fr').value=n};return}
-const u=defUnit(i.kind);VS.typ=i.kind==='p'?'stueck':'dose';VS.ort='';
+<div class="hint">Die Menge des Rohstoffs bleibt unverändert.</div>
+<div class="err" id="er"></div><div class="btns"><button class="btn" onclick="saveVessEdit('${id}','${vid}')">Speichern</button><button class="btn danger" onclick="delVessel('${id}','${vid}')">Gefäß entfernen</button></div>`);return}
+const pre=!i.unk&&i.total>0&&!i.vessels.length;const u=pre?pickU(i.total,i.kind):defUnit(i.kind);VS.typ=i.kind==='p'?'stueck':i.kind==='v'?'flasche':'dose';VS.ort='';
 openSheet(`<h2>Gefäß hinzufügen</h2><div class="vt" id="vt">${Object.keys(VT).map(k=>`<button type="button" data-t="${k}" class="${k===VS.typ?'on':''}">${vic(k,'currentColor',26)}${VT[k].n}</button>`).join('')}</div>
-<div class="two" style="align-items:end"><label class="fld"><span>Anzahl</span><input id="vn" inputmode="numeric" value="1"></label><label class="fld"><span>Nenninhalt</span><input id="vc" inputmode="decimal" placeholder="200"></label><label class="fld u" style="flex:0 0 28%"><span>Einheit</span><select id="vu">${unitSelD(i,u)}</select></label></div>
-<label class="fld"><span>Aktueller Füllstand (je Gefäß)</span><input id="vf" inputmode="decimal" placeholder="voll"></label><input type="range" id="vr" min="0" max="100" value="100" style="margin-top:10px">
-<div class="s" style="margin-top:2px">Leer lassen = voll. Der Regler setzt den Füllstand in Prozent.</div>
+<div class="two" style="align-items:end"><label class="fld"><span>Anzahl</span><input id="vn" inputmode="numeric" value="1"></label><label class="fld"><span>Nenninhalt</span><input id="vc" inputmode="decimal" placeholder="200" value="${pre?nf(i.total/U[u].f,3):''}"></label><label class="fld u" style="flex:0 0 28%"><span>Einheit</span><select id="vu">${unitSelD(i,u)}</select></label></div>
 <div class="fld"><span>Lagerort</span>${ortBtn()}</div>
-<div class="hint">Der Inhalt der neuen Gefäße wird zum Gesamtbestand addiert.</div>
+<div class="hint">Die Menge des Rohstoffs bleibt unverändert. Ist noch keine Menge eingetragen, setzt die App Anzahl × Nenninhalt.</div>
 <div class="err" id="er"></div><div class="btns"><button class="btn" onclick="saveVessel('${id}')">Speichern</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`);
-document.querySelectorAll('#vt button').forEach(b=>b.onclick=()=>{VS.typ=b.dataset.t;document.querySelectorAll('#vt button').forEach(x=>x.classList.toggle('on',x===b))});
-$('#vr').oninput=e=>{const c=num(val('vc'));if(c>0)$('#vf').value=nf(c*e.target.value/100,3);else $('#vf').value=''}}
+document.querySelectorAll('#vt button').forEach(b=>b.onclick=()=>{VS.typ=b.dataset.t;document.querySelectorAll('#vt button').forEach(x=>x.classList.toggle('on',x===b))})}
 function saveVessel(id){const i=getI(id);const n=Math.max(1,Math.round(num(val('vn'))||1));const u=val('vu');const c=num(val('vc'));if(!(c>0)){$('#er').textContent='Bitte den Nenninhalt eingeben.';return}
-const cap=toB(c,u);let f=val('vf').trim()===''?cap:toB(num(val('vf'))||0,u);if(f>cap+1e-9){$('#er').textContent='Der Füllstand ist größer als der Nenninhalt.';return}
-i.unk=false;i.total+=n*f;
-let nr=Math.max(0,...i.vessels.filter(v=>v.typ===VS.typ).map(v=>v.nr));for(let k=0;k<n;k++)i.vessels.push({id:uid(),typ:VS.typ,nr:++nr,cap,amount:f,ort:VS.ort});
+const cap=toB(c,u);const setQ=i.unk||!(i.total>0);if(setQ){i.total=n*cap;i.unk=false}
+let nr=Math.max(0,...i.vessels.filter(v=>v.typ===VS.typ).map(v=>v.nr));for(let k=0;k<n;k++)i.vessels.push({id:uid(),typ:VS.typ,nr:++nr,cap,ort:VS.ort});
 save();draw();toast(n+(n>1?' Gefäße':' Gefäß')+' hinzugefügt')}
 function saveFill(id,vid,u){const i=getI(id);const v=i.vessels.find(x=>x.id===vid);const n=num(val('fz'));if(n==null||n<0){$('#er').textContent='Bitte einen Füllstand eingeben.';return}const nb=toB(n,u);if(nb>v.cap+1e-9){$('#er').textContent='Der Füllstand ist größer als der Nenninhalt ('+fmt(v.cap,i.kind)+').';return}
 i.total=Math.max(0,i.total+(nb-v.amount));v.amount=nb;v.ort=VS.ort;save();draw()}
@@ -444,8 +442,7 @@ function sheetBought(sid){const s=S.shop.find(x=>x.id===sid);const i=getI(s.item
 <div class="btns"><button class="btn" onclick="doBought('${sid}')">Eintragen</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
 function doBought(sid){const s=S.shop.find(x=>x.id===sid);const i=getI(s.item);const n=num(val('b1'));if(n>0&&$('#b3').checked){i.total+=densB(i,n,val('b2'));i.unk=false}i.ordered=today();S.shop=S.shop.filter(x=>x.id!==sid);save();closeSheet();einkauf();toast('Eingetragen')}
 function exportText(l){const rows=S.shop.filter(s=>getI(s.item)&&(l==='*'||s.lief===l));const g={};rows.forEach(s=>{(g[s.lief||'Lieferant offen']=g[s.lief||'Lieferant offen']||[]).push(s)});return Object.keys(g).map(k=>k+'\n'+g[k].map(s=>'- '+getI(s.item).name+': '+fmt(s.menge,getI(s.item).kind)).join('\n')).join('\n\n')}
-function sheetExport(){const ls=[...new Set(S.shop.filter(s=>getI(s.item)&&s.lief).map(s=>s.lief))];
-openSheet(`<h2>Einkaufsliste exportieren</h2><div class="row" style="padding:0 2px" onclick="showExport('*')"><div class="t"><b>Alle Rohstoffe</b><div class="s">nach Lieferant sortiert</div></div>${ic('chev','var(--sub)',16)}</div>${ls.map(l=>`<div class="row" style="padding:0 2px" data-l="${esc(l)}" onclick="showExport(this.dataset.l)"><div class="t"><b>Nur ${esc(l)}</b><div class="s">${S.shop.filter(s=>s.lief===l).length} Posten</div></div>${ic('chev','var(--sub)',16)}</div>`).join('')}`)}
+function sheetExport(){openSheet(`<h2>Export</h2>`+[['cart','Einkaufsliste','Nach Lieferant oder als ganze Liste','sheetExpShop()'],['export','Bestandstabelle','Mit Filter, als Excel, CSV oder Text','sheetExpStock()'],['shield','Sicherung der ganzen App','Zum Wiederherstellen, z. B. auf einem neuen Handy','sheetBackup()']].map(x=>`<div class="row" style="padding:0 2px" onclick="${x[3]}"><div style="width:32px;display:flex;justify-content:center">${ic(x[0],'var(--pri)')}</div><div class="t"><b>${x[1]}</b><div class="s">${x[2]}</div></div>${ic('chev','var(--sub)',18)}</div>`).join(''))}
 function showExport(l){const t=exportText(l);openSheet(`<h2>Einkaufsliste</h2><textarea id="bk" readonly style="width:100%;height:170px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.85rem">${esc(t)}</textarea><div class="btns"><button class="btn" onclick="cp()">${ic('copy','currentColor',18)} Kopieren</button><button class="btn sec" onclick="closeSheet()">Schließen</button></div>`)}
 function cp(){const e=$('#bk');e.select();try{navigator.clipboard.writeText(e.value).then(()=>toast('Kopiert'),()=>{document.execCommand('copy');toast('Kopiert')})}catch(x){try{document.execCommand('copy');toast('Kopiert')}catch(_){}}}
 
