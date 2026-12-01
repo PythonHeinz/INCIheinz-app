@@ -10,4 +10,4 @@ const o=await p.evaluate(()=>{S.expert=true;demoLoad();const it=S.items[0];const
  r.typSaveVessel=typeof saveVessel;r.undoOffer=undoOffer.length;r.undoWrap=undoWrap.length;
  return Object.assign(r,{n0});});
 console.log(JSON.stringify({o,seitenfehler:errs}));
-const ok=o.n1===o.n0-1&&o.bar&&o.hasName&&o.undoOffer===4&&!errs.length;console.log(ok?'OK':'FEHLER');await b.close()})();
+const ok=o.n1===o.n0-1&&o.bar&&o.hasName&&o.undoOffer===4&&o.undoWrap===3&&!errs.length;console.log(ok?'OK':'FEHLER');await b.close()})();

@@ -17,7 +17,8 @@ was:{g:2,ic:'soap',t:'Tensidrechner (WAS)',s:'Ziel-WAS, Tenside aus deinem Lager
 sei:{g:2,ic:'soap',t:'Kaltverseifung',s:'Öle, Laugenunterschuss, NaOH oder KOH und Flüssigkeit',d:'Öle und Fette wählen, Überfettung festlegen. Ausgabe: Menge NaOH oder KOH und Flüssigkeit, mit den Verseifungszahlen der Öle. Mit deutlichem Sicherheitshinweis zum Umgang mit Lauge.',rez:1,uebern:'Als Entwurf in ein neues Rezept übernehmen'},
 spr:{g:3,ic:'waves',t:'Spreitwert-Check',s:'Verteilung von hoch-, mittel- und niedrigspreitenden Ölen',plan:1,d:'Braucht Spreitwerte je Öl. Wird erst geplant, wenn die Rohstoffdaten dafür vorliegen.',rez:1}};
 /* rzBau: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
-function rchOpen(k){RCH={tool:k,v:{},ord:[],u:'g'};if(k==='ana')RCH.ana={id:null,q:''};if(k==='dos')RCH.dos={id:null,q:''};if(k==='sei')RCH.sei={fats:[],base:'NaOH',unt:'8',fl:'33',pur:'100',duft:'3',amt:'',mode:'fett',zus:[],notes:'',q:''};if(k==='rum')RCH.rum={id:null,mode:'ziel',unit:'g',ziel:'',n:'',fill:'',loss:'10',q:''};rzBau()}
+function rchOpen_L1(k){RCH={tool:k,v:{},ord:[],u:'g'};if(k==='ana')RCH.ana={id:null,q:''};if(k==='dos')RCH.dos={id:null,q:''};if(k==='sei')RCH.sei={fats:[],base:'NaOH',unt:'8',fl:'33',pur:'100',duft:'3',amt:'',mode:'fett',zus:[],notes:'',q:''};if(k==='rum')RCH.rum={id:null,mode:'ziel',unit:'g',ziel:'',n:'',fill:'',loss:'10',q:''};rzBau()}
+function rchOpen(){return rchOpen_L2.apply(this,arguments)}
 const rchF=(k,l,u,ph)=>`<label class="fld"><span>${l}</span><div class="inwu"><input inputmode="decimal" value="${esc(RCH.v[k]||'')}" placeholder="${ph||''}" oninput="rchIn('${k}',this.value)"><b>${u}</b></div></label>`;
 const RCHU={mg:[0.001,'m'],g:[1,'m'],kg:[1000,'m'],oz:[28.349523,'m'],lb:[453.59237,'m'],ml:[1,'v'],l:[1000,'v'],'fl oz':[29.573530,'v']};
 function rchForm(){const k=RCH.tool;
@@ -27,7 +28,7 @@ if(k==='vd')return rchF('c1','Stärke der Ausgangslösung','%')+rchF('c2','Gewü
 return rchF('v','Wert','')+`<div class="tb" style="gap:6px;flex-wrap:wrap;margin:6px 0 10px">${Object.keys(RCHU).map(u=>`<button type="button" class="pill ${RCH.u===u?'on':''}" style="width:auto;height:auto" onclick="RCH.u='${u}';rzBau()">${u}</button>`).join('')}</div>`+rchF('d','Dichte (optional)','g/ml','z. B. 0,92')}
 function rchIn(k,v){RCH.v[k]=v;if(RCH.tool==='proz'){RCH.ord=RCH.ord.filter(x=>x!==k);if(String(v).trim()!=='')RCH.ord.push(k)}rchRes()}
 const rn=x=>nf(Math.round(x*1000)/1000,3);
-function rchRes(){const e=document.getElementById('rchres');if(!e)return;const V=k=>num(RCH.v[k]);const box=(a,b)=>`<div class="rz-ban ok"><div class="s">${a}</div><b style="font-size:1.4rem">${b}</b></div>`;let h='';const t=RCH.tool;
+function rchRes_L1(){const e=document.getElementById('rchres');if(!e)return;const V=k=>num(RCH.v[k]);const box=(a,b)=>`<div class="rz-ban ok"><div class="s">${a}</div><b style="font-size:1.4rem">${b}</b></div>`;let h='';const t=RCH.tool;
 if(t==='proz'){const ks=['tot','pct','g'];const set=RCH.ord.slice(-2);if(set.length===2){const miss=ks.find(x=>!set.includes(x));const tot=V('tot'),pct=V('pct'),g=V('g');let r=null;
 if(miss==='g'&&tot!=null&&pct!=null)r=tot*pct/100;if(miss==='pct'&&tot&&g!=null)r=g/tot*100;if(miss==='tot'&&pct&&g!=null)r=g/pct*100;
 if(r!=null&&isFinite(r))h=box({tot:'Gesamtmenge',pct:'Anteil',g:'Menge'}[miss],rn(r)+(miss==='pct'?' %':' g'))}}
@@ -37,6 +38,7 @@ else{const v=V('v'),d=V('d');if(v!=null){const f=RCHU[RCH.u];const base=v*f[0];c
 if(d>0){const o=f[1]==='m'?'v':'m';Object.keys(RCHU).filter(u=>RCHU[u][1]===o).forEach(u=>rows.push([u,(f[1]==='m'?base/d:base*d)/RCHU[u][0]]))}
 h=`<div class="card">${rows.map(r=>`<div class="row"><div class="t"><b>${rn(r[1])} ${r[0]}</b></div></div>`).join('')}</div>`+(d>0?'':'<div class="s" style="margin-top:8px">Mit Dichte rechnet die App auch zwischen Gewicht und Volumen.</div>')}}
 e.innerHTML=h}
+function rchRes(){return rchRes_L2.apply(this,arguments)}
 
 /* ---------- Rechner: Rezept umrechnen ---------- */
 const rumBack=`<button class="lnk" style="margin:-4px 0 6px;padding:6px 0" onclick="RCH.tool=null;rzBau()">‹ Alle Rechner</button>`;

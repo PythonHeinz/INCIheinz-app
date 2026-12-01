@@ -27,8 +27,7 @@ function sheetColsX(){const ex=S.cols||['menge'];if(!CCL.length)CCL=colsAll().ma
 openSheet(`<h2>Spalten anzeigen</h2><div class="s" style="margin-bottom:6px">Bis zu 8 Spalten neben dem Namen, in der Reihenfolge von oben nach unten. Mehr als drei Spalten blätterst du seitlich. Die Spalte, nach der du sortierst, wird automatisch ergänzt.</div>${CCL.map((c,n)=>`<div class="chk" style="padding:6px 0;border-bottom:1px solid var(--line);margin:0;display:flex;align-items:center;gap:8px"><input type="checkbox" ${c.on?'checked':''} onchange="CCL[${n}].on=this.checked"><span style="flex:1">${COLS[c.k][0]==='€/100'?'Preis je 100 g/ml':COLS[c.k][0]}</span><button class="ib" aria-label="Nach oben" onclick="colMv(${n},-1)" style="width:36px;height:36px">↑</button><button class="ib" aria-label="Nach unten" onclick="colMv(${n},1)" style="width:36px;height:36px">↓</button></div>`).join('')}<div class="btns"><button class="btn" onclick="saveColsX()">Fertig</button></div>`)}
 function colMv(n,d){const m=n+d;if(m<0||m>=CCL.length)return;const t=CCL[n];CCL[n]=CCL[m];CCL[m]=t;sheetColsX()}
 function saveColsX(){const v=CCL.filter(c=>c.on).map(c=>c.k).slice(0,8);S.cols=v.length?v:['menge'];CCL=[];save();closeSheet();lbody()}
-const sheetCols0=sheetCols;
-sheetCols=function(){if(S.expert){CCL=[];sheetColsX()}else sheetCols0()};
+function sheetCols_L2(){if(S.expert){CCL=[];sheetColsX()}else sheetCols_L1()}
 
 const SXP=['form','lief','min','ean','dens'];
 Object.assign(SORTS,{form:['Form',1],lief:['Lieferant',1],min:['Mindestmenge',-1],ean:['EAN',1],dens:['Dichte',-1]});

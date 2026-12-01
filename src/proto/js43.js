@@ -24,10 +24,10 @@ async function kiTrTexts(texts,src,ziele,glossar){const res={};if(!texts.length|
 const raw=await kiCall(KI_TR_SYS,'<daten>\n'+JSON.stringify({quelle:src,ziele,glossar:glossar||[],texte:texts.map((t,k)=>({k,text:t}))})+'\n</daten>',{json:true,max:150000});const o=kiJson(raw);
 (Array.isArray(o&&o.texte)?o.texte:[]).forEach(a=>{const orig=a&&texts[a.k];if(!orig||!a.uebersetzung||typeof a.uebersetzung!=='object')return;ziele.forEach(l=>{const t=a.uebersetzung[l];if(trOk(t,orig)&&t.trim()!==orig)(res[orig]=res[orig]||{src})[l]=t.trim()})});return res}
 /* Anzeige am Rezept: Originalsprache und Zugang zu den Übersetzungen */
-(function(){const o=rzView;rzView=function(){o.apply(this,arguments);const r=rzGet(R.id);if(!r)return;const v=rzVer(r,R.ver||rzCurV(r).n),d=v&&v.d;if(!d)return;const lk=document.querySelector('#main .rz-lk');
+function rzView_L3(){rzView_L2.apply(this,arguments);const r=rzGet(R.id);if(!r)return;const v=rzVer(r,R.ver||rzCurV(r).n),d=v&&v.d;if(!d)return;const lk=document.querySelector('#main .rz-lk');
 if(d.lang){const sv=document.querySelector('#main .s');if(sv)sv.insertAdjacentHTML('afterend',`<div class="s">Originalsprache: <span class="nm" style="display:inline">${esc(langName(d.olang||d.lang))}</span></div>`)}
 const ab=document.querySelector('#main .rz-ab');if(ab){const t=document.createElement('div');t.innerHTML=rzAb([[ic('book','currentColor',22),'Übersetzen','',`sheetRzTr('${r.id}')`,'Übersetzungen']]);const src=t.querySelector('.rz-ab')||t.firstElementChild;if(src)[...src.children].forEach(c=>ab.appendChild(c));ab.style.gridTemplateColumns='repeat(4,1fr)';ab.style.maxWidth='360px'}
-else if(lk)lk.insertAdjacentHTML('beforeend',`<button class="lnk" onclick="sheetRzTr('${r.id}')">Übersetzungen</button>`)}})();
+else if(lk)lk.insertAdjacentHTML('beforeend',`<button class="lnk" onclick="sheetRzTr('${r.id}')">Übersetzungen</button>`)}
 /* Blatt Übersetzungen am Rezept: Original links, Zieltext, Lücken füllen von Hand oder mit KI */
 let TRS=null;
 function trLangsFor(src){return TR3.filter(l=>l!==src)}
@@ -56,7 +56,7 @@ for(const a of list){if(TRA.stop)break;if(info)info.textContent='Rezept '+(done+
 try{const d=rzCurV(a.r).d,src=recSrc(d);const tm=await kiTrTexts(a.x.g,src,a.x.need,rzGlossar(d));Object.keys(tm).forEach(o=>a.x.need.forEach(l=>{if(tm[o][l]&&!(((S.tm||{})[o]||{})[l])){tmSet(o,l,tm[o][l],'ki',src);n++}}));if(!d.lang){}save();done++}
 catch(x){fail++;if(x&&x.message==='limit'){const e=document.getElementById('er');if(e)e.textContent=kiErrText(x);break}}}
 TRA.busy=false;KI_RZ_BUSY=false;if(document.getElementById('trinfo')){const i2=document.getElementById('trinfo');i2.textContent=(TRA.stop?'Abgebrochen. ':'Fertig. ')+done+' Rezept'+(done===1?'':'e')+' übersetzt'+(fail?', '+fail+' nicht möglich':'')+'.';const g=document.getElementById('trgo');if(g)g.disabled=false}trWalk($('#app'))}
-(function(){const o=sheetMehr;sheetMehr=function(){o.apply(this,arguments);if(!kiOn())return;const s=shEl();if(s&&document.getElementById('app').classList.contains('rez'))s.insertAdjacentHTML('beforeend',rowH(['flask','Rezepte übersetzen','Fehlende Übersetzungen mit der KI ergänzen',"sheetTrAll()"]))}})();
+function sheetMehr_L8(){sheetMehr_L7.apply(this,arguments);if(!kiOn())return;const s=shEl();if(s&&document.getElementById('app').classList.contains('rez'))s.insertAdjacentHTML('beforeend',rowH(['flask','Rezepte übersetzen','Fehlende Übersetzungen mit der KI ergänzen',"sheetTrAll()"]))}
 
 /* Übersetzung als Arbeitstext übernehmen: neue Version in der gewählten Sprache, Original bleibt als Quelle im Übersetzungsspeicher */
 function trAdoptAsk(){if(!TRS)return;trSave(true);const l=TRS.l,r=rzGet(TRS.id),d=rzCurV(r).d;const have=TRS.tx.filter(x=>((S.tm||{})[x]||{})[l]).length;

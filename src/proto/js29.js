@@ -7,9 +7,9 @@ const xrow=(a,b)=>`<div class="kv"><span>${a}</span><span><b>${b}</b></span></di
 function xIn(k,v){RCH.v[k]=v;rchRes()}
 const xF=(k,l,u,ph)=>`<label class="fld"><span>${l}</span><div class="inwu"><input inputmode="decimal" value="${esc(RCH.v[k]!=null?RCH.v[k]:'')}" placeholder="${ph||''}" oninput="xIn('${k}',this.value)"><b>${u}</b></div></label>`;
 function xPage(){const m=$('#main'),t=RCHT[RCH.tool],X=RCX[RCH.tool];m.innerHTML=`<button class="lnk" style="margin:-4px 0 6px;padding:6px 0" onclick="RCH.tool=null;rzBau()">‹ Alle Rechner</button><div class="rz-t" style="font-size:1.25rem">${t.t}</div><div class="s" style="margin:4px 0 8px">${t.s}</div>${X.pre?X.pre():''}${(X.f||[]).map(a=>xF(a[0],a[1],a[2],a[3])).join('')}${X.hint?`<div class="hint">${X.hint}</div>`:''}<div id="rchres" style="margin-top:14px"></div>`;rchRes();try{if(LANG!=='de')trWalk(m)}catch(x){}}
-{const b0=rzBau;rzBau=function(){if(RCH.tool&&RCX[RCH.tool]){xPage();return}b0.apply(this,arguments)}}
-{const o0=rchOpen;rchOpen=function(k){o0.apply(this,arguments);if(RCX[k]&&RCX[k].def){RCH.v=Object.assign({},RCX[k].def);if(RCX[k].init)RCX[k].init();rzBau()}}}
-{const r0=rchRes;rchRes=function(){const e=document.getElementById('rchres');if(e&&RCX[RCH.tool]){let h='';try{h=RCX[RCH.tool].r()||''}catch(x){h=''}e.innerHTML=h;try{if(LANG!=='de')trWalk(e)}catch(x){}return}return r0.apply(this,arguments)}}
+function rzBau_L2(){if(RCH.tool&&RCX[RCH.tool]){xPage();return}rzBau_L1.apply(this,arguments)}
+function rchOpen_L2(k){rchOpen_L1.apply(this,arguments);if(RCX[k]&&RCX[k].def){RCH.v=Object.assign({},RCX[k].def);if(RCX[k].init)RCX[k].init();rzBau()}}
+function rchRes_L2(){const e=document.getElementById('rchres');if(e&&RCX[RCH.tool]){let h='';try{h=RCX[RCH.tool].r()||''}catch(x){h=''}e.innerHTML=h;try{if(LANG!=='de')trWalk(e)}catch(x){}return}return rchRes_L1.apply(this,arguments)}
 const xdef=(k,o)=>{Object.assign(RCHT[k],o,{plan:0});};
 
 /* Alkohol verdünnen */
@@ -63,9 +63,9 @@ xdef('spr',{s:'Verteilung von hoch-, mittel- und niedrigspreitenden Ölen'});
 Object.assign(RCHT.spr,{g:3});
 
 /* Artikelseite: Tensidwerte (WAS, Tensidklasse) als einklappbares Menü am Seitenende */
-{const a4=artikel;artikel=function(i){a4.apply(this,arguments);const m=document.getElementById('main');if(!m||!i)return;const c=(i.cid&&CM[i.cid])||{},w=wasOf(i),tk=i.tkl!=null&&String(i.tkl).trim()!==''?String(i.tkl).trim():(c.tensidklasse||'');
+function artikel_L8(i){artikel_L7.apply(this,arguments);const m=document.getElementById('main');if(!m||!i)return;const c=(i.cid&&CM[i.cid])||{},w=wasOf(i),tk=i.tkl!=null&&String(i.tkl).trim()!==''?String(i.tkl).trim():(c.tensidklasse||'');
 if(!(i.kat==='Tensid'||w.v||tk))return;const ed=!!R.edit,tag=w.src==='own'?' <span class="s">· eigener Wert</span>':'';
 const body=ed?`<label class="fld"><span>WAS-Gehalt (%)</span><input id="f_was" value="${esc(i.was!=null?String(i.was):'')}" placeholder="${esc(w.cat||'z. B. 30')}"></label><label class="fld"><span>Tensidklasse</span><input id="f_tkl" value="${esc(i.tkl||'')}" placeholder="${esc(c.tensidklasse||'z. B. anionisch')}"></label><div class="hint">WAS ist die waschaktive Substanz. Leer lassen heißt: Richtwert aus dem Katalog. Der Tensidrechner nutzt den WAS-Gehalt.</div>`
 :(w.v||tk?`${w.v?`<div class="kv"><span>WAS-Gehalt</span><span>${esc(/%/.test(String(w.v))?String(w.v):String(w.v)+' %')}${tag}</span></div>`:''}${tk?`<div class="kv"><span>Tensidklasse</span><span>${esc(tk)}</span></div>`:''}${w.multi?'<div class="s">Der Katalog nennt mehrere Lieferformen. Trage beim Bearbeiten den Wert deiner Ware ein.</div>':w.src==='cat'?'<div class="s">Richtwerte aus dem Katalog, ungeprüft</div>':''}`:'<div class="s">Noch keine Werte. Du kannst sie beim Bearbeiten eintragen.</div>');
-const ds=[...m.querySelectorAll(':scope > details.acc')];const last=ds[ds.length-1];if(last)last.insertAdjacentHTML('afterend',`<details class="acc"><summary>Tensidwerte <small>WAS, Klasse</small></summary><div class="in">${body}</div></details>`)}}
-{const s4=saveArt;saveArt=function(id){const i=getI(id);if(i&&document.getElementById('f_name')&&val('f_name').trim()){const a=document.getElementById('f_was'),b=document.getElementById('f_tkl');if(a)i.was=a.value.trim();if(b)i.tkl=b.value.trim()}return s4.apply(this,arguments)}}
+const ds=[...m.querySelectorAll(':scope > details.acc')];const last=ds[ds.length-1];if(last)last.insertAdjacentHTML('afterend',`<details class="acc"><summary>Tensidwerte <small>WAS, Klasse</small></summary><div class="in">${body}</div></details>`)}
+function saveArt_L6(id){const i=getI(id);if(i&&document.getElementById('f_name')&&val('f_name').trim()){const a=document.getElementById('f_was'),b=document.getElementById('f_tkl');if(a)i.was=a.value.trim();if(b)i.tkl=b.value.trim()}return saveArt_L5.apply(this,arguments)}

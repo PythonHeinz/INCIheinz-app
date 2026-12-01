@@ -36,7 +36,7 @@ const X=t=>pd+(t-x0)/(x1-x0)*(w-2*pd),Y=v=>h-pd-(v-y0)/(y1-y0)*(h-2*pd);return `
 function hbars(rows){const mx=Math.max(1,...rows.map(r=>r.v));return rows.map(r=>`<div style="margin-top:7px"><div style="display:flex;justify-content:space-between;font-size:.78rem"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%">${esc(r.l)}</span><b style="font-weight:600">${r.t!=null?r.t:r.v}</b></div><div class="bar" style="margin-top:3px"><div style="width:${r.v/mx*100}%"></div></div></div>`).join('')}
 const pctT=p=>(p>0?'+':'')+nf(Math.round(p*10)/10,1)+' %';
 /* ---- Seite ---- */
-function stat(){const D=statData();window.SD=D;const W=(k,t,body,w2)=>`<div class="card wg${w2?' w2':''}" onclick="sheetStat('${k}')"><h3>${t}</h3>${body}</div>`;const none=t=>`<div class="s">${t}</div>`;
+function stat_L1(){const D=statData();window.SD=D;const W=(k,t,body,w2)=>`<div class="card wg${w2?' w2':''}" onclick="sheetStat('${k}')"><h3>${t}</h3>${body}</div>`;const none=t=>`<div class="s">${t}</div>`;
 $('#main').innerHTML=`<div style="font-size:1.2rem;font-weight:600;letter-spacing:-.02em">Statistik</div><div class="s" style="margin:6px 0 14px">Alles wird auf diesem Gerät berechnet. Tippe eine Kachel für Details.</div>
 <div class="wgs">
 ${W('wert','Lagerwert',D.nPrice?`<div class="big">${eur(D.total)}</div><div class="s" style="margin-top:6px">${D.nPrice} von ${D.nItems} Rohstoffen mit Preis</div>`:none('Noch keine Preise erfasst'))}
@@ -48,6 +48,7 @@ ${W('preis','Preisentwicklung',D.watch.length?lineM(D.watch,wMode(D.watch.length
 ${W('chg','Preisänderungen',D.chg.length?D.chg.slice(0,2).map(c=>`<div style="margin-top:4px;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.i.name)}<span style="opacity:.65"> · ${esc(c.lief)} ${fmt(c.m,c.i.kind)}</span></div><b style="font-size:1rem;color:${c.pct>0?'var(--ambt)':'var(--pri)'}">${pctT(c.pct)}</b>`).join(''):none('Noch keine Änderung. Trage neue Preise ein, dann siehst du hier den Trend.'))}
 ${W('lief','Günstigster Lieferant',D.lief.length?hbars(D.lief.slice(0,3).map(x=>({l:x.l,v:x.n}))):none('Noch keine Preise erfasst'))}
 </div>`}
+function stat(){return stat_L2.apply(this,arguments)}
 function listRows(rows){return rows.map(r=>`<div class="kv" ${r.id?`style="cursor:pointer" onclick="go('artikel','${r.id}')"`:''}><span>${esc(r.l)}</span><span>${r.r}</span></div>`).join('')}
 function sheetStat(k){const D=window.SD||statData();let h='';
 if(k==='wert'){h=`<h2>Lagerwert</h2><div class="s">Menge × günstigster erfasster Preis. Nur Rohstoffe mit bekannter Menge und Preis.</div><div class="big" style="margin:8px 0">${eur(D.total)}</div><div class="cap">Die wertvollsten Rohstoffe</div>${listRows(D.vals.slice(0,10).map(x=>({id:x.i.id,l:x.i.name,r:eur(x.v)})))||'<div class="s">Noch keine Daten.</div>'}<div class="cap" style="margin-top:12px">Nach Kategorie</div>${hbars(D.kat.filter(x=>x.v>0).sort((a,b)=>b.v-a.v).map(x=>({l:x.k,v:x.v,t:eur(x.v)})))}`}

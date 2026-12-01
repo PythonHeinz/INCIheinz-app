@@ -22,5 +22,5 @@ if(m[1]===cur.content){upd55Set('Nach Update suchen','Aktuell. Du hast die neues
 else{UPD55={res:r,b:m[1]};upd55Set('Jetzt aktualisieren','Neue Version vom '+upd55Fmt(m[1])+' gefunden.','new')}
 }catch(e){upd55Set('Nach Update suchen','Prüfung nicht möglich. Bist du online?','err')}
 b.disabled=false}
-(function(){const o=sheetMehr;sheetMehr=function(){UPD55=null;o.apply(this,arguments);const s=shEl();if(s)s.insertAdjacentHTML('beforeend',upd55Row())}})();
+function sheetMehr_L9(){UPD55=null;sheetMehr_L8.apply(this,arguments);const s=shEl();if(s)s.insertAdjacentHTML('beforeend',upd55Row())}
 

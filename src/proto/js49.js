@@ -6,27 +6,30 @@ function tbsCount(){const l=S.items.filter(x=>x.tb==='sonja');return {i:l.length
 function tbsUsed(){const m=new Set();(S.rez||[]).forEach(r=>(r.vers||[]).forEach(v=>v.d.phasen.forEach(p=>p.z.forEach(z=>{if(z.item)m.add(z.item)}))));return m}
 function tbsAsk(){const p=tbsPlan();if(!p.neu.length){sheetMsg('Nichts Neues','Alle '+p.schon+' Einträge sind schon im Lager.');return}
 openSheet(`<h2>Testbestand Sonja laden?</h2><div style="font-size:.92rem"><div>Es werden ${p.neu.length} Rohstoffe aus dem Lagerreport als vorhanden eingetragen.</div><div>Die Mengen bleiben offen und lassen sich mit dem Regal-Check nachtragen.</div>${p.schon?`<div>${p.schon} sind schon im Lager und bleiben unberührt.</div>`:''}<div>Du kannst alles wieder entfernen.</div></div><div class="btns"><button class="btn" onclick="tbsLoad()">Laden</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
-function tbsLoad(){const snap=JSON.stringify(S);const p=tbsPlan();p.neu.forEach(i=>{i.tb='sonja';if(!i.cid)i.eig=true;const n=TBS.sn&&TBS.sn[i.name];if(n){if(n.t&&n.t.length)i.sn=n.t;if(n.a&&n.a.length)i.alt=n.a}S.items.push(i)});adoptLief();save();closeSheet();undoOffer('Testbestand Sonja geladen',snap,JSON.stringify(S),true);tab('lager');toast(p.neu.length+' Rohstoffe geladen')}
+function tbsLoad_L1(){const snap=JSON.stringify(S);const p=tbsPlan();p.neu.forEach(i=>{i.tb='sonja';if(!i.cid)i.eig=true;const n=TBS.sn&&TBS.sn[i.name];if(n){if(n.t&&n.t.length)i.sn=n.t;if(n.a&&n.a.length)i.alt=n.a}S.items.push(i)});adoptLief();save();closeSheet();undoOffer('Testbestand Sonja geladen',snap,JSON.stringify(S),true);tab('lager');toast(p.neu.length+' Rohstoffe geladen')}
+function tbsLoad(){return tbsLoad_L2.apply(this,arguments)}
 function tbsRmAsk(){const c=tbsCount();const u=tbsUsed();const n=S.items.filter(x=>x.tb==='sonja'&&x.unk&&!u.has(x.id)).length;
 openSheet(`<h2>Testbestand Sonja entfernen?</h2><div style="font-size:.92rem"><div>Entfernt ${n} Rohstoffe, bei denen noch keine Menge eingetragen ist und die in keinem Rezept vorkommen.</div>${c.i-n?`<div>${c.i-n} Rohstoffe mit Menge oder in Rezepten bleiben als deine eigenen.</div>`:''}</div><div class="btns"><button class="btn danger" onclick="tbsRm()">Entfernen</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
-function tbsRm(){const snap=JSON.stringify(S);const u=tbsUsed();S.items=S.items.filter(x=>!(x.tb==='sonja'&&x.unk&&!u.has(x.id)));S.items.forEach(x=>{if(x.tb==='sonja'){if(!x.cid)x.eig=true;delete x.tb}});save();closeSheet();undoOffer('Testbestand Sonja entfernt',snap,JSON.stringify(S),true);tab('lager');toast('Testbestand Sonja entfernt')}
-(function(){const o=demoBlockHtml;demoBlockHtml=function(){const h=o();if(!h)return h;const c=tbsCount();
-return h.replace('>Testdaten</div>','>Testbestand Heinz</div>')+`<div style="height:22px"></div><div class="cap" style="font-size:1rem;font-weight:700;color:var(--pri);letter-spacing:0;text-transform:none;border-bottom:2px solid var(--muted);padding-bottom:6px;margin-bottom:8px">Testbestand Sonja</div><div class="s" style="margin-bottom:8px"><div>${TBS.rows.length} Rohstoffe aus dem Lagerreport von Sonja (Stand ${TBS.stand}), Mengen offen.</div><div>Deine eigenen Daten bleiben unberührt.</div>${c.i?`<div>Geladen: ${c.i} Rohstoffe, davon ${c.off} ohne Menge.</div>`:''}</div><div class="btns"><button class="btn" onclick="tbsAsk()">Testbestand Sonja laden</button>${c.i?'<button class="btn sec" onclick="tbsRmAsk()">Testbestand Sonja entfernen</button>':''}</div>`}})();
+function tbsRm_L1(){const snap=JSON.stringify(S);const u=tbsUsed();S.items=S.items.filter(x=>!(x.tb==='sonja'&&x.unk&&!u.has(x.id)));S.items.forEach(x=>{if(x.tb==='sonja'){if(!x.cid)x.eig=true;delete x.tb}});save();closeSheet();undoOffer('Testbestand Sonja entfernt',snap,JSON.stringify(S),true);tab('lager');toast('Testbestand Sonja entfernt')}
+function tbsRm(){return tbsRm_L2.apply(this,arguments)}
+function demoBlockHtml_L3(){const h=demoBlockHtml_L2();if(!h)return h;const c=tbsCount();
+return h.replace('>Testdaten</div>','>Testbestand Heinz</div>')+`<div style="height:22px"></div><div class="cap" style="font-size:1rem;font-weight:700;color:var(--pri);letter-spacing:0;text-transform:none;border-bottom:2px solid var(--muted);padding-bottom:6px;margin-bottom:8px">Testbestand Sonja</div><div class="s" style="margin-bottom:8px"><div>${TBS.rows.length} Rohstoffe aus dem Lagerreport von Sonja (Stand ${TBS.stand}), Mengen offen.</div><div>Deine eigenen Daten bleiben unberührt.</div>${c.i?`<div>Geladen: ${c.i} Rohstoffe, davon ${c.off} ohne Menge.</div>`:''}</div><div class="btns"><button class="btn" onclick="tbsAsk()">Testbestand Sonja laden</button>${c.i?'<button class="btn sec" onclick="tbsRmAsk()">Testbestand Sonja entfernen</button>':''}</div>`}
 
 /* Sonjas Notizen und Alternativen (nur Testbestand Sonja): eigene Texte aus ihren Listen, ungeprüft, nicht im Katalog.
    i.sn=[[Überschrift,Text],…], i.alt=[Alternativen]. Sichtbar im Artikel unter dem Block "Sonjas Notizen"; ein Tipp auf Beschreibung oder Verwendung öffnet ihn. */
-function snHtml(i){const t=(i.sn||[]).map(([l,x])=>`<div class="s" style="margin-top:8px">${esc(l)}</div><div class="s" style="white-space:pre-wrap">${esc(x)}</div>`).join('');
+function snHtml_L1(i){const t=(i.sn||[]).map(([l,x])=>`<div class="s" style="margin-top:8px">${esc(l)}</div><div class="s" style="white-space:pre-wrap">${esc(x)}</div>`).join('');
 const a=(i.alt&&i.alt.length)?`<div class="s" style="margin-top:8px">Alternativen / Tauschstoffe</div><div class="s">${i.alt.map(esc).join(' · ')}</div>`:'';
 return `<details class="acc" id="snbox"><summary>Sonjas Notizen <small>eigene Texte, nicht geprüft</small></summary><div class="in"><div class="s">Aus Sonjas Listen übernommen. Keine Empfehlung und keine Gewähr der App.</div>${t}${a}</div></details>`}
+function snHtml(){return snHtml_L2.apply(this,arguments)}
 function snOpen(){const d=document.getElementById('snbox');if(d){d.open=true;d.scrollIntoView({block:'nearest',behavior:'smooth'})}}
-(function(){const a0=artikel;artikel=function(i){a0.apply(this,arguments);try{if(R.edit||!i||!((i.sn&&i.sn.length)||(i.alt&&i.alt.length)))return;const box=document.getElementById('af2');if(!box||document.getElementById('snbox'))return;
+function artikel_L12(i){artikel_L11.apply(this,arguments);try{if(R.edit||!i||!((i.sn&&i.sn.length)||(i.alt&&i.alt.length)))return;const box=document.getElementById('af2');if(!box||document.getElementById('snbox'))return;
 [...box.querySelectorAll('.txt')].forEach(b=>{const h=b.querySelector('.s');const t=h?h.textContent:'';if(/^(Beschreibung|Verwendung)/.test(t.trim())){b.style.cursor='pointer';b.addEventListener('click',snOpen);h.insertAdjacentHTML('beforeend',' · <u>Sonjas Notizen</u>')}});
-box.insertAdjacentHTML('beforeend',snHtml(i))}catch(e){}}})();
+box.insertAdjacentHTML('beforeend',snHtml(i))}catch(e){}}
 
 /* Regal-Check: Artikel aus dem Testbestand Sonja lassen sich wieder abwählen, solange nur Testdaten (Gebinde-Notiz aus dem Report, Katalogtexte, Sonjas Notizen) daran hängen.
    Eigene Eingaben (Menge, Gebinde, Preise, eigene Texte) sperren das Abwählen weiter. */
-(function(){const t0=toggleCat;toggleCat=function(id){const own=S.items.find(i=>i.cid===id);
+function toggleCat_L2(id){const own=S.items.find(i=>i.cid===id);
 if(own){const txt=x=>!!own[x]&&!fcSame(own,x);const row=own.tb==='sonja'&&TBS.rows.find(r=>r[0]===own.name);const tn=!own.notiz||(row&&own.notiz===row[8]);
 const bare=own.unk&&!own.vessels.length&&!own.bezug.length&&!txt('verw')&&!txt('beschr')&&tn&&!own.quelle;
 if(bare){S.items=S.items.filter(i=>i!==own);S.shop=S.shop.filter(s=>s.item!==own.id);save();ckList();return}}
-return t0.apply(this,arguments)}})();
+return toggleCat_L1.apply(this,arguments)}

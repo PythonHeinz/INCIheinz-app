@@ -3,8 +3,8 @@
 function rzDelAsk(id){const r=rzGet(id);if(!r)return;
 rzAsk('Rezept löschen?',`<b class="nm">${esc(rzCurV(r).d.name||'')}</b><br>Das Rezept wird mit allen Versionen entfernt. Chargen bleiben im Chargenbuch. Du kannst es danach rückgängig machen.`,'Löschen',()=>rzDelDo(id))}
 function rzDelDo(id){const snap=JSON.stringify(S);S.rez=(S.rez||[]).filter(r=>r.id!==id);save();const now=JSON.stringify(S);stack=[{name:'rez',id:null}];R={name:'rez',id:null};RC={id:null,ver:0,total:0,anchor:null};draw();undoOffer('Rezept gelöscht',snap,now,true)}
-{const o=rzView;rzView=function(){o.apply(this,arguments);const r=rzGet(R.id);if(!r)return;const m=$('#main');if(!m)return;
-m.insertAdjacentHTML('beforeend',`<div style="text-align:center;margin:22px 0 10px"><button class="lnk" style="color:var(--err)" onclick="rzDelAsk('${r.id}')">Rezept löschen</button></div>`)}}
+function rzView_L4(){rzView_L3.apply(this,arguments);const r=rzGet(R.id);if(!r)return;const m=$('#main');if(!m)return;
+m.insertAdjacentHTML('beforeend',`<div style="text-align:center;margin:22px 0 10px"><button class="lnk" style="color:var(--err)" onclick="rzDelAsk('${r.id}')">Rezept löschen</button></div>`)}
 
 /* ---------- App-Guide: Menüpfade antippbar ---------- */
 function kiLinks(h){return String(h).replace(/<b>([^<]*›[^<]*)<\/b>/g,(m,p)=>`<button type="button" class="lnk kipath" style="font-weight:700;text-align:left;display:inline" data-p="${p}" onclick="kiPathGo(this.dataset.p)">${p}</button>`)}

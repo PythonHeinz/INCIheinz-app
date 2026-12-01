@@ -1,7 +1,8 @@
 /* ================= v0.8: Sicherung, Import, Lieferanten, Etiketten, Anleitung, Kamera ================= */
 const FOLD=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 function adoptLief(){S.lief=S.lief||{};S.items.forEach(i=>i.bezug.forEach(b=>{if(b.lief&&!S.lief[b.lief])S.lief[b.lief]={frei:0,versand:0}}));(S.shop||[]).forEach(s=>{if(s.lief&&!S.lief[s.lief])S.lief[s.lief]={frei:0,versand:0}})}
-function loadCatX(){S.catadd=S.catadd||[];S.catfix=S.catfix||{};S.catadd.forEach(c=>{if(!CM[c.id]){CAT.push(c);CM[c.id]=c}});Object.keys(S.catfix).forEach(id=>{if(CM[id])Object.assign(CM[id],S.catfix[id])})}
+function loadCatX_L1(){S.catadd=S.catadd||[];S.catfix=S.catfix||{};S.catadd.forEach(c=>{if(!CM[c.id]){CAT.push(c);CM[c.id]=c}});Object.keys(S.catfix).forEach(id=>{if(CM[id])Object.assign(CM[id],S.catfix[id])})}
+function loadCatX(){return loadCatX_L3.apply(this,arguments)}
 const attr=s=>esc(JSON.stringify(s));
 /* ---------- Lieferanten ---------- */
 let LIEFCB=null,LE=null,BZPRE='',BZST=null;
@@ -13,12 +14,14 @@ function sheetLiefEdit(l){const c=l?(S.lief[l]||{}):{};LE=l;openSheet(`<h2>${l?'
 <label class="fld"><span>Webseite (optional)</span><input id="l4" value="${esc(c.url||'')}" placeholder="https://…"></label>
 <div class="err" id="er"></div><div class="btns"><button class="btn" onclick="saveLief()">Speichern</button><button class="btn sec" onclick="liefBack()">Abbrechen</button></div>${l?`<div class="btns"><button class="btn danger" onclick="delLief()">Lieferant entfernen</button></div>`:''}`);if(!l)setTimeout(()=>{const e=$('#l1');e&&e.focus()},50)}
 function liefBack(){const cb=LIEFCB;LIEFCB=null;if(cb)cb(null);else sheetSettings()}
-function saveLief(){const n=val('l1').trim();if(!n){$('#er').textContent='Bitte einen Namen eingeben.';return}
+function saveLief_L1(){const n=val('l1').trim();if(!n){$('#er').textContent='Bitte einen Namen eingeben.';return}
 if(n!==LE&&S.lief[n]){$('#er').textContent='Diesen Lieferanten gibt es schon.';return}
 const c={versand:num(val('l2'))||0,frei:num(val('l3'))||0,url:val('l4').trim()};
 if(LE&&n!==LE){delete S.lief[LE];S.items.forEach(i=>i.bezug.forEach(b=>{if(b.lief===LE)b.lief=n}));S.shop.forEach(s=>{if(s.lief===LE)s.lief=n})}
 S.lief[n]=c;save();const cb=LIEFCB;LIEFCB=null;if(cb)cb(n);else sheetSettings()}
-function delLief(){const l=LE;if(S.items.some(i=>i.bezug.some(b=>b.lief===l))||S.shop.some(s=>s.lief===l)){toast('Wird noch bei Rohstoffen verwendet');return}delete S.lief[l];save();sheetSettings()}
+function saveLief(){return saveLief_L2.apply(this,arguments)}
+function delLief_L1(){const l=LE;if(S.items.some(i=>i.bezug.some(b=>b.lief===l))||S.shop.some(s=>s.lief===l)){toast('Wird noch bei Rohstoffen verwendet');return}delete S.lief[l];save();sheetSettings()}
+function delLief(){return delLief_L2.apply(this,arguments)}
 function sheetBezug(id,bid){const st=BZST;BZST=null;sheetBezug0(id,bid);BZPRE='';if(st)['f2','f3','f4','f5'].forEach(k=>{if(st[k]!=null)$('#'+k).value=st[k]})}
 function newLiefFromBezug(id,bid){BZST={f2:val('f2'),f3:val('f3'),f4:val('f4'),f5:val('f5')};LIEFCB=n=>{BZPRE=n||'';sheetBezug(id,bid)};sheetLiefEdit(null)}
 /* ---------- Sicherung / Export / Import ---------- */
@@ -35,7 +38,7 @@ const COLMAP={name:['name','bezeichnung','produkt','produktname','zutat','rohsto
 function pNum(s){s=String(s||'').replace(/[^\d,.\-]/g,'');if(!s)return null;if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');const n=parseFloat(s);return isNaN(n)?null:n}
 function pDate(v){v=String(v||'').trim();const m=v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:''}
 let IMP=null;
-function csvPlan(rows){if(rows.length<2)return {error:'Die Datei enthält keine Datenzeilen.'};
+function csvPlan_L1(rows){if(rows.length<2)return {error:'Die Datei enthält keine Datenzeilen.'};
 const head=rows[0].map(h=>FOLD(h).replace(/[^a-z0-9]/g,''));const col={};Object.keys(COLMAP).forEach(k=>{for(let i=0;i<head.length;i++)if(COLMAP[k].includes(head[i])&&col[k]==null)col[k]=i});
 if(col.name==null)return {error:'Keine Spalte „Name“ gefunden. Die erste Zeile braucht Überschriften, zum Beispiel: Name; INCI; Menge.'};
 const haveN={},haveC={},haveE={};S.items.forEach(i=>{haveN[FOLD(i.name)]=1;if(i.cid)haveC[i.cid]=1;if(i.ean)haveE[i.ean]=1});
@@ -52,22 +55,27 @@ let it;if(c){it=mk(c,o);if(inci&&FOLD(inci)!==FOLD(c.i)){it.inci=inci;it.ist='un
 if(pr!=null&&mg>0){it.bezug.push({id:uid(),lief:q&&!/^https?:/i.test(q)?q:'Import',nr:'',preis:pr,menge:total,kind,datum:today()})}else if(pr!=null){note=(note?note+' · ':'')+'Preis (Import): '+nf(pr,2)+' €'}
 it.notiz=note;neu.push(it)}
 return {neu,schon,leer,cols:Object.keys(col).length}}
+function csvPlan(){return csvPlan_L2.apply(this,arguments)}
 function FORMS_OK(f){return ['flüssig','fest','pulver','pastös'].find(x=>FOLD(x)===FOLD(f))||''}
 function doImport(inp){const f=inp.files[0];if(!f)return;if(/\.xlsx$/i.test(f.name)){f.arrayBuffer().then(b=>{inp.value='';return xlsxRows(b)}).then(rows=>{const p=csvPlan(rows);if(p.error){sheetMsg('Einlesen nicht möglich',p.error);return}IMP={plan:p};sheetImpPrev()}).catch(()=>sheetMsg('Datei nicht lesbar','Die Excel-Datei konnte nicht gelesen werden. Speichere sie als .xlsx oder .csv.'));return}
 f.text().then(t=>{inp.value='';t=t.replace(/^﻿/,'');
 if(/^\s*\{/.test(t)){try{const d=JSON.parse(t);if(!Array.isArray(d.items))throw 0;IMP={json:d};sheetRestore()}catch(e){sheetMsg('Datei nicht lesbar','Das ist keine gültige Sicherungsdatei.')}return}
 const p=csvPlan(parseCSV(t));if(p.error){sheetMsg('Einlesen nicht möglich',p.error);return}IMP={plan:p};sheetImpPrev()})}
 function sheetMsg(h,t){openSheet(`<h2>${h}</h2><div style="font-size:.9rem">${esc(t)}</div><div class="btns"><button class="btn" onclick="closeSheet()">OK</button></div>`)}
-function sheetImpPrev(){const p=IMP.plan;if(!p.neu.length){sheetMsg('Nichts Neues','Alle '+p.schon+' Einträge sind schon im Lager.');return}
+function sheetImpPrev_L1(){const p=IMP.plan;if(!p.neu.length){sheetMsg('Nichts Neues','Alle '+p.schon+' Einträge sind schon im Lager.');return}
 openSheet(`<h2>Tabelle einlesen</h2><div style="font-size:1rem;font-weight:600">${p.neu.length} neu, ${p.schon} schon vorhanden</div><div class="s" style="margin-top:4px">Schon vorhandene Rohstoffe werden nicht verändert. Fehlende Angaben ergänzt du später in der App.</div>
 <div class="card" style="margin-top:10px;padding:4px 14px">${p.neu.slice(0,8).map(i=>`<div class="kv"><span>${esc(i.name)}</span><span class="s">${i.unk?'Menge offen':fmt(i.total,i.kind)}</span></div>`).join('')}${p.neu.length>8?`<div class="s" style="padding:8px 0">… und ${p.neu.length-8} weitere</div>`:''}</div>
 <div class="btns"><button class="btn" onclick="impGo()">${p.neu.length} hinzufügen</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
-function impGo(){const p=IMP.plan;p.neu.forEach(i=>S.items.push(i));adoptLief();save();closeSheet();tab('lager');toast(p.neu.length+' Rohstoffe hinzugefügt')}
+function sheetImpPrev(){return sheetImpPrev_L2.apply(this,arguments)}
+function impGo_L1(){const p=IMP.plan;p.neu.forEach(i=>S.items.push(i));adoptLief();save();closeSheet();tab('lager');toast(p.neu.length+' Rohstoffe hinzugefügt')}
+function impGo(){return impGo_L3.apply(this,arguments)}
 function sheetRestore(){const d=IMP.json;const n=d.items.length;openSheet(`<h2>Sicherung einlesen</h2><div style="font-size:1rem;font-weight:600">${n} Rohstoffe in der Datei</div><div class="s" style="margin-top:4px">Du hast aktuell ${S.items.length} Rohstoffe. Wähle, wie die Sicherung übernommen werden soll.</div>
 <div class="btns col"><button class="btn" onclick="restoreMerge()">Nur neue Rohstoffe ergänzen</button><button class="btn danger" onclick="restoreAll()">Alles ersetzen</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
-function restoreAll(){const d=IMP.json;delete d.app;delete d.v;S=d;S.items=S.items.map(normI);S.shop=S.shop||[];S.lief=S.lief||{};if(!S.orte)S.orte=['Regal','Schrank','Schublade','Kühlschrank'];S.seeded=true;adoptLief();loadCatX();save();closeSheet();tab('lager');toast('Sicherung eingelesen')}
-function restoreMerge(){const d=IMP.json;const hn={},hc={};S.items.forEach(i=>{hn[FOLD(i.name)]=1;if(i.cid)hc[i.cid]=1});let n=0;d.items.map(normI).forEach(i=>{if((i.cid&&hc[i.cid])||hn[FOLD(i.name)])return;S.items.push(i);n++});
+function restoreAll_L1(){const d=IMP.json;delete d.app;delete d.v;S=d;S.items=S.items.map(normI);S.shop=S.shop||[];S.lief=S.lief||{};if(!S.orte)S.orte=['Regal','Schrank','Schublade','Kühlschrank'];S.seeded=true;adoptLief();loadCatX();save();closeSheet();tab('lager');toast('Sicherung eingelesen')}
+function restoreAll(){return restoreAll_L2.apply(this,arguments)}
+function restoreMerge_L1(){const d=IMP.json;const hn={},hc={};S.items.forEach(i=>{hn[FOLD(i.name)]=1;if(i.cid)hc[i.cid]=1});let n=0;d.items.map(normI).forEach(i=>{if((i.cid&&hc[i.cid])||hn[FOLD(i.name)])return;S.items.push(i);n++});
 Object.keys(d.lief||{}).forEach(l=>{if(!S.lief[l])S.lief[l]=d.lief[l]});(d.orte||[]).forEach(o=>{if(!S.orte.includes(o))S.orte.push(o)});adoptLief();save();closeSheet();tab('lager');toast(n+' Rohstoffe ergänzt')}
+function restoreMerge(){return restoreMerge_L4.apply(this,arguments)}
 /* ---------- Katalog aktualisieren ---------- */
 let CU=null;
 async function sheetCatUpd(){openSheet(`<h2>Katalog aktualisieren</h2><div class="s" style="margin-bottom:8px">Installiert: ${S.catmeta&&S.catmeta.version?'Katalog '+esc(S.catmeta.version)+(S.catmeta.date?' vom '+dde(S.catmeta.date):''):'Grundkatalog der App'} · ${CAT.length} Einträge</div><div id="cu" class="s">Suche nach einer neuen Katalogversion …</div>`);
@@ -90,7 +98,7 @@ neu.forEach(c=>{S.catadd.push(c);CAT.push(c);CM[c.id]=c});S.catmeta=CU.meta;try{
 let LB={size:'M',sel:{},mark:true,only:false};
 const LFIT={S:12,M:15,L:15};
 function labelHtml(i,sz){const mw=Math.max(1,...String(i.name).split(/[\s\/]+/).map(w=>w.length));const k=Math.max(.6,Math.min(1,LFIT[sz]/mw));return `<div class="label size-${sz}" lang="de"><div class="lq">${QR.toSVG('INCIHEINZ:'+i.id,{margin:1})}</div><div class="lt"><div class="ln" style="--k:${k.toFixed(2)}">${esc(i.name)}</div><div class="lc">${esc(i.id.toUpperCase())}</div>${i.inci?`<div class="lin">${esc(i.inci)}</div>`:''}</div></div>`}
-function sheetLabels(){if(!S.items.length){sheetMsg('Keine Rohstoffe','Lege zuerst Rohstoffe an, dann kannst du Etiketten drucken.');return}
+function sheetLabels_L1(){if(!S.items.length){sheetMsg('Keine Rohstoffe','Lege zuerst Rohstoffe an, dann kannst du Etiketten drucken.');return}
 openSheet(`<h2>Etiketten &amp; Druck</h2><div class="cap" style="margin:6px 0">Größe</div><div id="lbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
 <div id="lbp" style="margin:12px 0 4px;overflow:hidden"></div>
 <div class="cap" style="margin:12px 0 4px">Rohstoffe wählen</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="pill" onclick="lbAll(1)">Alle</button><button class="pill" onclick="lbAll(0)">Keine</button><button class="pill" onclick="lbNew()">Noch nicht gedruckt</button></div>
@@ -98,17 +106,21 @@ openSheet(`<h2>Etiketten &amp; Druck</h2><div class="cap" style="margin:6px 0">G
 <label class="chk"><input type="checkbox" ${LB.mark?'checked':''} onchange="LB.mark=this.checked"> Danach als gedruckt markieren</label>
 <div class="btns"><button class="btn" id="lbgo" onclick="lbPrint()">Drucken</button></div>
 <div class="hint">Der Druckdialog deines Geräts öffnet sich. Wähle dort „Tatsächliche Größe“ bzw. 100 %, damit die Etiketten maßgetreu bleiben.</div>`);lbRender()}
-function lbRender(){const SZ={S:'Klein 38×21',M:'Mittel 48×25',L:'Groß 63×38'};
+function sheetLabels(){return sheetLabels_L3.apply(this,arguments)}
+function lbRender_L1(){const SZ={S:'Klein 38×21',M:'Mittel 48×25',L:'Groß 63×38'};
 $('#lbs').innerHTML=Object.keys(SZ).map(k=>`<button class="pill" style="${LB.size===k?'background:var(--pri);color:#fff;border-color:var(--pri)':''}" onclick="LB.size='${k}';lbRender()">${SZ[k]} mm</button>`).join('');
 const l=S.items.slice().sort((a,b)=>a.name.localeCompare(b.name));
 $('#lbl').innerHTML=l.map(i=>`<label class="chk" style="margin:0;padding:8px 0;align-items:center"><input type="checkbox" ${LB.sel[i.id]?'checked':''} onchange="LB.sel['${i.id}']=this.checked;lbRender2()"> <span style="min-width:0;overflow-wrap:anywhere">${esc(i.name)}${i.gedr?` <span class="s">· gedruckt ${dde(i.gedr)}</span>`:''}</span></label>`).join('');lbRender2()}
-function lbRender2(){const l=S.items.filter(i=>LB.sel[i.id]);const first=l[0]||S.items[0];$('#lbp').innerHTML=first?`<div class="s" style="margin-bottom:4px">Vorschau</div>${labelHtml(first,LB.size)}`:'';$('#lbgo').textContent=l.length?`${l.length} ${l.length===1?'Etikett':'Etiketten'} drucken`:'Drucken'}
+function lbRender(){return lbRender_L3.apply(this,arguments)}
+function lbRender2_L1(){const l=S.items.filter(i=>LB.sel[i.id]);const first=l[0]||S.items[0];$('#lbp').innerHTML=first?`<div class="s" style="margin-bottom:4px">Vorschau</div>${labelHtml(first,LB.size)}`:'';$('#lbgo').textContent=l.length?`${l.length} ${l.length===1?'Etikett':'Etiketten'} drucken`:'Drucken'}
+function lbRender2(){return lbRender2_L2.apply(this,arguments)}
 function lbAll(on){S.items.forEach(i=>LB.sel[i.id]=!!on);lbRender()}
 function lbNew(){LB.sel={};S.items.forEach(i=>{if(!i.gedr)LB.sel[i.id]=true});lbRender()}
-function lbPrint(){const l=S.items.filter(i=>LB.sel[i.id]);if(!l.length){toast('Bitte Rohstoffe auswählen');return}
+function lbPrint_L1(){const l=S.items.filter(i=>LB.sel[i.id]);if(!l.length){toast('Bitte Rohstoffe auswählen');return}
 let p=document.getElementById('prt');if(p)p.remove();p=document.createElement('div');p.id='prt';p.innerHTML=`<div class="lsheet">${l.map(i=>labelHtml(i,LB.size)).join('')}</div>`;document.body.appendChild(p);
 const done=()=>{window.removeEventListener('afterprint',done);const e=document.getElementById('prt');if(e)e.remove();if(LB.mark){l.forEach(i=>i.gedr=today());save();if(document.getElementById('lbl'))lbRender()}};
 window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}
+function lbPrint(){return lbPrint_L2.apply(this,arguments)}
 /* ---------- Anleitung ---------- */
 const HILFE=[
 ['Überblick','INCIheinz ist dein privates Rohstofflager für Naturkosmetik: Du siehst, was da ist, was knapp wird, was bald abläuft und was du nachkaufen willst. Alle Daten bleiben auf diesem Gerät. Die App verwaltet nur dein Lager. Verwendung, Notizen und Beschreibungen schreibst du selbst.'],
@@ -125,9 +137,10 @@ const HILFE=[
 function sheetHilfe(){openSheet(`<h2>Anleitung</h2>`+HILFE.map((h,n)=>`<details class="ac" ${n===0?'open':''}><summary>${h[0]}</summary><p>${h[1]}</p></details>`).join(''))}
 /* ---------- Scannen, Codes, Fotos ---------- */
 let CAM=null,PH=null,FI=null;
-function scan2(){$('#main').innerHTML=`<div style="font-size:1.2rem;font-weight:600;letter-spacing:-.02em">Eingabe</div><div class="s" style="margin:6px 0 14px">Codes scannen und Produktseiten lesen. Neue Rohstoffe legst du mit „+“ an.</div>
+function scan2_L1(){$('#main').innerHTML=`<div style="font-size:1.2rem;font-weight:600;letter-spacing:-.02em">Eingabe</div><div class="s" style="margin:6px 0 14px">Codes scannen und Produktseiten lesen. Neue Rohstoffe legst du mit „+“ an.</div>
 <div class="card" style="overflow:hidden">${[['barcode','Code scannen','Barcode oder QR-Code von Etikett oder Verpackung','camStart()'],['anleitung','Produktseite lesen','Foto, Screenshot oder Text einer Lieferantenseite',"sheetProduct(null)"]].map(x=>`<div class="row" onclick="${x[3]}"><div class="chip">${ic(x[0],'var(--pri)',22)}</div><div class="t"><b>${x[1]}</b><div class="s">${x[2]}</div></div>${ic('chev','var(--sub)',18)}</div>`).join('')}</div>
 <div class="cap" style="margin:18px 0 6px">Code von Hand eingeben</div><div style="display:flex;gap:8px"><input id="mc" placeholder="Artikelcode oder EAN" style="flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;background:var(--surf);color:var(--txt)"><button class="btn" onclick="handleCode(val('mc'))">Öffnen</button></div>`}
+function scan2(){return scan2_L2.apply(this,arguments)}
 function ownId(raw){const s=String(raw||'').trim();const m=s.match(/^INCIHEINZ:([A-Za-z0-9]+)$/i)||s.match(/#\/i\/([A-Za-z0-9]{3,10})\s*$/);const id=(m?m[1]:s).toLowerCase();return S.items.find(i=>i.id.toLowerCase()===id)||null}
 function handleCode(raw){const s=String(raw||'').trim();if(!s)return;const own=ownId(s);if(own){stack=[];R={name:'artikel',id:own.id,edit:false};draw();return}
 const code=s.replace(/\s+/g,'');const hit=S.items.find(i=>i.ean&&(i.ean===code||i.ean===s));if(hit){stack=[];R={name:'artikel',id:hit.id,edit:false};draw();return}
@@ -153,11 +166,14 @@ function cropSheet(){openSheet(`<h2>Ausschnitt wählen</h2><div class="s">Bild m
 const cv=$('#cv');cropDraw();$('#cz').oninput=e=>{PH.z=+e.target.value;cropClamp();cropDraw()};let d=null;
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY}};
 cv.onpointermove=e=>{if(!d)return;const k=cropSide()/cv.getBoundingClientRect().width;PH.cx-=(e.clientX-d.x)*k;PH.cy-=(e.clientY-d.y)*k;d={x:e.clientX,y:e.clientY};cropClamp();cropDraw()};cv.onpointerup=cv.onpointercancel=()=>{d=null}}
-function cropOk(){const cv=document.createElement('canvas');cv.width=cv.height=480;cropDraw(cv);PH.data=cv.toDataURL('image/jpeg',.82);try{URL.revokeObjectURL(PH.url)}catch(_){}PH.img=null;
+function cropOk_L1(){const cv=document.createElement('canvas');cv.width=cv.height=480;cropDraw(cv);PH.data=cv.toDataURL('image/jpeg',.82);try{URL.revokeObjectURL(PH.url)}catch(_){}PH.img=null;
 if(PH.item){setFoto(PH.item,PH.data);return}sheetFind('Zu welchem Rohstoff?',PH.data,id=>setFoto(id,PH.data))}
-function setFoto(id,data){const i=getI(id);if(!i)return;i.foto=data;save();closeSheet();stack=[];R={name:'artikel',id,edit:false};draw();toast('Foto gespeichert')}
+function cropOk(){return cropOk_L2.apply(this,arguments)}
+function setFoto_L1(id,data){const i=getI(id);if(!i)return;i.foto=data;save();closeSheet();stack=[];R={name:'artikel',id,edit:false};draw();toast('Foto gespeichert')}
+function setFoto(){return setFoto_L2.apply(this,arguments)}
 function sheetFotoMenu(id){openSheet(`<h2>Foto</h2>`+[['kamera','Foto aufnehmen',`photoPick('cam','${id}')`],['foto','Foto aus Galerie',`photoPick('gal','${id}')`]].concat(getI(id)&&getI(id).foto?[['loeschen','Foto entfernen',`delFoto('${id}')`]]:[]).map(x=>`<div class="row" style="padding:0 2px" onclick="closeSheet();${x[2]}"><div style="width:32px;display:flex;justify-content:center">${ic(x[0],'var(--pri)')}</div><div class="t"><b>${x[1]}</b></div></div>`).join(''))}
-function delFoto(id){const i=getI(id);i.foto='';save();draw()}
+function delFoto_L1(id){const i=getI(id);i.foto='';save();draw()}
+function delFoto(){return delFoto_L2.apply(this,arguments)}
 function heroHtml(i){return i.foto?`<div class="hero" onclick="sheetFotoMenu('${i.id}')"><img src="${i.foto}" alt=""></div>`:`<div style="margin-top:10px"><button class="pill" aria-label="Foto hinzufügen" title="Foto hinzufügen" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:50%" onclick="sheetFotoMenu('${i.id}')">${ic('kamera','var(--pri)',18)}</button></div>`}
 
 function labelFor(id){LB.sel={};LB.sel[id]=true;sheetLabels()}

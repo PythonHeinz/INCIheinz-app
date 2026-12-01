@@ -21,14 +21,16 @@ const F=[{name:'[Content_Types].xml',text:'<?xml version="1.0" encoding="UTF-8" 
 {name:'xl/worksheets/sheet1.xml',text:sh}];
 return zipStore(F,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 const csvNum=v=>typeof v==='number'?String(Math.round(v*10000)/10000).replace('.',','):v;
-function outFile(base,head,rows,fmt,txt,sheet){if(fmt==='xlsx'){dlBlob(base+'.xlsx',xlsxBlob(head,rows,sheet));closeSheet();toast('Excel-Datei gespeichert')}
+function outFile_L1(base,head,rows,fmt,txt,sheet){if(fmt==='xlsx'){dlBlob(base+'.xlsx',xlsxBlob(head,rows,sheet));closeSheet();toast('Excel-Datei gespeichert')}
 else if(fmt==='csv'){const q=v=>'"'+String(v==null?'':csvNum(v)).replace(/"/g,'""')+'"';dlBlob(base+'.csv',new Blob(['﻿'+[head].concat(rows).map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));closeSheet();toast('CSV-Datei gespeichert')}
 else sheetText(txt)}
+function outFile(){return outFile_L3.apply(this,arguments)}
 function sheetText(txt){openSheet(`<h2>Text</h2><textarea id="xt" readonly style="width:100%;height:220px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.82rem;background:var(--surf);color:var(--txt)">${esc(txt)}</textarea><div class="btns"><button class="btn" onclick="xtCopy()">Kopieren</button>${navigator.share?`<button class="btn sec" onclick="xtShare()">Teilen</button>`:''}</div>`)}
 function xtCopy(){const t=$('#xt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Kopiert')}
 function xtShare(){navigator.share({text:$('#xt').value}).catch(()=>{})}
 let XF='xlsx';
-function fmtRadios(){return `<div class="cap" style="margin:14px 0 2px">Format</div>`+[['xlsx','Excel (.xlsx)','empfohlen, öffnet sich überall korrekt'],['csv','CSV (.csv)','für Tabellen-Programme, UTF-8 mit Semikolon'],['txt','Text','zum Kopieren oder Teilen, z. B. per Messenger']].map(f=>`<label class="chk" style="align-items:flex-start;margin-top:10px"><input type="radio" name="xf" value="${f[0]}" ${XF===f[0]?'checked':''} onchange="XF=this.value"> <span>${f[1]}<br><span class="s">${f[2]}</span></span></label>`).join('')}
+function fmtRadios_L1(){return `<div class="cap" style="margin:14px 0 2px">Format</div>`+[['xlsx','Excel (.xlsx)','empfohlen, öffnet sich überall korrekt'],['csv','CSV (.csv)','für Tabellen-Programme, UTF-8 mit Semikolon'],['txt','Text','zum Kopieren oder Teilen, z. B. per Messenger']].map(f=>`<label class="chk" style="align-items:flex-start;margin-top:10px"><input type="radio" name="xf" value="${f[0]}" ${XF===f[0]?'checked':''} onchange="XF=this.value"> <span>${f[1]}<br><span class="s">${f[2]}</span></span></label>`).join('')}
+function fmtRadios(){return fmtRadios_L2.apply(this,arguments)}
 /* sheetExport: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 /* Einkaufsliste */
 let XG='lief';
@@ -63,7 +65,7 @@ const row=i=>{const b=lastB(i);const u=pickU(i.total,i.kind);const m={name:i.nam
 const rows=l.map(row);const txt=[ks.map(k=>XCOLS[k]).join('\t')].concat(rows.map(r=>r.map(v=>String(v==null?'':csvNum(v)).replace(/[\t\r\n]+/g,' ')).join('\t'))).join('\n');
 outFile('inciheinz-bestand-'+today(),ks.map(k=>XCOLS[k]),rows,XF,txt,'Bestand')}
 /* Sicherung */
-function sheetBackup(){openSheet(`<h2>Sicherung der ganzen App</h2>
+function sheetBackup_L1(){openSheet(`<h2>Sicherung der ganzen App</h2>
 <div style="font-size:.9rem;line-height:1.5">
 <p style="margin:6px 0"><b>Was ist das?</b> Eine einzige Datei (.json) mit allem, was in der App steht: Rohstoffe, Preise, Lieferanten, Einkaufsliste, Einstellungen und Fotos. Sie ist kein Tabellen-Export zum Bearbeiten, sondern eine Kopie der ganzen App.</p>
 <p style="margin:6px 0"><b>Wofür?</b> Für ein neues Handy, nach einer Neuinstallation oder wenn Browserdaten gelöscht wurden. Dort installierst du die App, wählst Mehr › Import und die Sicherungsdatei, und alles ist wieder da.</p>
@@ -71,6 +73,7 @@ function sheetBackup(){openSheet(`<h2>Sicherung der ganzen App</h2>
 <p style="margin:6px 0"><b>Wichtig:</b> Die Daten der App liegen nur im Browser dieses Handys. Wer die App deinstalliert oder die Browserdaten löscht, verliert sie. Die Sicherungsdatei bleibt dagegen erhalten, solange du sie nicht löschst.</p></div>
 <div class="s" style="margin-top:8px">${S.lastBackup?'Letzte Sicherung: '+dde(S.lastBackup):'Noch keine Sicherung erstellt.'}</div>
 <div class="btns"><button class="btn" onclick="doBackup()">Sicherung jetzt speichern</button><button class="btn sec" onclick="closeSheet()">Schließen</button></div>`)}
+function sheetBackup(){return sheetBackup_L3.apply(this,arguments)}
 /* doBackup: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 HILFE.splice(HILFE.findIndex(h=>h[0]==='Katalog aktualisieren'),0,
 ['Wo liegt meine Sicherung?','Die Sicherung ist eine .json-Datei und landet im Download-Ordner deines Handys. Die Daten der App selbst liegen nur im Browser dieses Handys und sind weg, wenn du die App deinstallierst oder Browserdaten löschst. Kopiere die Sicherungsdatei deshalb nach außen, zum Beispiel in dein Google Drive, per E-Mail an dich selbst oder auf den PC. Auf einem neuen Handy installierst du die App, wählst Mehr › Import und die Datei und dann „Alles ersetzen“.'],

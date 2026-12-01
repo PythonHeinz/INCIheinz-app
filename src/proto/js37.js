@@ -4,7 +4,7 @@
 /* EAN: reine Regel, keine KI. Gültige 8-, 12-, 13-stellige Codes mit Prüfziffer. */
 function eanOk(s){s=String(s||'');if(!/^\d+$/.test(s)||![8,12,13].includes(s.length))return false;const d=s.split('').map(Number),c=d.pop();let sum=0;d.reverse().forEach((x,i)=>{sum+=x*(i%2===0?3:1)});return (10-sum%10)%10===c}
 function eanFind(text){const out=[];(String(text||'').match(/(?<![\d])\d{8}(?:\d{4,5})?(?![\d])/g)||[]).forEach(x=>{if(eanOk(x)&&!out.includes(x))out.push(x)});return out}
-(function(){const o=parseProduct;parseProduct=function(text){const r=o.apply(this,arguments);if(!r.ean){const e=eanFind(text).filter(x=>x.length===13);if(e.length===1)r.ean=e[0]}return r}})();
+function parseProduct_L2(text){const r=parseProduct_L1.apply(this,arguments);if(!r.ean){const e=eanFind(text).filter(x=>x.length===13);if(e.length===1)r.ean=e[0]}return r}
 /* Lokale Vorfilterung */
 const KI_DROP=[/\b(iban|bic|swift|konto|bankverbindung|sparkasse|volksbank|paypal|überweis\w*|zahlungsziel|zahlbar)\b/i,/\b(tel|telefon|fax|mobil|handy)\b|@|www\.|https?:/i,/kundennummer|kunden-?nr|kundenkonto|lieferanschrift|lieferadresse|rechnungsadresse|rechnungsanschrift|anschrift|steuernummer|ust-?id|handelsregister|geschäftsführ\w*|impressum|datenschutz|\bagb\b|\bvat\b/i,/\b\d{5}\s+[A-ZÄÖÜ][a-zäöüß]+/,/(straße|strasse|str\.|weg|platz|allee|gasse)\s*\d+[a-z]?\b/i];
 const KI_KEEP=/versand|porto|rabatt|gutschein|summe|netto|brutto|rechnung|lieferant|bestell|artikel|menge|preis|ean|gtin/i;
@@ -37,7 +37,7 @@ function kiSendStep(title,hint,f,onSend,onBack){KI_SEND={onSend};openSheet(`<h2>
 async function kiSendGo(){if(!KI_SEND||KI_BUSY)return;const t=val('kisend').trim();const e=document.getElementById('er');if(!t){if(e)e.textContent='Es ist kein Text zum Senden da.';return}
 KI_BUSY=true;const b=document.getElementById('kisb');if(b){b.disabled=true;b.textContent='Die KI liest … (bis 30 s)'}
 try{await KI_SEND.onSend(t);KI_BUSY=false}catch(x){KI_BUSY=false;const e2=document.getElementById('er');if(e2)e2.textContent=kiErrText(x);const b2=document.getElementById('kisb');if(b2){b2.disabled=false;b2.textContent='An KI senden'}}}
-(function(){const o=sheetProduct;sheetProduct=function(){o.apply(this,arguments);if(!kiOn())return;const s=shEl();if(!s)return;s.insertAdjacentHTML('beforeend',`<div class="btns" style="margin-top:8px"><button class="btn sec" onclick="prodKiStep()">Mit KI genauer lesen</button></div>`)}})();
+function sheetProduct_L4(){sheetProduct_L3.apply(this,arguments);if(!kiOn())return;const s=shEl();if(!s)return;s.insertAdjacentHTML('beforeend',`<div class="btns" style="margin-top:8px"><button class="btn sec" onclick="prodKiStep()">Mit KI genauer lesen</button></div>`)}
 function prodKiStep(){const t=val('pt');if(!t.trim()){const e=document.getElementById('er');if(e)e.textContent='Bitte zuerst den Text der Produktseite einfügen.';return}const f=kiFilter(t,'prod');
 kiSendStep('Das wird gesendet','Geprüft wird nur dieser Text. Er geht an den KI-Anbieter.',f,async txt=>{const raw=await kiCall(kiProdSys(),'<text>\n'+txt+'\n</text>',{json:true});const r=prodKiCheck(kiJson(raw));if(!r.ean){const e=eanFind(t).filter(x=>x.length===13);if(e.length===1)r.ean=e[0]}PP.r=r;prodPrev()},"sheetProduct(PP&&PP.id)")}
 /* A4: Rechnungen */
@@ -74,13 +74,14 @@ return `<div class="rz-dl" style="align-items:flex-start;padding:8px 0"><label c
 <div class="s" style="margin-top:8px">Der Bestand wird nicht verändert. Positionen ohne Lagerartikel legst du auf Wunsch als Rohstoff mit Bestand 0 an, damit ihr Preis im Verlauf steht. Positionen ohne Packungsgröße oder Preis kannst du nicht übernehmen.</div><div class="err" id="er"></div>
 <div class="btns"><button class="btn" onclick="invCommit()">Preise eintragen</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
 function invPick(n){const keep=INV.rows.map((x,k)=>{const e=document.getElementById('inv_'+k);if(e)x.on=e.checked;return x});sheetFind('Rohstoff wählen',null,id=>{keep[n].it=id;keep[n].sure=true;const it=getI(id);keep[n].on=!!it&&!keep[n].p.q.length&&it.kind===keep[n].p.kind;invPrev()})}
-function invCommit(){const r=INV.res;if(!r.datum){$('#er').textContent='Ohne Rechnungsdatum kann kein Preis eingetragen werden.';return}
+function invCommit_L1(){const r=INV.res;if(!r.datum){$('#er').textContent='Ohne Rechnungsdatum kann kein Preis eingetragen werden.';return}
 if(invDup(r)&&!(document.getElementById('invdup')||{}).checked){$('#er').textContent='Diese Rechnung ist schon erfasst.';return}
 const lief=r.lief||'Rechnung';const snap=JSON.stringify(S);let n=0;INV.rows.forEach((x,k)=>{const e=document.getElementById('inv_'+k);if(!e||!e.checked)return;if(!(x.p.preis>0)||!(x.p.m>0))return;let it=x.it?getI(x.it):null;if(!x.it){it=invNewItem(x.p);if(!it)return}if(!it)return;
 it.bezug.push({id:uid(),lief,nr:'',preis:x.p.preis,menge:x.p.m,kind:x.p.kind,datum:r.datum,src:'aus Rechnung'+(r.nr?' '+r.nr:'')+' vom '+r.datum});n++});
 if(!n){$('#er').textContent='Es ist keine Position zum Eintragen gewählt.';return}
 (S.inv=S.inv||[]).push({lief:r.lief,nr:r.nr,datum:r.datum,versand:r.versand,rabatt:r.rabatt,n,added:today()});adoptLief();save();closeSheet();undoOffer('Preise aus Rechnung',snap,JSON.stringify(S),true);toast(n+(n===1?' Preis eingetragen':' Preise eingetragen'))}
-(function(){const o=sheetMehr;sheetMehr=function(){o.apply(this,arguments);if(!kiOn())return;const s=shEl();if(s)s.insertAdjacentHTML('beforeend',rowH(['import','Rezept importieren','Aus Webseite, Text oder Foto',"sheetRzKi()"])+rowH(['import','Rechnung importieren','Preise mit Rechnungsdatum eintragen',"sheetInv()"]))}})();
+function invCommit(){return invCommit_L2.apply(this,arguments)}
+function sheetMehr_L6(){sheetMehr_L5.apply(this,arguments);if(!kiOn())return;const s=shEl();if(s)s.insertAdjacentHTML('beforeend',rowH(['import','Rezept importieren','Aus Webseite, Text oder Foto',"sheetRzKi()"])+rowH(['import','Rechnung importieren','Preise mit Rechnungsdatum eintragen',"sheetInv()"]))}
 
 function invAll(on){document.querySelectorAll('[id^=inv_]').forEach(e=>{if(!e.disabled)e.checked=on})}
 function invNewItem(p){const nm=String(p.bez||'').replace(/[,;]?\s*\d+(?:[.,]\d+)?\s*(?:ml|g|kg|l|liter|stück|stk)\b.*$/i,'').replace(/\s+/g,' ').trim()||String(p.bez||'').trim();if(!nm)return null;

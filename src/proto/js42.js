@@ -18,10 +18,10 @@ if(r.lang)r.d.lang=r.lang;
 try{const src=r.lang||mutL();const ziele=r.tmAll?TR3.filter(l=>l!==src):(src!==mutL()?[mutL()]:[]);r.lok.ziele=ziele;
 if(ziele.length){if(e)e.textContent='Die KI übersetzt in '+ziele.map(l=>langName(l)).join(', ')+' …';const tm=await kiTrTexts(rzTexts(r.d),src,ziele,rzGlossar(r.d));if(Object.keys(tm).length){r.tm=tm;r.lok.n=Object.keys(tm).length}else r.lokFail=true}}
 catch(err){r.lokFail=true}}
-(function(){const o=rzImportPrev;rzImportPrev=function(){o.apply(this,arguments);const r=RZIM;if(!(r&&r.ki))return;const s=shEl(),bt=s&&s.querySelector('.btns');if(!bt)return;let h='';
+function rzImportPrev_L3(){rzImportPrev_L2.apply(this,arguments);const r=RZIM;if(!(r&&r.ki))return;const s=shEl(),bt=s&&s.querySelector('.btns');if(!bt)return;let h='';
 if(r.lok&&r.lok.total)h+=`<div class="s" style="margin-top:6px">${r.lok.mapped} von ${r.lok.total} Zutaten wurden dem Katalog zugeordnet.</div>`;
 if(r.lang&&r.lang!==mutL())h+=`<div class="s" style="margin-top:6px">Sprache des Originals: <span class="nm" style="display:inline">${esc(langName(r.lang))}</span></div>`;
 if(r.lok&&r.lok.n)h+='<div class="s">Übersetzungen von der KI, nicht geprüft. Das Original bleibt gespeichert.</div>';
-if(r.lokFail)h+='<div class="s" style="margin-top:6px">Zuordnung oder Übersetzung waren nicht möglich. Das Rezept wurde unverändert erfasst.</div>';if(h)bt.insertAdjacentHTML('beforebegin',h)}})();
-(function(){const o=rzImportOpen;rzImportOpen=function(){const tm=RZIM&&RZIM.tm;o.apply(this,arguments);if(tm){tmMerge(tm,'ki');save();trWalk($('#app'))}}})();
-(function(){const o=sheetRzImport;sheetRzImport=function(){o.apply(this,arguments);if(!kiOn()||!RZKIMODE)return;const b=document.getElementById('rzkib');if(b&&b.parentElement)b.parentElement.insertAdjacentHTML('beforebegin','<label class="chk" style="margin-top:8px"><input type="checkbox" id="rztall"> Auch in alle anderen Sprachen übersetzen</label>')}})();
+if(r.lokFail)h+='<div class="s" style="margin-top:6px">Zuordnung oder Übersetzung waren nicht möglich. Das Rezept wurde unverändert erfasst.</div>';if(h)bt.insertAdjacentHTML('beforebegin',h)}
+function rzImportOpen_L2(){const tm=RZIM&&RZIM.tm;rzImportOpen_L1.apply(this,arguments);if(tm){tmMerge(tm,'ki');save();trWalk($('#app'))}}
+function sheetRzImport_L4(){sheetRzImport_L3.apply(this,arguments);if(!kiOn()||!RZKIMODE)return;const b=document.getElementById('rzkib');if(b&&b.parentElement)b.parentElement.insertAdjacentHTML('beforebegin','<label class="chk" style="margin-top:8px"><input type="checkbox" id="rztall"> Auch in alle anderen Sprachen übersetzen</label>')}

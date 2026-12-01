@@ -12,20 +12,20 @@ function docTextLines(txt,l){return withLang(l,()=>txt.split('\n').map(z=>{if(!z
 let m=z.match(/^(Einsatzzweck|Ziel-pH|Ergibt|Zeitaufwand|Schwierigkeit|Haltbarkeit|Abfüllung|Hinweis|Notiz|INCI \(Entwurf\)|Summe): (.*)$/);if(m)return trStr(m[1])+': '+m[2];
 m=z.match(/^Version (\d+)(.*)$/);if(m)return trStr('Version')+' '+m[1]+m[2];
 m=z.match(/^([\d.,]+ g )(.+)$/);if(m)return m[1]+trStr(m[2]);return z}).join('\n'))}
-{const _t=rzTextOf;rzTextOf=function(id,vn){if(!DOCL)return _t(id,vn);const r=rzGet(id),v=rzVer(r,vn||rzCurV(r).n),old=v.d;v.d=docData(old,DOCL);try{return docTextLines(_t(id,vn),DOCL)}finally{v.d=old}}}
-{const _p=rzPdf;rzPdf=function(id,vn,o){if(!DOCL)return _p(id,vn,o);return withLang(DOCL,()=>_p(id,vn,o))}}
-{const _w=pdfWrap;pdfWrap=function(s,w,sz,b){return _w(DOCL?TT(String(s==null?'':s)):s,w,sz,b)}}
-{const _d=rzPrintDoc;rzPrintDoc=function(css,title,body){if(!DOCL)return _d(css,title,body);const l=DOCL;const doc=new DOMParser().parseFromString('<bo'+'dy>'+body+'</bo'+'dy>','text/html');withLang(l,()=>{trWalk(doc.body)});
-return _d(css,withLang(l,()=>trStr(title)),doc.body.innerHTML)}}
+function rzTextOf_L2(id,vn){if(!DOCL)return rzTextOf_L1(id,vn);const r=rzGet(id),v=rzVer(r,vn||rzCurV(r).n),old=v.d;v.d=docData(old,DOCL);try{return docTextLines(rzTextOf_L1(id,vn),DOCL)}finally{v.d=old}}
+function rzPdf_L2(id,vn,o){if(!DOCL)return rzPdf_L1(id,vn,o);return withLang(DOCL,()=>rzPdf_L1(id,vn,o))}
+function pdfWrap_L2(s,w,sz,b){return pdfWrap_L1(DOCL?TT(String(s==null?'':s)):s,w,sz,b)}
+function rzPrintDoc_L2(css,title,body){if(!DOCL)return rzPrintDoc_L1(css,title,body);const l=DOCL;const doc=new DOMParser().parseFromString('<bo'+'dy>'+body+'</bo'+'dy>','text/html');withLang(l,()=>{trWalk(doc.body)});
+return rzPrintDoc_L1(css,withLang(l,()=>trStr(title)),doc.body.innerHTML)}
 const docRun=(L,fn)=>{DOCL=L||LANG;try{return fn()}finally{DOCL=null}};
-{const _g=rzPubGo;rzPubGo=function(){const k=RZX&&RZX.kind;return docRun(RZX&&RZX.lang,()=>_g())}}
-{const _s=rzShareGo;rzShareGo=function(dl){return docRun(RZS&&RZS.lang,()=>_s(dl))}}
+function rzPubGo_L2(){const k=RZX&&RZX.kind;return docRun(RZX&&RZX.lang,()=>rzPubGo_L1())}
+function rzShareGo_L2(dl){return docRun(RZS&&RZS.lang,()=>rzShareGo_L1(dl))}
 function docLangHtml(cur,fn){return `<div class="cap" style="margin:14px 0 6px">Sprache des Dokuments</div><div class="tb" style="gap:8px;flex-wrap:wrap">${DOC_LANGS.map(x=>`<button type="button" class="pill ${cur===x[0]?'on':''}" style="width:auto;height:auto" onclick="${fn}('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="s" style="margin-top:6px">Texte ohne Übersetzung erscheinen in ihrer Originalsprache. Übersetzungen pflegst du am Rezept.</div>`}
 function docLangPick(o,l){o.lang=l;const s=shEl();if(!s)return;s.querySelectorAll('#doclang .pill').forEach((b,i)=>b.classList.toggle('on',DOC_LANGS[i][0]===l))}
 function docLangPut(o,fn){const s=shEl();if(!s||s.querySelector('#doclang'))return;if(!o.lang)o.lang=LANG;const b=s.querySelector('.btns');const d=document.createElement('div');d.id='doclang';d.innerHTML=docLangHtml(o.lang,fn);if(b)b.parentNode.insertBefore(d,b);else s.appendChild(d);try{trWalk(d)}catch(e){}}
 function rzxLang(l){docLangPick(RZX,l)}function rzsLang(l){docLangPick(RZS,l)}
-{const _o=sheetRzPub;sheetRzPub=function(k,keep){_o(k,keep);if(RZX&&(k==='card'||k==='book'||k==='txt'))docLangPut(RZX,'rzxLang')}}
-{const _o=sheetRzShare;sheetRzShare=function(id){_o(id);if(RZS)docLangPut(RZS,'rzsLang')}}
+function sheetRzPub_L2(k,keep){sheetRzPub_L1(k,keep);if(RZX&&(k==='card'||k==='book'||k==='txt'))docLangPut(RZX,'rzxLang')}
+function sheetRzShare_L2(id){sheetRzShare_L1(id);if(RZS)docLangPut(RZS,'rzsLang')}
 /* Zielsprache (Muttersprache) global in den App-Einstellungen */
 function mutSet(l){S.mut=l;save();sheetMutLang();setNavFix()}
 function sheetMutLang(){setSub('Meine Sprache (Zielsprache)',`<div class="tb" style="gap:8px;flex-wrap:wrap">${DOC_LANGS.map(x=>`<button type="button" class="pill ${mutL()===x[0]?'on':''}" style="width:auto;height:auto" onclick="mutSet('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="s" style="margin-top:10px">In diese Sprache übersetzt die KI fremdsprachige Rezepte beim Import und bei „Übersetzen“. Die Sprache der App stellst du unter „Sprache“ ein.</div>`)}
@@ -33,8 +33,8 @@ function sheetMutLang(){setSub('Meine Sprache (Zielsprache)',`<div class="tb" st
 function kiProdSys(){const l=langName(mutL());return KI_PROD_SYS+` Sprache der Ausgabe ist ${l}: name, sonstige.name und Freitext in sonstige.wert schreibst du auf ${l}. Der Name ist die übliche Bezeichnung des Rohstoffs in dieser Sprache, ohne Marke, Shop-Zusätze und Packungsgröße. In name_original steht der Name wörtlich wie im Dokument. INCI-Bezeichnungen, Zahlen, Einheiten, CAS-Nummern und H-Sätze bleiben unverändert.`}
 
 /* Zahlen- und Datumsformat folgen der Dokumentsprache */
-{const _c=rzCardHtml;rzCardHtml=function(id,vn,o){return DOCL?withLang(DOCL,()=>_c(id,vn,o)):_c(id,vn,o)}}
-{const _t2=rzTextOf;rzTextOf=function(id,vn){return DOCL?withLang(DOCL,()=>_t2(id,vn)):_t2(id,vn)}}
+function rzCardHtml_L2(id,vn,o){return DOCL?withLang(DOCL,()=>rzCardHtml_L1(id,vn,o)):rzCardHtml_L1(id,vn,o)}
+function rzTextOf_L3(id,vn){return DOCL?withLang(DOCL,()=>rzTextOf_L2(id,vn)):rzTextOf_L2(id,vn)}
 /* Orientierung: Pfeil neben dem Titel, kein Neuladen durch Herunterziehen, Eingaben gehen nicht versehentlich verloren */
 {const st=document.createElement('style');st.textContent='html,body{overscroll-behavior-y:contain}.sheet{overscroll-behavior:contain}.sheet .bk{top:14px}.sheet .bk ~ h2{padding-left:38px}';document.head.appendChild(st)}
 function sheetDirty(){const s=document.getElementById('sheet');return !!s&&[...s.querySelectorAll('textarea:not([readonly])')].some(t=>t.value.trim().length>=3)}
@@ -43,8 +43,10 @@ const DR_IDS=['rzit','invt','pt'];
 function draftsClear(){DR_IDS.forEach(id=>{try{localStorage.removeItem('inciheinz-draft-'+id)}catch(_){}})}
 document.addEventListener('input',e=>{const t=e.target;if(t&&DR_IDS.includes(t.id)){try{localStorage.setItem('inciheinz-draft-'+t.id,JSON.stringify({t:Date.now(),v:t.value}))}catch(_){}}});
 function idraftRestore(){DR_IDS.forEach(id=>{const e=document.getElementById(id);if(!e||e.value.trim())return;try{const d=JSON.parse(localStorage.getItem('inciheinz-draft-'+id)||'null');if(d&&d.v&&Date.now()-d.t<36e5){e.value=d.v;e.insertAdjacentHTML('afterend','<div class="s">Dein Text von eben wurde wiederhergestellt.</div>')}}catch(_){}})}
-{const _o=openSheet;openSheet=function(h){_o(h);idraftRestore()}}
-['invCommit','rzImportOpen','prodApply'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);if(!document.getElementById('sheet'))draftsClear();return r}});
+function openSheet_L4(h){openSheet_L3(h);idraftRestore()}
+function invCommit_L2(){const r=invCommit_L1.apply(this,arguments);if(!document.getElementById('sheet'))draftsClear();return r}
+function rzImportOpen_L3(){const r=rzImportOpen_L2.apply(this,arguments);if(!document.getElementById('sheet'))draftsClear();return r}
+function prodApply_L6(){const r=prodApply_L5.apply(this,arguments);if(!document.getElementById('sheet'))draftsClear();return r}
 /* Import-Blatt des Lagers: Rechnung (KI) zusätzlich anbieten */
-{const _i=sheetImport;sheetImport=function(){_i.apply(this,arguments);if(!kiOn())return;const s=shEl();if(!s||s.querySelector('#invrow'))return;const b=s.querySelector('.btns');const d=document.createElement('div');d.id='invrow';d.innerHTML='<div class="cap" style="margin:14px 0 2px">Mit KI</div>'+rowH(['import','Rechnung importieren','Preise mit Rechnungsdatum eintragen',"sheetInv()"]);if(b)b.parentNode.insertBefore(d,b);else s.appendChild(d);try{trWalk(d)}catch(e){}}}
+function sheetImport_L2(){sheetImport_L1.apply(this,arguments);if(!kiOn())return;const s=shEl();if(!s||s.querySelector('#invrow'))return;const b=s.querySelector('.btns');const d=document.createElement('div');d.id='invrow';d.innerHTML='<div class="cap" style="margin:14px 0 2px">Mit KI</div>'+rowH(['import','Rechnung importieren','Preise mit Rechnungsdatum eintragen',"sheetInv()"]);if(b)b.parentNode.insertBefore(d,b);else s.appendChild(d);try{trWalk(d)}catch(e){}}
 

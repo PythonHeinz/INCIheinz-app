@@ -17,7 +17,11 @@ window.addEventListener('popstate',e=>{if(HIGN){HIGN=0;HBUSY=false;hSync();retur
 const k=(e.state&&e.state.n)||0;HD=k;
 if(document.getElementById('sheet2'))closePick();else if(document.getElementById('sheet'))closeSheet();else if(stack.length)back();
 hSync()});
-['openSheet','closeSheet','draw','pick','closePick'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);hSync();return r}});
+function openSheet_L2(){const r=openSheet_L1.apply(this,arguments);hSync();return r}
+function closeSheet_L2(){const r=closeSheet_L1.apply(this,arguments);hSync();return r}
+function draw_L5(){const r=draw_L4.apply(this,arguments);hSync();return r}
+function pick_L2(){const r=pick_L1.apply(this,arguments);hSync();return r}
+function closePick_L2(){const r=closePick_L1.apply(this,arguments);hSync();return r}
 
 /* ---------- Entwurf: nichts geht verloren, auch wenn Android die App beendet ---------- */
 var OCRCB=null;
@@ -73,19 +77,20 @@ let SETCTX='app';
 const mcap=t=>`<div class="cap" style="margin:12px 0 0">${t}</div>`;
 const mrows=a=>a.map(x=>rowH([x[0],x[1],x[3]||'',x[2]])).join('');
 const mAppBlock=()=>mcap('Für die ganze App')+`<div class="s" style="margin:2px 0 2px">Gilt für Lager und Rezeptbuch gleichermaßen, hier und dort dasselbe.</div>`+mrows([['gear','Einstellungen',"sheetAppSet()",'Sprache, Expertenmodus'],['shield','Sicherung der ganzen App',"sheetBackup()",'Backup speichern und laden, Schritt zurück'],['book','Anleitung',"sheetHilfe()"],['info','Info',"sheetInfo()"]]);
-sheetMehr=function(){const rz=document.getElementById('app')&&document.getElementById('app').classList.contains('rez');
+function sheetMehr_L3(){const rz=document.getElementById('app')&&document.getElementById('app').classList.contains('rez');
 if(rz)openSheet(mcap('Rezeptbuch')+mrows([['import','Rezepte importieren',"sheetRzImport()",'Aus Notizen: Text einfügen oder Foto lesen'],['export','Exportieren &amp; Publizieren',"sheetRzExport()",'Rezeptkarte, Rezeptbuch, Chargenprotokoll, Sicherung']])+mcap('Rezept-Einstellungen')+mrows([['gear','Module &amp; Rundung',"sheetRzSet()",'Welche Bausteine du beim Schreiben nutzt']])+mAppBlock());
-else openSheet(mcap('Arbeiten')+mrows([['tag','Etiketten &amp; Druck',"sheetLabels()"],['cart','Einkaufsliste',"tab('einkauf');closeSheet()"],['stat','Statistik',"closeSheet();go('stat')"]])+mcap('Daten')+mrows([['import','Import',"sheetImport()"],['export','Export',"sheetExpOpen()"],['refresh','Katalog aktualisieren',"sheetCatUpd()"]])+mcap('Lager-Einstellungen')+mrows([['gear','Lagerorte &amp; Lieferanten',"sheetLagerSet()",'Orte für Gefäße, Versandkosten je Lieferant']])+mAppBlock())};
+else openSheet(mcap('Arbeiten')+mrows([['tag','Etiketten &amp; Druck',"sheetLabels()"],['cart','Einkaufsliste',"tab('einkauf');closeSheet()"],['stat','Statistik',"closeSheet();go('stat')"]])+mcap('Daten')+mrows([['import','Import',"sheetImport()"],['export','Export',"sheetExpOpen()"],['refresh','Katalog aktualisieren',"sheetCatUpd()"]])+mcap('Lager-Einstellungen')+mrows([['gear','Lagerorte &amp; Lieferanten',"sheetLagerSet()",'Orte für Gefäße, Versandkosten je Lieferant']])+mAppBlock())}
 function sheetExpOpen(){sheetExport()}
 const scap=t=>`<div class="cap" style="font-size:1rem;font-weight:700;color:var(--pri);letter-spacing:0;text-transform:none;border-bottom:2px solid var(--muted);padding-bottom:6px;margin:0 0 8px">${t}</div>`;
-function sheetAppSet(){SETCTX='app';openSheet(`<h2>Einstellungen</h2><div class="s" style="margin-bottom:12px">Diese Einstellungen gelten für die ganze App, im Lager und im Rezeptbuch.</div>
+function sheetAppSet_L1(){SETCTX='app';openSheet(`<h2>Einstellungen</h2><div class="s" style="margin-bottom:12px">Diese Einstellungen gelten für die ganze App, im Lager und im Rezeptbuch.</div>
 ${scap('Sprache')}<button class="selbtn" onclick="pickLang()"><span>${{de:'Deutsch',en:'English',es:'Español'}[LANG]||'Deutsch'}</span><span style="color:var(--sub)">▾</span></button>
 <div style="height:26px"></div>${scap('Sichern und zurücknehmen')}${rowH(['shield','Sicherung der ganzen App','Backup speichern und laden',"sheetBackup()"])}${UNDO?rowH(['refresh','Letzte Änderung rückgängig',esc(UNDO.label),"closeSheet();doUndo(true)"]):''}
 <div style="height:26px"></div><label class="chk" style="margin:0 0 4px"><input type="checkbox" ${S.expert?'checked':''} onchange="S.expert=this.checked;save();sheetAppSet()"> Expertenmodus (Entwickleroptionen)</label>${S.expert?expertCard():'<div style="height:14px"></div>'}${demoBlockHtml()}`)}
+function sheetAppSet(){return sheetAppSet_L3.apply(this,arguments)}
 function sheetLagerSet(){SETCTX='lager';openSheet(`<h2>Lager-Einstellungen</h2>${scap('Lagerorte')}<div class="s" style="margin-bottom:6px">Diese Orte kannst du bei Artikeln und Gefäßen auswählen.</div>${S.orte.map((o,n)=>`<div class="row" style="padding:0 2px;cursor:default"><div class="t"><b>${esc(o)}</b></div><button class="ib" style="color:var(--sub)" onclick="delOrt(${n})" aria-label="Entfernen">${ic('x','var(--sub)',20)}</button></div>`).join('')||'<div class="s">Noch keine Orte.</div>'}
 <div style="display:flex;gap:8px;margin-top:12px"><input id="no" placeholder="Neuer Lagerort, z. B. Schuhkarton" style="flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit"><button class="btn" onclick="addOrt()">Hinzufügen</button></div>
 <div style="height:30px"></div>${scap('Lieferanten')}<div class="s" style="margin-bottom:6px">Versandkosten und Webseite je Lieferant. Neue legst du auch direkt bei der Bezugsquelle an.</div>${liefsHtml()}<button class="pill" style="margin-top:10px" onclick="LIEFCB=null;sheetLiefEdit(null)">+ Lieferant hinzufügen</button><div style="height:14px"></div>`)}
-sheetSettings=function(){return SETCTX==='lager'?sheetLagerSet():sheetAppSet()};
+function sheetSettings_L4(){return SETCTX==='lager'?sheetLagerSet():sheetAppSet()}
 /* Sicherung: Hinweis auf die getrennten Rezept-Exporte */
 
 /* ---------- Rezept-Einstellungen: Module verwalten, Rundung ---------- */
@@ -114,7 +119,7 @@ else{warn='Menge in „'+n+' '+u+'“ bitte in Gramm eintragen';g=0}
 return {g,warn,un}}
 function rziMatch(n){const f=FOLD(n);if(!f)return {k:'t'};const own=S.items.find(x=>FOLD(x.name)===f)||S.items.find(x=>{const o=FOLD(x.name);return o.length>=4&&(o.startsWith(f+' ')||f.startsWith(o+' '))});if(own)return {k:'i',i:own};
 const c=CAT.find(c=>FOLD(c.n)===f)||CAT.find(c=>FOLD(c.n).startsWith(f+' '));if(c)return {k:'c',c};return {k:'t'}}
-function rzParse(raw){const lines=String(raw||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/[\u00a0\t]+/g,' ').trim()).filter(Boolean);
+function rzParse_L1(raw){const lines=String(raw||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/[\u00a0\t]+/g,' ').trim()).filter(Boolean);
 const d={name:'',zweck:'',ph:'',ergibt:'',zeit:'',grad:'',phasen:[],mod:[]};const warn=[];let cur=null,mode='z',ing=0;
 const newPh=(typ,name)=>{cur={id:uid(),typ,name:name||(typ?'Phase '+typ+' · '+RZPH[typ]:'Zutaten'),z:[]};d.phasen.push(cur);return cur};
 const addZ=(name,g,warnTxt,un)=>{if(!cur)newPh('','Zutaten');const m=rziMatch(name);const z={id:uid(),item:m.k==='i'?m.i.id:'',cid:m.k==='i'?(m.i.cid||''):m.k==='c'?m.c.id:'',name:m.k==='i'?m.i.name:m.k==='c'?m.c.n:name,g};
@@ -148,6 +153,7 @@ if(!d.name&&!ing&&!cur){d.name=line.replace(/^#+\s*/,'');continue}
 d.mod.push({id:uid(),t:'notiz',titel:'',text:line})}
 d.phasen=d.phasen.filter(p=>p.z.length);
 return {d,warn,ing}}
+function rzParse(){return rzParse_L3.apply(this,arguments)}
 
 /* Vorverarbeitung: Fließtext in Zeilen zerlegen (Trenner |, Phasen mitten im Satz, Zutaten per Komma, Schritte als Sätze) */
 function rzPre(raw){let t=String(raw||'').replace(/\r/g,'').replace(/^Zutaten gesamt[^\n]*\n(?:[^\n]+\n)*\n?/im,'').replace(/^Phasen[ \t]*\n/im,'').replace(/[ \t]+/g,' ').replace(/\s*[|¦]\s*/g,'\n');
@@ -167,9 +173,9 @@ if(mode==='z'&&(l.match(new RegExp(AMT.source,'gi'))||[]).length>=2&&!/^(achtung
 if(mode==='z'&&qs(l)!==l){out.push(qs(l.replace(/[.]+$/,'')));continue}
 out.push(mode==='z'?l.replace(/(\d)\.$/,'$1'):l)}
 return out.join('\n')}
-{const _p=rzParse;rzParse=function(raw){const r=_p(rzPre(raw));r.d.phasen.forEach(p=>p.z.forEach(z=>{if(!z.g){r.warn.push(z.name+': keine feste Menge, bitte ergänzen')}}));return r}}
+function rzParse_L2(raw){const r=rzParse_L1(rzPre(raw));r.d.phasen.forEach(p=>p.z.forEach(z=>{if(!z.g){r.warn.push(z.name+': keine feste Menge, bitte ergänzen')}}));return r}
 let RZIM=null;
-function sheetRzImport(txt){const hasOcr=!!window.OCRCB;
+function sheetRzImport_L1(txt){const hasOcr=!!window.OCRCB;
 openSheet(`<h2>Rezept importieren</h2><div class="s" style="margin-bottom:6px">Hol ein Rezept aus deinen Notizen. Du siehst vorher eine Vorschau und kannst alles im Editor noch ändern. Es wird nichts gespeichert, bevor du es selbst speicherst.</div>
 <div class="two" style="margin:8px 0"><button class="btn sec" onclick="rzOcr('cam')">Kamera</button><button class="btn sec" onclick="rzOcr('gal')">Galerie / Screenshots (bis 5)</button></div>
 <label class="fld" style="margin-top:4px"><span>Oder Text einfügen</span><textarea id="rzit" style="min-height:170px" placeholder="Name des Rezepts&#10;Phase A: Wasserphase&#10;80 g Wasser&#10;Phase B: Ölphase&#10;Sheabutter 20 g&#10;1. Alles erwärmen …">${esc(txt||'')}</textarea></label><div class="s" id="er" style="color:var(--err);margin-top:4px"></div>
@@ -177,17 +183,20 @@ openSheet(`<h2>Rezept importieren</h2><div class="s" style="margin-bottom:6px">H
 <div style="font-size:.88rem;line-height:1.5">Phasen: „Phase A“, „Wasserphase“, „Ölphase“ oder eine Zeile mit Doppelpunkt am Ende<br>Zutaten: „30 g Sheabutter“ oder „Sheabutter 30 g“ (g, kg, ml, %)<br>Schritte: nummerierte Zeilen oder alles nach „Zubereitung“<br>Hinweise: Zeilen mit „Achtung:“, „Tipp:“, „Haltbarkeit:“<br>Zutaten werden mit deinem Lager und dem Katalog abgeglichen.</div>
 <div class="btns"><button class="btn" onclick="rzImportRun()">Text auswerten</button><button class="btn sec" onclick="$('#rzif').click()">Rezeptdatei (.json) öffnen</button></div>
 <input type="file" id="rzif" accept=".json,application/json" style="display:none" onchange="rzImportFile(this)">`)}
+function sheetRzImport(){return sheetRzImport_L5.apply(this,arguments)}
 function rzOcr(m){OCRCB=t=>{sheetRzImport(t);if(!t.trim()){const e=document.getElementById('er');if(e)e.textContent='Im Bild wurde kein Text erkannt. Versuche ein schärferes Bild oder einen Screenshot.'}else toast('Text aus Bild gelesen. Bitte prüfen, dann auswerten.')};ocrPick(m)}
-{const sp=sheetProduct;sheetProduct=function(){OCRCB=null;return sp.apply(this,arguments)}}
+function sheetProduct_L3(){OCRCB=null;return sheetProduct_L2.apply(this,arguments)}
 function rzImportRun(){const t=val('rzit');if(!t.trim()){$('#er').textContent='Bitte zuerst Text einfügen oder ein Foto lesen lassen.';return}
 const r=rzParse(t);if(!r.ing){$('#er').textContent='Es wurden keine Zutaten mit Mengen erkannt. Eine Zutat pro Zeile, zum Beispiel „30 g Sheabutter“.';return}RZIM=r;rzImportPrev(t)}
-function rzImportPrev(txt){const {d,warn}=RZIM;const nz=d.phasen.reduce((a,p)=>a+p.z.length,0);const ns=d.mod.filter(m=>m.t==='schritt').length;
+function rzImportPrev_L1(txt){const {d,warn}=RZIM;const nz=d.phasen.reduce((a,p)=>a+p.z.length,0);const ns=d.mod.filter(m=>m.t==='schritt').length;
 const tag=z=>z.item?'<span class="s"> · im Lager</span>':z.cid?'<span class="s"> · aus Katalog</span>':'<span class="s"> · freier Text</span>';
 openSheet(`<h2>Das habe ich erkannt</h2><div class="rz-t nm" style="font-size:1.2rem">${esc(d.name||'(ohne Namen)')}</div><div class="s" style="margin-bottom:8px">${d.phasen.length} Phase${d.phasen.length===1?'':'n'} · ${nz} Zutat${nz===1?'':'en'} · ${ns} Schritt${ns===1?'':'e'}</div>
 <div style="max-height:46vh;overflow:auto">${d.phasen.map(p=>`<div class="cap nm" style="margin:10px 0 2px;text-transform:none;letter-spacing:0;font-size:.9rem">${esc(p.name)}</div>${p.z.map(z=>`<div class="rz-dl"><span class="nm">${esc(z.name)}${tag(z)}</span><span>${z.g>0?rzG(z.g)+' g':'<span class="amb">Menge fehlt</span>'}</span></div>`).join('')}`).join('')}</div>
 ${warn.length?`<div class="hint" style="margin-top:10px">Bitte prüfen: ${esc(warn.slice(0,6).join('; '))}${warn.length>6?' …':''}</div>`:''}
 <div class="btns"><button class="btn" onclick="rzImportOpen()">Im Editor öffnen</button><button class="btn sec" onclick="sheetRzImport(${JSON.stringify(txt||'').replace(/</g,'\\u003c').replace(/"/g,'&quot;')})">Zurück zum Text</button></div>`)}
-function rzImportOpen(){if(!RZIM)return;const d=RZIM.d;RZIM=null;RE={id:null,base:0,d:rzPoolFix(d),dirty:true,photo:''};closeSheet();if(R.name==='reze')R={name:'reze',id:null};else{stack.push(R);R={name:'reze',id:null}}draw();toast('Rezept übernommen. Prüfe die Angaben und speichere es.')}
+function rzImportPrev(){return rzImportPrev_L3.apply(this,arguments)}
+function rzImportOpen_L1(){if(!RZIM)return;const d=RZIM.d;RZIM=null;RE={id:null,base:0,d:rzPoolFix(d),dirty:true,photo:''};closeSheet();if(R.name==='reze')R={name:'reze',id:null};else{stack.push(R);R={name:'reze',id:null}}draw();toast('Rezept übernommen. Prüfe die Angaben und speichere es.')}
+function rzImportOpen(){return rzImportOpen_L5.apply(this,arguments)}
 function rzImportFile(inp){const f=inp.files&&inp.files[0];if(!f)return;f.text().then(t=>{inp.value='';let j;try{j=JSON.parse(t)}catch(e){j=null}
 if(!j||!(j.rez||j.items)){$('#er').textContent='Diese Datei kann ich nicht lesen. Erwartet wird eine INCIheinz-Rezeptdatei (.json).';return}
 if(!j.rez){$('#er').textContent='Das ist eine Sicherung der ganzen App. Lade sie unter Mehr › Sicherung der ganzen App.';return}
@@ -204,9 +213,10 @@ json:{ic:'shield',t:'Rezeptdaten (.json)',s:'Ausgewählte Rezepte mit allen Vers
 let RZX=null,RZMODE='pub';
 const RZPUBM={pub:{chg:{t:'Chargenprotokoll',s:'Deine Chargen mit Soll- und Ist-Mengen als Dokument zum Drucken',fm:['pdf']}},data:{chg:{t:'Chargentabelle',s:'Tabelle deiner Chargen mit Soll- und Ist-Mengen, als Excel, CSV oder Text',fm:['xlsx','csv','txt']}}};
 function rzpOf(k){const p=RZPUB[k];const o=(RZPUBM[RZMODE]||{})[k];if(!o)return p;return Object.assign({},p,{t:o.t,s:o.s,fm:p.fm.filter(f=>o.fm.includes(f[0]))})}
-function sheetRzExport(){openSheet(`<h2>Exportieren &amp; Publizieren</h2><div class="s" style="margin-bottom:6px">Aus deinen Rezepten entstehen hier Dokumente zum Drucken, Weitergeben und Sichern. Jede Publikation nutzt die Module, die du im Rezept gepflegt hast. Je mehr du pflegst, desto vollständiger wird sie.</div>`+Object.keys(RZPUB).map(k=>{const p=RZPUB[k];return rowH([p.ic,p.t,p.s+'<br>Nutzt: '+p.need,`sheetRzPub('${k}')`])}).join('')+`<div class="hint" style="margin:10px 0 0">Die Gestaltung der Dokumente folgt in einem späteren Schritt. Eine Sicherung der ganzen App findest du unter Mehr › Sicherung der ganzen App.</div>`)}
+function sheetRzExport_L1(){openSheet(`<h2>Exportieren &amp; Publizieren</h2><div class="s" style="margin-bottom:6px">Aus deinen Rezepten entstehen hier Dokumente zum Drucken, Weitergeben und Sichern. Jede Publikation nutzt die Module, die du im Rezept gepflegt hast. Je mehr du pflegst, desto vollständiger wird sie.</div>`+Object.keys(RZPUB).map(k=>{const p=RZPUB[k];return rowH([p.ic,p.t,p.s+'<br>Nutzt: '+p.need,`sheetRzPub('${k}')`])}).join('')+`<div class="hint" style="margin:10px 0 0">Die Gestaltung der Dokumente folgt in einem späteren Schritt. Eine Sicherung der ganzen App findest du unter Mehr › Sicherung der ganzen App.</div>`)}
+function sheetRzExport(){return sheetRzExport_L2.apply(this,arguments)}
 function rzPubDefaultIds(kind){const all=rzAll();let l=all.filter(r=>!r.demo);if(!l.length)l=all.slice();if(kind==='chg')l=l.filter(r=>rzChgAll().some(c=>c.rez===r.id));return new Set(l.map(r=>r.id))}
-function sheetRzPub(kind,keep){const p=rzpOf(kind);if(!rzAll().length){sheetMsg('Noch keine Rezepte','Lege zuerst ein Rezept an, dann kannst du es hier exportieren.');return}
+function sheetRzPub_L1(kind,keep){const p=rzpOf(kind);if(!rzAll().length){sheetMsg('Noch keine Rezepte','Lege zuerst ein Rezept an, dann kannst du es hier exportieren.');return}
 if(!keep||!RZX||RZX.kind!==kind){const o={};p.opts.forEach(x=>o[x[0]]=1);RZX={kind,ids:rzPubDefaultIds(kind),fmt:p.fm.length?p.fm[0][0]:'',o}}
 const L=rzAll().slice().sort((a,b)=>FOLD(rzCurV(a).d.name)<FOLD(rzCurV(b).d.name)?-1:1);
 openSheet(`<h2>${p.t}</h2><div class="s">${p.s}.</div><div class="cap" style="margin:12px 0 2px">Dafür nutzt die App</div><div class="s">${p.need}.</div>
@@ -216,18 +226,20 @@ openSheet(`<h2>${p.t}</h2><div class="s">${p.s}.</div><div class="cap" style="ma
 ${p.fm.length>1?`<div class="cap" style="margin:14px 0 2px">Format</div>`+p.fm.map(f=>`<label class="chk" style="align-items:flex-start;margin-top:10px"><input type="radio" name="rzxf" value="${f[0]}" ${RZX.fmt===f[0]?'checked':''} onchange="RZX.fmt=this.value"> <span>${f[1]}<br><span class="s">${f[2]}</span></span></label>`).join(''):''}
 ${p.opts.length?`<div class="cap" style="margin:14px 0 6px">Das soll enthalten sein</div><div class="tb" style="gap:8px;flex-wrap:wrap">${p.opts.map(x=>`<button type="button" class="pill ${RZX.o[x[0]]?'on':''}" style="width:auto;height:auto" onclick="RZX.o['${x[0]}']=RZX.o['${x[0]}']?0:1;this.classList.toggle('on')">${x[1]}</button>`).join('')}</div>`:''}
 <div class="btns"><button class="btn" onclick="rzPubGo()">Erstellen</button><button class="btn sec" onclick="sheetBack()">Zurück</button></div>`);rzxCnt()}
+function sheetRzPub(){return sheetRzPub_L2.apply(this,arguments)}
 function rzxTog(id,on){if(on)RZX.ids.add(id);else RZX.ids.delete(id);rzxCnt()}
 function rzxAll(on){RZX.ids=on?new Set(rzAll().map(r=>r.id)):new Set();sheetRzPub(RZX.kind,true)}
 function rzxCnt(){const e=document.getElementById('rzxc');if(!e)return;const ids=[...RZX.ids].map(rzGet).filter(Boolean);const n=ids.length;let t=n+(n===1?' Rezept gewählt':' Rezepte gewählt');
 if(RZX.kind==='chg')t+=' · '+rzChgAll().filter(c=>RZX.ids.has(c.rez)).length+' Chargen';else if(['card','book','txt'].includes(RZX.kind)&&n){const f=ids.filter(r=>r.photo).length,a=ids.filter(r=>rzCurV(r).d.mod.length).length;t+=` · Foto bei ${f}, Ablauf bei ${a}`}
 e.textContent=t}
-function rzTextOf(id,vn){const r=rzGet(id);const v=rzVer(r,vn||rzCurV(r).n);const d=v.d;const sum=rzSum(d);const L=[d.name,'Version '+v.n+' · '+dde(v.date.slice(0,10))];
+function rzTextOf_L1(id,vn){const r=rzGet(id);const v=rzVer(r,vn||rzCurV(r).n);const d=v.d;const sum=rzSum(d);const L=[d.name,'Version '+v.n+' · '+dde(v.date.slice(0,10))];
 if(d.zweck)L.push('Einsatzzweck: '+d.zweck);if(d.ph)L.push('Ziel-pH: '+d.ph);if(d.ergibt)L.push('Ergibt: '+d.ergibt);if(d.zeit)L.push('Zeitaufwand: '+rzZeit(d.zeit));if(d.grad)L.push('Schwierigkeit: '+d.grad);
 const hl=rzHeadList(d);if(hl.multi){L.push('','Zutaten gesamt');hl.rows.forEach(x=>L.push(rzIv(x.g)+' g '+x.n));L.push('Summe: '+rzIv(sum)+' g','','Phasen')}else L.push('','Zutaten');d.phasen.forEach(p=>{if(!p.z.length)return;if(p.typ||d.phasen.length>1)L.push('',p.name+':');p.z.forEach(z=>L.push(rzIv(z.g)+' g '+rzName(z)))});if(!hl.multi)L.push('Summe: '+rzIv(sum)+' g');
 const st=d.mod.filter(m=>m.t==='schritt');if(st.length){L.push('','Zubereitung');let n=0;d.mod.forEach(m=>{if(m.t==='schritt'){n++;L.push(n+'. '+[m.titel,m.text].filter(Boolean).join(': '))}})}
 d.mod.filter(m=>m.t!=='schritt').forEach(m=>{const k={hinweis:m.titel||'Hinweis',halt:'Haltbarkeit',abfuell:'Abfüllung',notiz:m.titel||'Notiz'}[m.t];L.push('',k+': '+(m.text||''))});
 const inci=rzInci(d).text;if(inci)L.push('','INCI (Entwurf): '+inci);return L.join('\n')}
-function rzPubGo(){const p=RZPUB[RZX.kind];const ids=[...RZX.ids].filter(rzGet);if(!ids.length){toast('Bitte mindestens ein Rezept wählen');return}
+function rzTextOf(){return rzTextOf_L3.apply(this,arguments)}
+function rzPubGo_L1(){const p=RZPUB[RZX.kind];const ids=[...RZX.ids].filter(rzGet);if(!ids.length){toast('Bitte mindestens ein Rezept wählen');return}
 const L=ids.map(rzGet).sort((a,b)=>FOLD(rzCurV(a).d.name)<FOLD(rzCurV(b).d.name)?-1:1);const o=RZX.o;
 if(RZX.kind==='card'||RZX.kind==='book'){if(RZX.kind==='card'&&RZX.fmt==='txt'){sheetText(L.map(r=>rzTextOf(r.id)).join('\n\n----------\n\n'));return}
 let css='';const pages=L.map((r,n)=>{const x=rzCardHtml(r.id,rzCurV(r).n,o);css=x.css;return '<div style="'+(n<L.length-1?'page-break-after:always':'')+'">'+x.body+'</div>'}).join('');
@@ -241,16 +253,17 @@ outFile('INCIheinz-Chargen-'+today(),head,rows,RZX.fmt,txt,'Chargen');return}
 if(RZX.kind==='txt'){const txt=L.map(r=>rzTextOf(r.id)).join('\n\n----------\n\n');if(RZX.fmt==='file'){dl22('INCIheinz-Rezepte-'+today()+'.txt',new Blob(['﻿'+txt],{type:'text/plain;charset=utf-8'}));closeSheet();toast('Textdatei gespeichert')}else sheetText(txt);return}
 if(RZX.kind==='json'){const rez=L.map(r=>{const c=rzClone(r);if(!o.foto)delete c.photo;return c});const d={app:'INCIheinz-Rezepte',v:2,date:new Date().toISOString(),rez,chg:o.chg?rzChgAll().filter(c=>RZX.ids.has(c.rez)):[]};
 dl22('INCIheinz-Rezepte-'+today()+'.json',new Blob([JSON.stringify(d)],{type:'application/json'}));closeSheet();toast('Rezeptdaten gespeichert')}}
+function rzPubGo(){return rzPubGo_L2.apply(this,arguments)}
 /* rzPrintBook: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 
 
 /* ---------- Mehr-Menüs v2: gleiche Gliederung in beiden Bereichen ---------- */
 const mAppBlock2=()=>mcap('Für die ganze App')+mrows([['gear','Einstellungen',"sheetAppSet()",'Sprache, Sicherung, Rückgängig, Anleitung, Info, Expertenmodus']]);
-sheetMehr=function(){const rz=document.getElementById('app')&&document.getElementById('app').classList.contains('rez');
+function sheetMehr_L4(){const rz=document.getElementById('app')&&document.getElementById('app').classList.contains('rez');
 if(rz)openSheet(mrows([['stat','Statistik',"rzStatSheet()",'Rezepte, Chargen, häufige Zutaten']])+mcap('Drucken &amp; Gestalten')+mrows([['book','Rezepte &amp; Chargen',"sheetRzExport('pub')",'Rezepte wählen, Vorlage wählen, drucken']])+mcap('Daten')+mrows([['import','Import',"sheetRzImport()",'Rezepte aus Text, Foto oder Datei'],['export','Export',"sheetRzExport('data')",'Listen: Rezepte als Text, Chargentabelle'],['export','Rezept teilen',"sheetRzShare()",'Ein fertiges Rezept als schönes PDF verschicken']])+mcap('Voreinstellungen Rezeptbuch')+mrows([['gear','Module &amp; Ablauf',"sheetRzSet()",'Bausteine und Standard-Ablauf']])+mAppBlock2());
-else openSheet(mrows([['stat','Statistik',"closeSheet();go('stat')"]])+mcap('Drucken &amp; Gestalten')+mrows([['tag','Etiketten',"sheetLabels()",'Rohstoffe wählen, Vorlage wählen, drucken']])+mcap('Daten')+mrows([['import','Import',"sheetImport()",'Artikel und Preise aus Listen'],['export','Export',"sheetExpOpen()",'Listen: Einkaufsliste, Bestandstabelle']])+mcap('Voreinstellungen Lager')+mrows([['gear','Lagerorte &amp; Lieferanten',"sheetLagerSet()",'Orte für Gefäße, Versandkosten je Lieferant']])+mAppBlock2())};
-sheetRzExport=function(mode){const pub=mode==='pub';RZMODE=pub?'pub':'data';const keys=Object.keys(RZPUB).filter(k=>pub?(k==='card'||k==='book'||k==='chg'):(k==='txt'||k==='chg'||k==='json'));
-openSheet(`<h2>${pub?'Rezepte &amp; Chargen drucken':'Rezepte exportieren'}</h2><div class="s" style="margin-bottom:6px">${pub?'Du wählst ein Dokument, dann die Rezepte, dann geht es zum Drucken. Jedes Dokument nutzt die Module, die du im Rezept gepflegt hast. Je mehr du pflegst, desto vollständiger wird es.':'Listen und Dateien zum Auswerten oder Übertragen. Ein fertiges Rezept zum Zeigen oder Verschicken findest du unter „Rezept teilen“.'}</div>`+keys.map(k=>{const p=rzpOf(k);return rowH([p.ic,p.t,p.s+'<br>Nutzt: '+p.need,`sheetRzPub('${k}')`])}).join('')+(pub?`<div class="hint" style="margin:10px 0 0">Die Gestaltung der Dokumente folgt in einem späteren Schritt.</div>`:''))};
+else openSheet(mrows([['stat','Statistik',"closeSheet();go('stat')"]])+mcap('Drucken &amp; Gestalten')+mrows([['tag','Etiketten',"sheetLabels()",'Rohstoffe wählen, Vorlage wählen, drucken']])+mcap('Daten')+mrows([['import','Import',"sheetImport()",'Artikel und Preise aus Listen'],['export','Export',"sheetExpOpen()",'Listen: Einkaufsliste, Bestandstabelle']])+mcap('Voreinstellungen Lager')+mrows([['gear','Lagerorte &amp; Lieferanten',"sheetLagerSet()",'Orte für Gefäße, Versandkosten je Lieferant']])+mAppBlock2())}
+function sheetRzExport_L2(mode){const pub=mode==='pub';RZMODE=pub?'pub':'data';const keys=Object.keys(RZPUB).filter(k=>pub?(k==='card'||k==='book'||k==='chg'):(k==='txt'||k==='chg'||k==='json'));
+openSheet(`<h2>${pub?'Rezepte &amp; Chargen drucken':'Rezepte exportieren'}</h2><div class="s" style="margin-bottom:6px">${pub?'Du wählst ein Dokument, dann die Rezepte, dann geht es zum Drucken. Jedes Dokument nutzt die Module, die du im Rezept gepflegt hast. Je mehr du pflegst, desto vollständiger wird es.':'Listen und Dateien zum Auswerten oder Übertragen. Ein fertiges Rezept zum Zeigen oder Verschicken findest du unter „Rezept teilen“.'}</div>`+keys.map(k=>{const p=rzpOf(k);return rowH([p.ic,p.t,p.s+'<br>Nutzt: '+p.need,`sheetRzPub('${k}')`])}).join('')+(pub?`<div class="hint" style="margin:10px 0 0">Die Gestaltung der Dokumente folgt in einem späteren Schritt.</div>`:''))}
 function rzStatData(){const all=rzAll(),chg=rzChgAll();const cnt={},zw={};let nv=0,mix=0;
 all.forEach(r=>{nv+=r.vers.length;const v=rzCurV(r);const sn=new Set();(v.d.phasen||[]).forEach(p=>p.z.forEach(z=>{const nm=(S.items.find(i=>i.id===z.item)||{}).name||z.name;if(!nm||sn.has(nm))return;sn.add(nm);cnt[nm]=(cnt[nm]||0)+1}));const k=(v.d.zweck||'').trim()||'ohne Angabe';zw[k]=(zw[k]||0)+1;try{if(rzStat(r).cls==='ok')mix++}catch(e){}});
 const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const zwl=Object.entries(zw).sort((a,b)=>b[1]-a[1]);
@@ -270,20 +283,21 @@ else if(k==='chg'){h=`<h2>Chargen</h2>`+(rzChgAll().slice().sort((a,b)=>a.date<b
 else if(k==='zw'){h=`<h2>Nach Einsatzzweck</h2><div class="s">Aus dem Feld „Einsatzzweck“ der Rezepte. Echte Kategorien folgen.</div>`+D.zw.map(x=>`<div class="kv"><span class="nm">${esc(x[0])}</span><span>${x[1]}</span></div>`).join('')}
 else{h=`<h2>Häufigste Zutaten</h2><div class="s">In wie vielen Rezepten ein Rohstoff vorkommt.</div>`+D.top.slice(0,20).map(x=>`<div class="kv"><span class="nm">${esc(x[0])}</span><span>${x[1]}×</span></div>`).join('')}
 openSheet(h)}
-sheetAppSet=function(){SETCTX='app';openSheet(`<h2>Einstellungen</h2><div class="s" style="margin-bottom:12px">Diese Einstellungen gelten für die ganze App, im Lager und im Rezeptbuch.</div>
+function sheetAppSet_L2(){SETCTX='app';openSheet(`<h2>Einstellungen</h2><div class="s" style="margin-bottom:12px">Diese Einstellungen gelten für die ganze App, im Lager und im Rezeptbuch.</div>
 ${scap('Sprache')}<button class="selbtn" onclick="pickLang()"><span>${{de:'Deutsch',en:'English',es:'Español'}[LANG]||'Deutsch'}</span><span style="color:var(--sub)">▾</span></button>
 <div style="height:26px"></div>${scap('Sichern und zurücknehmen')}${rowH(['shield','Sicherung der ganzen App','Backup speichern und laden',"sheetBackup()"])}${UNDO?rowH(['refresh','Letzte Änderung rückgängig',esc(UNDO.label),"closeSheet();doUndo(true)"]):rowH(['refresh','Letzte Änderung rückgängig','Noch nichts zum Zurücknehmen','','var(--sub)'])}
 <div style="height:26px"></div>${scap('Katalog')}${rowH(['refresh','Katalog aktualisieren',(S.catmeta&&S.catmeta.version?'Katalog '+esc(S.catmeta.version):'Grundkatalog der App')+' · '+CAT.length+' Einträge',"sheetCatUpd()"])}<div style="height:26px"></div>${scap('Genauigkeit der Mengen')}${accHtml()}<div style="height:26px"></div>${scap('Hilfe')}${rowH(['book','Anleitung','',"sheetHilfe()"])}${rowH(['info','Info','',"sheetInfo()"])}
-<div style="height:26px"></div>${scap('Expertenmodus')}<label class="chk" style="margin:0 0 4px"><input type="checkbox" ${S.expert?'checked':''} onchange="S.expert=this.checked;save();sheetAppSet()"> Expertenmodus (Entwickleroptionen)</label>${S.expert?expertCard()+scap('Testbetrieb')+demoBlockHtml():'<div style="height:14px"></div>'}`)};
-sheetSettings=function(){return SETCTX==='lager'?sheetLagerSet():SETCTX==='rez'?sheetRzSet():sheetAppSet()};
+<div style="height:26px"></div>${scap('Expertenmodus')}<label class="chk" style="margin:0 0 4px"><input type="checkbox" ${S.expert?'checked':''} onchange="S.expert=this.checked;save();sheetAppSet()"> Expertenmodus (Entwickleroptionen)</label>${S.expert?expertCard()+scap('Testbetrieb')+demoBlockHtml():'<div style="height:14px"></div>'}`)}
+function sheetSettings_L5(){return SETCTX==='lager'?sheetLagerSet():SETCTX==='rez'?sheetRzSet():sheetAppSet()}
 
-{const _e=sheetExport;sheetExport=function(){_e();const s=shEl();if(s)s.innerHTML=s.innerHTML.replace('unter Mehr › Sicherung.','unter Mehr › Einstellungen › Sicherung der ganzen App.')}}
+function sheetExport_L3(){sheetExport_L2();const s=shEl();if(s)s.innerHTML=s.innerHTML.replace('unter Mehr › Sicherung.','unter Mehr › Einstellungen › Sicherung der ganzen App.')}
 
 /* ---------- Genauigkeit der Mengen (global, getrennt für Lager und Rezeptbuch) ---------- */
 function lagerDec(){return S.lagerDec==null?2:S.lagerDec}
-{const _f=fmt;fmt=function(b,k){const d=lagerDec();if(d<2&&(+b||0)>=1){const m=Math.pow(10,d);b=Math.round(b*m)/m}return _f(b,k)}}
-function accSet(w,v){if(w==='l')S.lagerDec=v;else S.rezStep=v;save();try{draw()}catch(e){}sheetAppSet()}
-{const _sl=setLang;setLang=function(l){_sl(l);sheetAppSet();try{trWalk($("#app"))}catch(e){}}}
+function fmt_L2(b,k){const d=lagerDec();if(d<2&&(+b||0)>=1){const m=Math.pow(10,d);b=Math.round(b*m)/m}return fmt_L1(b,k)}
+function accSet_L1(w,v){if(w==='l')S.lagerDec=v;else S.rezStep=v;save();try{draw()}catch(e){}sheetAppSet()}
+function accSet(){return accSet_L2.apply(this,arguments)}
+function setLang_L2(l){setLang_L1(l);sheetAppSet();try{trWalk($("#app"))}catch(e){}}
 function accHtml(){const st=rzStep(),ld=lagerDec();
 const pills=(arr,on,fn)=>`<div class="tb" style="gap:8px;flex-wrap:wrap">${arr.map(o=>`<button type="button" class="pill ${on(o[0])?'on':''}" style="width:auto;height:auto" onclick="${fn(o[0])}">${o[1]}</button>`).join('')}</div>`;
 return `<div class="s" style="margin-bottom:6px">Getrennt einstellbar: im Lager reichen meist ganze Gramm oder Milliliter, im Rezeptbuch wiegst du genauer.</div>
@@ -298,7 +312,7 @@ const lbSel=()=>Object.keys(LBSZ).filter(k=>LB.sizes[k]);
 function lbSizeTog(k){if(LB.sizes[k]){if(lbSel().length>1)delete LB.sizes[k]}else LB.sizes[k]=1;lbRender()}
 function lbCnt(k,d){LB.cnt[k]=Math.max(1,Math.min(20,(LB.cnt[k]||1)+d));lbRender2();lbCntShow()}
 function lbCntShow(){lbSel().forEach(k=>{const e=document.getElementById('lbc_'+k);if(e)e.textContent=LB.cnt[k]})}
-sheetLabels=function(){if(!S.items.length){sheetMsg('Keine Rohstoffe','Lege zuerst Rohstoffe an, dann kannst du Etiketten drucken.');return}
+function sheetLabels_L2(){if(!S.items.length){sheetMsg('Keine Rohstoffe','Lege zuerst Rohstoffe an, dann kannst du Etiketten drucken.');return}
 openSheet(`<h2>Etiketten</h2><div class="cap" style="margin:6px 0">Größen</div><div class="s" style="margin-bottom:6px">Du kannst mehrere wählen, zum Beispiel klein für die Flasche und groß für den Karton.</div><div id="lbs"></div>
 <div id="lbp" style="margin:12px 0 4px;overflow:hidden"></div>
 <div class="cap" style="margin:12px 0 4px">Rohstoffe wählen</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="pill" onclick="lbAll(1)">Alle</button><button class="pill" onclick="lbAll(0)">Keine</button><button class="pill" onclick="lbNew()">Noch nicht gedruckt</button></div>
@@ -307,17 +321,17 @@ openSheet(`<h2>Etiketten</h2><div class="cap" style="margin:6px 0">Größen</div
 <label class="chk"><input type="checkbox" ${LB.mix?'checked':''} onchange="LB.mix=this.checked"> Alle Größen platzsparend auf einem Bogen (zum Ausschneiden)</label>
 <div class="btns"><button class="btn" id="lbgo" onclick="lbPrint()">Drucken</button></div>
 <div class="hint">Der Druckdialog deines Geräts öffnet sich. Wähle dort „Tatsächliche Größe“ bzw. 100 %, damit die Etiketten maßgetreu bleiben. Ohne Haken beginnt jede Größe auf einem neuen Bogen, damit du das passende Etikettenpapier einlegen kannst.</div>`);lbRender()}
-lbRender=function(){
+function lbRender_L2(){
 $('#lbs').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">${Object.keys(LBSZ).map(k=>`<button class="pill" style="${LB.sizes[k]?'background:var(--pri);color:#fff;border-color:var(--pri)':''}" aria-pressed="${!!LB.sizes[k]}" onclick="lbSizeTog('${k}')">${LB.sizes[k]?'✓ ':''}${LBSZ[k]} mm</button>`).join('')}</div>
 ${lbSel().length>1||LB.cnt[lbSel()[0]]>1||1?lbSel().map(k=>`<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="flex:1;font-size:.9rem">${LBSZ[k]} mm · Stück je Rohstoff</span><button class="pill" style="width:40px;height:40px" onclick="lbCnt('${k}',-1)" aria-label="weniger">−</button><b id="lbc_${k}" style="min-width:22px;text-align:center">${LB.cnt[k]}</b><button class="pill" style="width:40px;height:40px" onclick="lbCnt('${k}',1)" aria-label="mehr">+</button></div>`).join(''):''}`;
 const l=S.items.slice().sort((a,b)=>a.name.localeCompare(b.name));
-$('#lbl').innerHTML=l.map(i=>`<label class="chk" style="margin:0;padding:8px 0;align-items:center"><input type="checkbox" ${LB.sel[i.id]?'checked':''} onchange="LB.sel['${i.id}']=this.checked;lbRender2()"> <span style="min-width:0;overflow-wrap:anywhere">${esc(i.name)}${i.gedr?` <span class="s">· gedruckt ${dde(i.gedr)}</span>`:''}</span></label>`).join('');lbRender2()};
-lbRender2=function(){const l=S.items.filter(i=>LB.sel[i.id]);const first=l[0]||S.items[0];
+$('#lbl').innerHTML=l.map(i=>`<label class="chk" style="margin:0;padding:8px 0;align-items:center"><input type="checkbox" ${LB.sel[i.id]?'checked':''} onchange="LB.sel['${i.id}']=this.checked;lbRender2()"> <span style="min-width:0;overflow-wrap:anywhere">${esc(i.name)}${i.gedr?` <span class="s">· gedruckt ${dde(i.gedr)}</span>`:''}</span></label>`).join('');lbRender2()}
+function lbRender2_L2(){const l=S.items.filter(i=>LB.sel[i.id]);const first=l[0]||S.items[0];
 $('#lbp').innerHTML=first?`<div class="s" style="margin-bottom:4px">Vorschau</div>${lbSel().map(k=>`<div style="margin-bottom:8px"><div class="s" style="font-size:.78rem">${LBSZ[k]} mm</div>${labelHtml(first,k)}</div>`).join('')}`:'';
-const n=l.length*lbSel().reduce((a,k)=>a+(LB.cnt[k]||1),0);$('#lbgo').textContent=n?`${n} ${n===1?'Etikett':'Etiketten'} drucken`:'Drucken'};
-lbPrint=function(){const l=S.items.filter(i=>LB.sel[i.id]);if(!l.length){toast('Bitte Rohstoffe auswählen');return}
+const n=l.length*lbSel().reduce((a,k)=>a+(LB.cnt[k]||1),0);$('#lbgo').textContent=n?`${n} ${n===1?'Etikett':'Etiketten'} drucken`:'Drucken'}
+function lbPrint_L2(){const l=S.items.filter(i=>LB.sel[i.id]);if(!l.length){toast('Bitte Rohstoffe auswählen');return}
 const ks=lbSel();let p=document.getElementById('prt');if(p)p.remove();p=document.createElement('div');p.id='prt';
 if(LB.mix&&ks.length>1){const o=['L','M','S'].filter(k=>LB.sizes[k]);p.innerHTML=`<div class="lsheet">${o.map(k=>l.map(i=>Array(LB.cnt[k]||1).fill(labelHtml(i,k)).join('')).join('')).join('')}</div>`}else p.innerHTML=ks.map((k,n)=>`<div class="lsheet" style="${n<ks.length-1?'break-after:page;page-break-after:always':''}">${l.map(i=>Array(LB.cnt[k]||1).fill(labelHtml(i,k)).join('')).join('')}</div>`).join('');document.body.appendChild(p);
 const done=()=>{window.removeEventListener('afterprint',done);const e=document.getElementById('prt');if(e)e.remove();if(LB.mark){l.forEach(i=>i.gedr=today());save();if(document.getElementById('lbl'))lbRender()}};
-window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)};
+window.addEventListener('afterprint',done);setTimeout(()=>window.print(),80)}
 

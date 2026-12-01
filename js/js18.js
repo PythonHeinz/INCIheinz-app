@@ -55,38 +55,38 @@ function rzUses(itemId){const it=getI(itemId);if(!it)return [];return rzAll().fi
 function rzMixInfo(r){const d=rzCurV(r).d;const sum=rzSum(d);return {d,sum,c:rzCheck(d,sum||100)}}
 
 /* ---------- Kopf mit Logo und Registern, Navigation ---------- */
-header=function(sub,bk){const w=RZP[R.name]?'rez':'lager';
+function header_L2(sub,bk){const w=RZP[R.name]?'rez':'lager';
 return `<header class="h2"><div class="hr">${bk?`<button class="ib" onclick="back()" aria-label="Zurück">${ic('back')}</button>`:'<div style="width:44px"></div>'}<div class="logo"><div class="ring">${ic('drop','var(--pri)',17)}</div><div><b>INCI<span>heinz</span></b><small>${sub}</small></div></div><div style="width:44px"></div></div>
-<div class="reg"><button class="${w==='lager'?'on':''}" onclick="rzWorld('lager')">Lager</button><button class="${w==='rez'?'on':''}" onclick="rzWorld('rez')">Rezeptbuch</button></div></header>`};
+<div class="reg"><button class="${w==='lager'?'on':''}" onclick="rzWorld('lager')">Lager</button><button class="${w==='rez'?'on':''}" onclick="rzWorld('rez')">Rezeptbuch</button></div></header>`}
 function rzDirty(){return (R.name==='reze'&&RE&&RE.dirty)||(R.name==='misch'&&RM&&RM.touched)}
 function rzAsk(title,text,ok,fn){RZ_CB=fn;openSheet(`<h2>${title}</h2><div style="font-size:.92rem">${text}</div><div class="btns"><button class="btn" onclick="const f=RZ_CB;RZ_CB=null;closeSheet();f()">${ok}</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
 function rzWorld(w){const f=()=>{RE=null;RM=null;draftClear();tab(w==='rez'?'rez':'lager')};
 if(rzDirty())rzAsk('Ungespeicherte Arbeit','Wenn du jetzt wechselst, gehen die Änderungen verloren.','Trotzdem wechseln',f);else f()}
-const back18=back;back=function(){if(rzDirty()){rzAsk('Ungespeicherte Arbeit','Wenn du zurückgehst, gehen die Änderungen verloren.','Verwerfen',()=>{RE=null;RM=null;draftClear();back18()});return}
-if(R.name==='reze'||R.name==='misch'){RE=null;RM=null}back18()};
+function back_L3(){if(rzDirty()){rzAsk('Ungespeicherte Arbeit','Wenn du zurückgehst, gehen die Änderungen verloren.','Verwerfen',()=>{RE=null;RM=null;draftClear();back_L2()});return}
+if(R.name==='reze'||R.name==='misch'){RE=null;RM=null}back_L2()}
 function rznav(a){const it=(k,l,i)=>`<button class="${a===k?'on':''}" onclick="tab('${k}')">${ic(i)}<span>${l}</span></button>`;
 return `<nav>${it('rez','Rezepte','book')}${it('bau','Rechner','calc')}<div style="flex:1;display:flex;flex-direction:column;align-items:center"><button class="plus" onclick="rzNew()" aria-label="Neues Rezept">${ic('plus','#fff',26)}</button><span style="font-size:.68rem;font-weight:500;color:var(--sub);margin-top:2px">Neu</span></div>${it('chgs','Chargen','list')}<button onclick="sheetMehr()">${ic('more')}<span>Mehr</span></button></nav>`}
-const draw18=draw;
-draw=function(){const rz=!!RZP[R.name];$('#app').classList.toggle('rez',rz);if(!rz)return draw18.apply(this,arguments);
+function draw_L3(){const rz=!!RZP[R.name];$('#app').classList.toggle('rez',rz);if(!rz)return draw_L2.apply(this,arguments);
 const v=$('#view');closeSheet();$('#app').classList.remove('artpg');
 const sub={rez:'REZEPTBUCH',bau:'REZEPTBUCH',mbar:'MISCHBAR',chgs:'CHARGENBUCH',rzstat:'STATISTIK'}[R.name]||'REZEPTBUCH';
 const bk=!['rez','mbar','bau','chgs'].includes(R.name)||(R.name==='chgs'&&!!R.rez);
 const nav=['reze','misch'].includes(R.name)?'':rznav(R.name==='verl'||R.name==='rezv'||R.name==='rzstat'?'rez':R.name==='chg'?'chgs':R.name);
 v.innerHTML=header(sub,bk)+`<main id="main"></main>`+nav;
 ({rez:rzList,rezv:rzView,reze:rzEd,verl:rzVerl,misch:rzMisch,mbar:rzMbar,bau:rzBau,chgs:rzChgs,chg:rzChg,rzstat:rzStatPage})[R.name]();
-if(R.name!=='misch')rzWake(false)};
+if(R.name!=='misch')rzWake(false)}
 let RZW=null;async function rzWake(on){try{if(on&&navigator.wakeLock&&!RZW){RZW=await navigator.wakeLock.request('screen')}else if(!on&&RZW){RZW.release();RZW=null}}catch(_){RZW=null}}
 function rzOpen(id,ver){stack.push(R);R={name:'rezv',id,ver:ver||0,edit:false};RC={id:null,ver:0,total:0,anchor:null};draw()}
 
 /* ---------- Liste ---------- */
 function rzStat(r){const m=rzMixInfo(r);const c=m.c;
 if(c.ok)return c.rows.some(x=>x.st==='unb')?{t:'Menge offen',cls:'unk',c}:{t:'mischbar',cls:'ok',c};const n=c.miss.length+c.low.length;return {t:'fehlt '+n,cls:'err',c}}
-function rzList(){const m=$('#main');const all=rzAll().slice().sort((a,b)=>rzCurV(b).date<rzCurV(a).date?-1:1);
+function rzList_L1(){const m=$('#main');const all=rzAll().slice().sort((a,b)=>rzCurV(b).date<rzCurV(a).date?-1:1);
 if(!all.length){m.innerHTML=`<div class="card rz-empty"><div class="rz-t" style="margin-bottom:6px">Dein Rezeptbuch</div><div class="s" style="font-size:.92rem;line-height:1.5">Schreibe Rezepte mit Zutaten aus deinem Lager. Die App rechnet Mengen um, zeigt, ob du alles da hast, und merkt sich jede Version.</div><div class="btns"><button class="btn" onclick="rzEdit(null)">Erstes Rezept anlegen</button></div></div>`;return}
 const q=FOLD(RZQ);let l=all.filter(r=>!q||FOLD(rzCurV(r).d.name+' '+rzCurV(r).d.zweck).includes(q));
 const st=l.map(r=>[r,rzStat(r)]);if(RZF==='mix')l=st.filter(x=>x[1].cls==='ok').map(x=>x[0]);
 const nmix=all.filter(r=>rzStat(r).cls==='ok').length;m.innerHTML=`<div class="search"><span style="padding:0 6px 0 12px;display:flex">${ic('search','var(--sub)',18)}</span><input id="rzq" value="${esc(RZQ)}" placeholder="Rezept suchen" oninput="RZQ=this.value;rzList2()"></div><div class="seg"><button class="${RZF==='mix'?'':'on'}" onclick="RZF='alle';rzList()">Alle <i>${all.length}</i></button><button class="${RZF==='mix'?'on':''}" onclick="RZF='mix';rzList()">Mischbar <i>${nmix}</i></button></div>
 <div id="rzl" style="margin-top:12px"></div>`;rzList2()}
+function rzList(){return rzList_L2.apply(this,arguments)}
 function rzList2(){const q=FOLD(RZQ);let l=rzAll().slice().sort((a,b)=>rzCurV(b).date<rzCurV(a).date?-1:1).filter(r=>!q||FOLD(rzCurV(r).d.name+' '+rzCurV(r).d.zweck).includes(q));
 const rows=l.map(r=>[r,rzStat(r)]).filter(x=>RZF!=='mix'||x[1].cls==='ok');const box=document.getElementById('rzl');if(!box)return;
 box.innerHTML=rows.length?`<div class="card">${rows.map(([r,s])=>{const v=rzCurV(r),n=rzChgAll().filter(c=>c.rez===r.id).length;
@@ -103,7 +103,7 @@ m.innerHTML=sec('Jetzt mischbar',ok,x=>row(x,x.s.c.max?'bis zu '+nf(Math.floor(x
 function rzBan(c){if(c.ok){const u=c.rows.filter(x=>x.st==='unb').length,dn=c.rows.filter(x=>x.st==='dens');return {cls:u?'':'ok',h:u?'Menge im Lager offen':'Mischbar mit deinem Lager',s:[c.max!=null?'Reicht für bis zu '+nf(Math.floor(c.max))+' g.':'',u?`Bei ${u} Zutat${u>1?'en':''} ist keine Menge eingetragen.`:'',dn.length?`Dichte fehlt bei: ${dn.map(x=>esc(x.item.name)).join(', ')}. Trag sie ein, dann wird die Menge geprüft.`:''].filter(Boolean).join('</div><div>')}}
 const l=c.miss.map(a=>esc(rzName(a.z))).concat(c.low.map(a=>esc(rzName(a.z))+' (−'+rzG(a.fehlt)+' g)'));
 return {cls:'err',h:'Noch nicht mischbar',s:'Es fehlt: '+l.join(', ')+(c.max>0?'. Mit deinem Lager gehen höchstens '+nf(Math.floor(c.max))+' g.':'')}}
-function rzView(){const r=rzGet(R.id);if(!r){tab('rez');return}const cur=rzCurV(r);const vn=R.ver||cur.n;const v=rzVer(r,vn);const d=v.d;
+function rzView_L1(){const r=rzGet(R.id);if(!r){tab('rez');return}const cur=rzCurV(r);const vn=R.ver||cur.n;const v=rzVer(r,vn);const d=v.d;
 if(RC.id!==r.id||RC.ver!==vn)RC={id:r.id,ver:vn,total:Math.round(rzSum(d)*100)/100||100,anchor:null,unit:'g'};
 const m=$('#main');const c=rzCheck(d,RC.total);const ban=rzBan(c);const cost=rzCost(c.rows);const inci=rzInci(d);const nch=rzChgAll().filter(x=>x.rez===r.id).length;
 const meta=[d.zweck&&`<div class="kv"><span>Einsatzzweck</span><span class="nm">${esc(d.zweck)}</span></div>`,d.ph&&`<div class="kv"><span>Ziel-pH</span><span class="nm">${esc(d.ph)}</span></div>`,d.ergibt&&`<div class="kv"><span>Ergibt</span><span class="nm">${esc(d.ergibt)}</span></div>`,d.zeit&&`<div class="kv"><span>Zeitaufwand</span><span class="nm">${esc(rzZeit(d.zeit))}</span></div>`,d.grad&&`<div class="kv"><span>Schwierigkeit</span><span>${esc(d.grad)}</span></div>`].filter(Boolean).join('');
@@ -125,6 +125,7 @@ ${inci.un.length||inci.no.length?`<div class="hint" style="margin-top:8px">${inc
 ${meta?`<details class="acc"><summary>Eckdaten</summary><div class="in">${meta}</div></details>`:''}
 ${d.mod.length?`<details class="acc"><summary>Ablauf und Hinweise <small>${d.mod.length}</small></summary><div class="in">${d.mod.map((x,n)=>`<div class="rz-mv"><div class="rz-mvh">${x.t==='schritt'?`<span class="rz-badge">${d.mod.slice(0,n+1).filter(y=>y.t==='schritt').length}</span>`:''}<b class="nm">${esc(x.titel||RZMT[x.t][0])}</b>${x.t!=='schritt'?`<span class="s"> · ${RZMT[x.t][0]}</span>`:''}</div>${x.text?`<div class="nm" style="white-space:pre-wrap;font-size:.92rem">${esc(x.text)}</div>`:''}</div>`).join('')}</div></details>`:''}
 <div class="btns"><button class="btn sec" onclick="rzPrint('${r.id}',${vn})">Rezeptkarte drucken</button><button class="btn sec" onclick="sheetRzShare('${r.id}')">Rezept teilen</button></div>`}
+function rzView(){return rzView_L4.apply(this,arguments)}
 const rzUnitOn=d=>RC.unit==='ml'&&rzVolOk(d);
 const rzTotShow=d=>{const s=rzSum(d)||1;return rzUnitOn(d)?RC.total/s*rzVolBase(d):RC.total};
 function rzUnit(u){RC.unit=u;rzView()}
@@ -132,8 +133,9 @@ const rzCurD=()=>{const r=rzGet(R.id);return rzVer(r,R.ver||rzCurV(r).n).d};
 function xtCopyStr(t){try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich'))}catch(e){toast('Kopieren nicht möglich')}}
 function rzSumTxt(c,cost){const d=rzVer(rzGet(RC.id),RC.ver).d;const ml=rzUnitOn(d);return `<div class="kv"><span>Summe</span><span>${ml?rzIv(rzTotShow(d))+' ml · ':''}${rzG(RC.total)} g</span></div>${cost.c>0?`<div class="kv"><span>Kosten ca.</span><span>${eur(cost.c)}${RC.total>0?` · ${eur(cost.c/RC.total*100)} je 100 g`:''}</span></div>${cost.n?`<div class="s">${cost.n} Zutat${cost.n>1?'en':''} ohne Preis nicht eingerechnet.</div>`:''}`:''}`}
 const rzShow=(z,need,ml)=>{if(ml){const dn=rzDensZ(z);return {v:rzIv(Math.round(need/dn*10)/10),u:'ml'}}return {v:rzIv(rzR(need)),u:'g'}};
-function rzCalcRow(c,pi,zi){const x=c.rows.find(a=>a.pi===pi&&a.zi===zi);const z=x.z;const key=pi+'.'+zi;const d=rzVer(rzGet(RC.id),RC.ver).d;const sh=rzShow(z,x.need,rzUnitOn(d));
+function rzCalcRow_L1(c,pi,zi){const x=c.rows.find(a=>a.pi===pi&&a.zi===zi);const z=x.z;const key=pi+'.'+zi;const d=rzVer(rzGet(RC.id),RC.ver).d;const sh=rzShow(z,x.need,rzUnitOn(d));
 return `<div class="rz-r ${RC.anchor===key?'anc':''}" id="rzr_${pi}_${zi}"><div class="rz-n" ${x.item?(x.st==='dens'?`onclick="rzDens('${x.item.id}','draw()')"`:`onclick="go('artikel','${x.item.id}')"`):''}><span class="dot ${rzDot(x.st)}"></span><div style="min-width:0"><b class="nm">${esc(rzName(z)||'Zutat')}</b><div class="s" id="rzs_${pi}_${zi}">${rzStTxt(x)}</div></div></div><input class="rz-a" id="rza_${pi}_${zi}" inputmode="decimal" value="${sh.v}" readonly tabindex="-1" aria-label="Menge (nur Anzeige)"><span class="rz-u">${sh.u}</span></div>`}
+function rzCalcRow(){return rzCalcRow_L2.apply(this,arguments)}
 const rzDot=st=>st==='ok'?'ok':st==='knapp'?'warn':st==='fehlt'?'err':'';
 function rzStTxt(x){if(x.st==='ok')return 'Lager: '+fmt(x.item.total,x.item.kind);if(x.st==='knapp')return `Lager: ${rzG(x.have)} g · es fehlen ${rzG(x.need-x.have)} g`;
 if(x.st==='fehlt')return x.item?'nicht vorrätig':'nicht im Lager';if(x.st==='unb')return 'Menge im Lager unbekannt';if(x.st==='dens')return 'Lager: '+fmt(x.item.total,'v')+' · Dichte fehlt, tippen zum Eintragen';return x.z.cid?'':''}
@@ -149,13 +151,11 @@ c.miss.concat(c.low).forEach(a=>{const i=rzItem(a.z);if(!i||!'wv'.includes(i.kin
 if(S.shop.some(s=>s.item===i.id))return;S.shop.push({id:uid(),item:i.id,menge:Math.ceil(need),lief:''});n++});save();toast(n?n+' Posten auf der Einkaufsliste':'Nichts hinzugefügt, die Zutaten stehen schon auf der Liste oder sind nicht im Lager')}
 
 /* ---------- Artikelseite: Verwendung in Rezepten ---------- */
-const artikel18=artikel;
-artikel=function(i){artikel18.apply(this,arguments);if(R.edit)return;const u=rzUses(i.id);if(!u.length)return;const m=$('#main');if(!m)return;
+function artikel_L2(i){artikel_L1.apply(this,arguments);if(R.edit)return;const u=rzUses(i.id);if(!u.length)return;const m=$('#main');if(!m)return;
 const rows=u.map(r=>{const info=rzMixInfo(r);const z=info.d.phasen.flatMap(p=>p.z).filter(z=>{const it=rzItem(z);return it&&it.id===i.id});const g=z.reduce((s,a)=>s+(+a.g||0),0);const base=info.sum;const h=rzHave(z[0]);
 const n=h.k==='ok'&&g>0?Math.floor(h.g/g):null;return `<div class="row" onclick="rzOpen('${r.id}')"><div class="t"><b class="nm">${esc(rzCurV(r).d.name)}</b><div class="s">${nf(g/base*100,1)} % im Rezept${n!=null?` · reicht für ${n} ${n===1?'Ansatz':'Ansätze'} à ${nf(base)} g`:''}</div></div>${ic('chev','var(--sub)',18)}</div>`}).join('');
-m.insertAdjacentHTML('beforeend',`<div class="cap" style="margin:18px 0 8px">Verwendet in Rezepten</div><div class="card" style="margin-bottom:16px">${rows}</div>`)};
+m.insertAdjacentHTML('beforeend',`<div class="cap" style="margin:18px 0 8px">Verwendet in Rezepten</div><div class="card" style="margin-bottom:16px">${rows}</div>`)}
 
 /* ---------- Sicherung: Rezepte beim Zusammenführen übernehmen ---------- */
-const restoreMerge18=restoreMerge;
-restoreMerge=function(){const d=IMP&&IMP.json;restoreMerge18.apply(this,arguments);try{if(d){rzAll();(d.rez||[]).forEach(r=>{if(!S.rez.find(x=>x.id===r.id))S.rez.push(r)});rzChgAll();(d.chg||[]).forEach(c=>{if(!S.chg.find(x=>x.id===c.id))S.chg.push(c)});save()}}catch(e){}};
+function restoreMerge_L3(){const d=IMP&&IMP.json;restoreMerge_L2.apply(this,arguments);try{if(d){rzAll();(d.rez||[]).forEach(r=>{if(!S.rez.find(x=>x.id===r.id))S.rez.push(r)});rzChgAll();(d.chg||[]).forEach(c=>{if(!S.chg.find(x=>x.id===c.id))S.chg.push(c)});save()}}catch(e){}}
 

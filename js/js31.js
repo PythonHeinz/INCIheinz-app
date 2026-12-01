@@ -23,14 +23,14 @@ if(!COLX.includes(k))COLX.push(k);if(!SXP.includes(k))SXP.push(k);CWID[k]=CWID[k
 GAPS['v_'+k]=['Ohne '+full,i=>appl(k,i)&&key(i)==null]});
 const VGAPS=Object.keys(VW).map(k=>'v_'+k);
 /* Lückenfinder: Werte-Lücken nur im Expertenmodus, mit Anzahl (so sieht man sofort, wie viele Rohstoffe schon einen Wert haben) */
-pickGap=function(){const own=S.items;const base=Object.keys(GAPS).filter(k=>!VGAPS.includes(k)&&k!=='tg_none'&&k.indexOf('t:')!==0);
+function pickGap_L2(){const own=S.items;const base=Object.keys(GAPS).filter(k=>!VGAPS.includes(k)&&k!=='tg_none'&&k.indexOf('t:')!==0);
 const rows=[['','Kein Filter']].concat(base.map(k=>[k,GAPS[k][0]+' ('+own.filter(GAPS[k][1]).length+')']));
 rows.splice(1,0,['__t','Schlagwort …'],['tg_none','Ohne Schlagwort ('+own.filter(GAPS.tg_none[1]).length+')']);
 if(S.expert)rows.push(['__w','Fehlende Werte …']);
-pick('Lücken finden',rows,Q.gap,v=>{if(v==='__w'){setTimeout(pickGapW,30);return}if(v==='__t'){setTimeout(pickGapT,30);return}Q.gap=v;Q.view='liste';lager()})};
+pick('Lücken finden',rows,Q.gap,v=>{if(v==='__w'){setTimeout(pickGapW,30);return}if(v==='__t'){setTimeout(pickGapT,30);return}Q.gap=v;Q.view='liste';lager()})}
 function pickGapW(){const own=S.items;pick('Wert fehlt bei',VGAPS.map(k=>[k,GAPS[k][0].replace('Ohne ','')+' ('+own.filter(GAPS[k][1]).length+' ohne, '+(own.filter(i=>appl(k.slice(2),i)).length-own.filter(GAPS[k][1]).length)+' mit)']),Q.gap,v=>{Q.gap=v;Q.view='liste';const k=v.slice(2);if(COLS[k]&&!Q.xcol)Q.xcol=k;lager()})}
 /* Gap-Spalte automatisch einblenden, wenn nach einem Wert gefiltert wird */
-{const vc=viewCols;viewCols=function(){const r=vc.apply(this,arguments);if(S.expert&&Q.gap&&Q.gap.startsWith('v_')){const k=Q.gap.slice(2);if(COLS[k]&&!r.includes(k)){if(r.length>=8)r.pop();r.push(k)}}return r}}
+function viewCols_L2(){const r=viewCols_L1.apply(this,arguments);if(S.expert&&Q.gap&&Q.gap.startsWith('v_')){const k=Q.gap.slice(2);if(COLS[k]&&!r.includes(k)){if(r.length>=8)r.pop();r.push(k)}}return r}
 
 /* ---------- Rezepte: Ablauf in einzelne Arbeitsschritte aufteilen (je Schritt ein Modul), Phase wenn erkennbar ---------- */
 function stepParts(text){const t=String(text||'').replace(/\r/g,'').trim();if(!t)return [];
@@ -47,16 +47,16 @@ function splitMods(mod,phasen){const out=[];(mod||[]).forEach(m=>{if(m&&(m.t==='
 out.push(m)});return out}
 try{DEMO.rez.forEach(r=>{r.mod=splitMods(r.mod,r.phasen)})}catch(e){}
 function rzMigSteps(){if(!S||S.migSteps||!Array.isArray(S.rez))return;let n=0;S.rez.filter(r=>r.demo).forEach(r=>(r.vers||[]).forEach(v=>{if(v.d&&Array.isArray(v.d.mod)){const a=v.d.mod.length;v.d.mod=splitMods(v.d.mod,v.d.phasen);n+=v.d.mod.length-a}}));S.migSteps=1;if(n)save()}
-{const l=load;load=async function(){const r=await l.apply(this,arguments);try{rzMigSteps()}catch(e){}return r}}
-{const p=rzParse;rzParse=function(){const r=p.apply(this,arguments);try{if(r&&r.d)r.d.mod=splitMods(r.d.mod,r.d.phasen)}catch(e){}return r}}
+async function load_L2(){const r=await load_L1.apply(this,arguments);try{rzMigSteps()}catch(e){}return r}
+function rzParse_L3(){const r=rzParse_L2.apply(this,arguments);try{if(r&&r.d)r.d.mod=splitMods(r.d.mod,r.d.phasen)}catch(e){}return r}
 
 /* ---------- Artikelseite: Überschriften der Freitextfelder hierarchisch klar, Hilfetext immer in zweiter Zeile ---------- */
 function fldHead(el,bold){if(!el||el.dataset.fh)return;const t=el.textContent.trim();const k=t.indexOf(' · ');const ti=k<0?t:t.slice(0,k),hi=k<0?'':t.slice(k+3);
 el.dataset.fh=1;el.innerHTML=`<span style="display:block;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink,inherit)">${esc(ti)}</span>${hi?`<span style="display:block;font-size:.78rem;font-weight:400;text-transform:none;letter-spacing:0;color:var(--sub);margin-top:2px">${esc(hi)}</span>`:''}`}
-{const a2=artikel;artikel=function(i){a2.apply(this,arguments);try{
+function artikel_L9(i){artikel_L8.apply(this,arguments);try{
 if(R.edit){['f_beschr','f_verw','f_notiz'].forEach(id=>{const e=document.getElementById(id);const l=e&&e.closest('label');const sp=l&&l.querySelector('span');if(sp)fldHead(sp)})}
 else{document.querySelectorAll('#af2 .txt').forEach(b=>{const s=b.querySelector(':scope > .s');if(!s)return;const t=s.textContent.trim();if(!/^(Beschreibung|Verwendung|Notiz)/.test(t))return;fldHead(s);s.style.marginBottom='4px';if(/^Notiz/.test(t))b.style.fontWeight='600'})}
-if(LANG!=='de')trWalk(document.getElementById('main')||document.body)}catch(e){}}}
+if(LANG!=='de')trWalk(document.getElementById('main')||document.body)}catch(e){}}
 
 /* ---------- Schlagwörter (Tags) ---------- */
 const TAGS_BASE=['Favorit','Bio','Vegan','Nachbestellen','Aufbrauchen','Testen','Seife','Creme','Lotion','Lippenpflege','Haarpflege','Gesichtspflege','Körperpflege','Duschgel','Shampoo','Deo','Badezusatz','Peeling','Geschenk','Sommer','Winter'];
@@ -69,27 +69,27 @@ pick('Schlagwort',ks.map(t=>[t,t+' ('+u[t]+')']),'',v=>tagGo(v))}
 function tagGo(t){const k='t:'+t;GAPS[k]=['Schlagwort: '+t,i=>(i.tags||[]).includes(t)];Q.gap=k;Q.view='liste';Q.xcol='tags';if(R.id||R.name!=='lager')stack=[];go('lager','');lager()}
 COLS.tags=['Schlagwörter',i=>esc((i.tags||[]).join(', '))];SORTS.tags=['Schlagwörter',1];SKEY.tags=i=>(i.tags&&i.tags.length)?i.tags.slice().sort((a,b)=>a.localeCompare(b,'de')).join(', ').toLowerCase():null;
 if(!COLX.includes('tags'))COLX.push('tags');if(!SXP.includes('tags'))SXP.push('tags');CWID.tags=140;
-{const f0=fields;fields=function(i){const f=f0.apply(this,arguments);f.a=(f.a||'')+' '+((i&&i.tags)||[]).join(' ');return f}}
+function fields_L2(i){const f=fields_L1.apply(this,arguments);f.a=(f.a||'')+' '+((i&&i.tags)||[]).join(' ');return f}
 function tgDraw(){const e=document.getElementById('tgchips');if(!e)return;const on=new Set((window.__tg||[]).map(FOLD));
 e.innerHTML=tagsAll().concat((window.__tg||[]).filter(t=>!tagsAll().some(x=>FOLD(x)===FOLD(t)))).map(t=>{const a=on.has(FOLD(t));return `<button type="button" class="pill" style="${a?'background:var(--pri);color:#fff;border-color:var(--pri)':''}" aria-pressed="${a}" data-t="${esc(t)}" onclick="tgTog(this.dataset.t)">${esc(t)}</button>`}).join('');try{if(LANG!=='de')trWalk(e)}catch(x){}}
 function tgTog(t){const a=window.__tg=window.__tg||[];const k=a.findIndex(x=>FOLD(x)===FOLD(t));if(k>=0)a.splice(k,1);else a.push(t);tgDraw()}
 function tgAdd(){const e=document.getElementById('tgnew');const t=(e.value||'').trim().replace(/[,;]+/g,' ').slice(0,30);if(!t)return;S.tags=S.tags||[];if(!tagsAll().some(x=>FOLD(x)===FOLD(t)))S.tags.push(t);const a=window.__tg=window.__tg||[];if(!a.some(x=>FOLD(x)===FOLD(t)))a.push(t);e.value='';tgDraw()}
-{const a3=artikel;artikel=function(i){a3.apply(this,arguments);try{
+function artikel_L10(i){artikel_L9.apply(this,arguments);try{
 if(R.edit){const n=document.getElementById('f_notiz');const l=n&&n.closest('label');if(l&&!document.getElementById('tgbox')){window.__tg=(i.tags||[]).slice();
 l.insertAdjacentHTML('afterend',`<div id="tgbox" class="fld"><span><span style="display:block;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase">Schlagwörter</span><span style="display:block;font-size:.78rem;color:var(--sub);margin-top:2px">Zum Sortieren, Filtern und Suchen. Antippen zum Setzen.</span></span><div id="tgchips" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div><div style="display:flex;gap:8px"><input id="tgnew" placeholder="Eigenes Schlagwort" maxlength="30" onkeydown="if(event.key==='Enter'){event.preventDefault();tgAdd()}"><button type="button" class="pill" onclick="tgAdd()">Hinzufügen</button></div></div>`);tgDraw()}}
 else if(i.tags&&i.tags.length){const box=document.getElementById('af2');if(box&&!document.getElementById('tgview')){box.insertAdjacentHTML('beforeend',`<div id="tgview" class="txt" style="margin-top:10px"><div class="s"><span style="display:block;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase">Schlagwörter</span></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${i.tags.map(t=>`<button type="button" class="pill" data-t="${esc(t)}" onclick="tagGo(this.dataset.t)">${esc(t)}</button>`).join('')}</div></div>`)}}
-if(LANG!=='de')trWalk(document.getElementById('main')||document.body)}catch(e){}}}
-{const s9=saveArt;saveArt=function(id){const i=getI(id);if(i&&document.getElementById('tgbox')&&window.__tg){i.tags=window.__tg.slice();const tg=new Set(S.tags||[]);i.tags.forEach(t=>{if(!TAGS_BASE.includes(t))tg.add(t)});S.tags=[...tg]}return s9.apply(this,arguments)}}
+if(LANG!=='de')trWalk(document.getElementById('main')||document.body)}catch(e){}}
+function saveArt_L7(id){const i=getI(id);if(i&&document.getElementById('tgbox')&&window.__tg){i.tags=window.__tg.slice();const tg=new Set(S.tags||[]);i.tags.forEach(t=>{if(!TAGS_BASE.includes(t))tg.add(t)});S.tags=[...tg]}return saveArt_L6.apply(this,arguments)}
 
 /* ---------- Form: kein Katalog-Hinweis mehr (Bestätigungsstatus wird nicht gepflegt) ---------- */
-{const a4=artikel;artikel=function(i){a4.apply(this,arguments);try{
+function artikel_L11(i){artikel_L10.apply(this,arguments);try{
 const sp=document.getElementById('pk_form')&&document.getElementById('pk_form').closest('.fld')&&document.getElementById('pk_form').closest('.fld').querySelector('span');if(sp&&sp.textContent.indexOf(' · ')>0)sp.textContent='Form';
-const af1=document.getElementById('af1');if(af1)[...af1.querySelectorAll('.kv .s')].forEach(e=>{if(e.textContent.trim()==='Vorschlag aus dem Katalog, ungeprüft')e.remove()})}catch(e){}}}
+const af1=document.getElementById('af1');if(af1)[...af1.querySelectorAll('.kv .s')].forEach(e=>{if(e.textContent.trim()==='Vorschlag aus dem Katalog, ungeprüft')e.remove()})}catch(e){}}
 
 /* ---------- Spalten-Menü: gewählte Spalten oben (Reihenfolge), Gruppen darunter einklappbar, Schlagwörter als Spalten ---------- */
 function ensureTagCols(){tagsAll().forEach(t=>{const k='tag:'+t;if(COLS[k])return;COLS[k]=[t,i=>(i.tags||[]).includes(t)?ic('check','var(--pri)',16):''];SORTS[k]=[t,-1];SKEY[k]=i=>(i.tags||[]).includes(t)?1:null;CWID[k]=72;if(!SXP.includes(k))SXP.push(k)})}
-{const lb0=lbody;lbody=function(){try{ensureTagCols()}catch(e){}return lb0.apply(this,arguments)}}
-pickSort=function(){pick('Sortieren nach',Object.keys(SORTS).filter(k=>k.indexOf('tag:')!==0&&(S.expert||!SXP.includes(k))).map(k=>[k,SORTS[k][0]]),Q.sort,v=>{Q.sort=v;Q.dir=SORTS[v][1];xcOf(v);lbody()})};
+function lbody_L2(){try{ensureTagCols()}catch(e){}return lbody_L1.apply(this,arguments)}
+function pickSort_L2(){pick('Sortieren nach',Object.keys(SORTS).filter(k=>k.indexOf('tag:')!==0&&(S.expert||!SXP.includes(k))).map(k=>[k,SORTS[k][0]]),Q.sort,v=>{Q.sort=v;Q.dir=SORTS[v][1];xcOf(v);lbody()})}
 const CGRP=[['Bestand und Preise',['menge','preis','min','mhd','ordered','neu','chg','lief']],['Artikeldaten',['kat','form','ean','inci','verw','dens']],['Seifen- und Fettwerte',['sapn','sapk','iod','smp','rzf','hae','sein','spr']],['Tensidwerte',['was','tkl']],['Schlagwörter',['tags']]];
 let CCO=null,CCOPEN={};
 const cLab=k=>k.indexOf('tag:')===0?k.slice(4):(COLS[k]?(COLS[k][0]==='€/100'?'Preis je 100 g/ml':COLS[k][0]):k);
@@ -102,5 +102,5 @@ openSheet(`<h2>Spalten anzeigen</h2><div class="s" style="margin-bottom:8px">Bis
 function ccTog(k){const n=CCO.indexOf(k);if(n>=0)CCO.splice(n,1);else{if(CCO.length>=8){toast('Höchstens 8 Spalten');sheetColsX2();return}CCO.push(k)}const y=(document.getElementById('sheet')||{}).scrollTop||0;sheetColsX2();const sh=document.getElementById('sheet');if(sh)sh.scrollTop=y}
 function ccMv(n,d){const m=n+d;if(m<0||m>=CCO.length)return;const t=CCO[n];CCO[n]=CCO[m];CCO[m]=t;const y=(document.getElementById('sheet')||{}).scrollTop||0;sheetColsX2();const sh=document.getElementById('sheet');if(sh)sh.scrollTop=y}
 function ccSave(){S.cols=CCO.length?CCO.slice(0,8):['menge'];CCO=null;save();closeSheet();lbody()}
-{const sc0=sheetCols;sheetCols=function(){if(S.expert){CCO=null;sheetColsX2()}else sc0.apply(this,arguments)}}
+function sheetCols_L3(){if(S.expert){CCO=null;sheetColsX2()}else sheetCols_L2.apply(this,arguments)}
 

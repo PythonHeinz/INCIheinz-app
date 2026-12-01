@@ -1,10 +1,9 @@
 /* ---------- v1.2: Suchhinweis, Sprache fürs Trennen ---------- */
-const draw17=draw;draw=function(){document.documentElement.lang=LANG||'de';return draw17.apply(this,arguments)};
-const lager17=lager;
-lager=function(){lager17.apply(this,arguments);const q=document.getElementById('q');if(!q)return;const bar=q.closest('.search');if(!bar)return;
+function draw_L2(){document.documentElement.lang=LANG||'de';return draw_L1.apply(this,arguments)}
+function lager_L3(){lager_L2.apply(this,arguments);const q=document.getElementById('q');if(!q)return;const bar=q.closest('.search');if(!bar)return;
 const rm=()=>{const h=document.getElementById('qh');if(h)h.remove()};
 q.addEventListener('focus',()=>{if(q.value||document.getElementById('qh'))return;bar.insertAdjacentHTML('afterend','<div id="qh" class="hint" style="margin:6px 4px 0">Suche nach Name, INCI, Kategorie, Verwendung, Beschreibung oder Notiz</div>')});
-q.addEventListener('input',()=>{if(q.value)rm()});q.addEventListener('blur',()=>setTimeout(rm,150))};
+q.addEventListener('input',()=>{if(q.value)rm()});q.addEventListener('blur',()=>setTimeout(rm,150))}
 
 /* Lücken ruhig darstellen: kein „–“ und kein „?“ in Listenzellen */
 Object.keys(COLS).forEach(k=>{const f=COLS[k][1];COLS[k][1]=i=>{const v=f(i);return (v==='–'||v==='?')?'':v}});

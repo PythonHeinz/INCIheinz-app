@@ -15,4 +15,4 @@ async function kiAsk(){const q=document.getElementById('kigq');const v=(q&&q.val
 let out;try{const map=await kiMap();out=kiLinks(kiFmt(await kiCall(KI_GUIDE_SYS(LANG)+map,v.slice(0,600))))}catch(e){out=esc(e&&e.message==='wissen'?'Die Beschreibung der App ist gerade nicht erreichbar. Bist du online?':kiErrText(e))}
 KI_BUSY=false;KI_GA=out;if(b){b.disabled=false;b.textContent='Fragen'}if(a){a.style.display='block';a.innerHTML=out}}
 /* Eintrag im Mehr-Menü, nur wenn die KI freigeschaltet ist */
-(function(){const o=sheetMehr;sheetMehr=function(){o.apply(this,arguments);if(!kiOn())return;const s=shEl();if(s)s.insertAdjacentHTML('beforeend',mcap('KI')+rowH(['flask','App-Guide','Fragen zur Bedienung',"sheetGuide()"]))}})();
+function sheetMehr_L5(){sheetMehr_L4.apply(this,arguments);if(!kiOn())return;const s=shEl();if(s)s.insertAdjacentHTML('beforeend',mcap('KI')+rowH(['flask','App-Guide','Fragen zur Bedienung',"sheetGuide()"]))}

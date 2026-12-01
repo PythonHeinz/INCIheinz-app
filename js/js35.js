@@ -31,7 +31,7 @@ const t0=new Date().toISOString().slice(0,10);S.items.forEach(i=>{if(i.mhd&&i.mh
 return out.sort((a,b)=>b.sev-a.sev||(a.date<b.date?1:-1))}
 const ausSev=['var(--sub)','var(--sub)','var(--ambt)','var(--err)'];
 function ausRow(f){return `<div class="rz-dl" style="padding:8px 0;align-items:flex-start"><span><span style="color:${ausSev[f.sev]}">●</span> <b>${esc(f.t)}</b><div class="s">${esc(f.d)}</div>${f.n2?`<div class="s">${esc(f.n2)}</div>`:''}</span></div>`}
-function sheetAus(){const L=ausData();const rez=[...new Set(L.filter(f=>f.rez).map(f=>f.rez))];const rest=L.filter(f=>!f.rez);
+function sheetAus_L1(){const L=ausData();const rez=[...new Set(L.filter(f=>f.rez).map(f=>f.rez))];const rest=L.filter(f=>!f.rez);
 const pr=rest.filter(f=>f.typ==='preis'||f.typ==='lieferant'),be=rest.filter(f=>f.typ==='abgelaufen');
 setSub('Auffälligkeiten',`<div class="s" style="margin-bottom:8px;line-height:1.5">Alles wird auf diesem Gerät berechnet. Das sind Hinweise zum Nachsehen, kein Urteil und kein Beweis für Ursachen.</div>
 <label class="fld"><span>Toleranz bei der Einwaage (g)</span><input type="number" inputmode="decimal" min="0" step="0.1" value="${ausTol()}" onchange="S.ausTol=this.value===''?'':parseFloat(this.value);save();sheetAus()"></label>`
@@ -39,6 +39,7 @@ setSub('Auffälligkeiten',`<div class="s" style="margin-bottom:8px;line-height:1
 +rez.map(n=>`<div class="cap" style="margin:14px 0 2px">${esc(n)}</div>`+L.filter(f=>f.rez===n).map(ausRow).join('')).join('')
 +(pr.length?`<div class="cap" style="margin:14px 0 2px">Preise und Lieferanten</div>`+pr.map(ausRow).join(''):'')
 +(be.length?`<div class="cap" style="margin:14px 0 2px">Bestand</div>`+be.map(ausRow).join(''):''))}
-(function(){const o=stat;stat=function(){o.apply(this,arguments);const w=document.querySelector('#main .wgs');if(!w)return;const L=ausData().filter(f=>f.sev>0);
-w.insertAdjacentHTML('afterbegin',`<div class="card wg w2" onclick="sheetAus()"><h3>Auffälligkeiten</h3>${L.length?`<div class="big">${L.length}</div>`+L.slice(0,2).map(f=>`<div style="margin-top:4px;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:${ausSev[f.sev]}">●</span> ${esc(f.t)}</div>`).join(''):'<div class="s">Keine gefunden</div>'}</div>`)}})();
+function sheetAus(){return sheetAus_L2.apply(this,arguments)}
+function stat_L2(){stat_L1.apply(this,arguments);const w=document.querySelector('#main .wgs');if(!w)return;const L=ausData().filter(f=>f.sev>0);
+w.insertAdjacentHTML('afterbegin',`<div class="card wg w2" onclick="sheetAus()"><h3>Auffälligkeiten</h3>${L.length?`<div class="big">${L.length}</div>`+L.slice(0,2).map(f=>`<div style="margin-top:4px;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="color:${ausSev[f.sev]}">●</span> ${esc(f.t)}</div>`).join(''):'<div class="s">Keine gefunden</div>'}</div>`)}
 

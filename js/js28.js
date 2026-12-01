@@ -3,10 +3,10 @@
    Ersatzweise liest die App e0 / e1 aus dem Katalog (CM[cid]), sobald der Katalog diese Felder enthält. */
 function einsatzOf(i){if(!i)return {lo:0,hi:0,src:''};const lo=i.dmin>0?i.dmin:0,hi=i.dmax>0?i.dmax:0;if(lo||hi)return {lo,hi,src:'own'};const c=i.cid&&CM[i.cid];if(c&&(c.e0>0||c.e1>0))return {lo:c.e0>0?c.e0:0,hi:c.e1>0?c.e1:0,src:'cat'};return {lo:0,hi:0,src:''}}
 const einsatzTxt=e=>e.lo&&e.hi?(e.lo===e.hi?nf(e.lo,2)+' %':nf(e.lo,2)+' bis '+nf(e.hi,2)+' %'):e.lo?'ab '+nf(e.lo,2)+' %':e.hi?'bis '+nf(e.hi,2)+' %':'';
-{const a0=artikel;artikel=function(i){a0.apply(this,arguments);const box=document.querySelector('#af2');if(!box)return;const e=einsatzOf(i);
+function artikel_L4(i){artikel_L3.apply(this,arguments);const box=document.querySelector('#af2');if(!box)return;const e=einsatzOf(i);
 if(R.edit){const lab=document.getElementById('f_verw');const host=lab&&lab.closest('label');const h=`<div class="hint">Felder mit „Vorschlag aus dem Katalog“ gelten, bis du etwas änderst. Dein Text hat immer Vorrang.</div><div class="cap" style="margin:12px 0 2px">Einsatzkonzentration</div><div class="two"><label class="fld"><span>von (%)</span><input id="f_e0" inputmode="decimal" value="${i.dmin>0?nf(i.dmin,2):''}" placeholder="${e.src==='cat'&&e.lo?nf(e.lo,2):'z. B. 2'}"></label><label class="fld"><span>bis (%)</span><input id="f_e1" inputmode="decimal" value="${i.dmax>0?nf(i.dmax,2):''}" placeholder="${e.src==='cat'&&e.hi?nf(e.hi,2):'z. B. 4'}"></label></div><div class="hint">Anteil an der Gesamtmenge im Rezept, den du für diesen Rohstoff als passend ansiehst, zum Beispiel aus dem Datenblatt. Die App gibt keine eigenen Grenzen vor. Wenn nur ein Wert eingetragen ist, wird nur diese Seite geprüft.</div>`;if(host)host.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('beforeend',h)}
-else if(einsatzTxt(e)){const h=`<div class="txt"><div class="s">Einsatzkonzentration</div>${einsatzTxt(e)}${e.src==='cat'?' <span class="s">· Richtwert aus dem Katalog, ungeprüft</span>':''}</div>`;const t=[...box.querySelectorAll('.txt')].find(x=>/Verwendung/.test(x.innerText));const ph=[...box.children].find(x=>/Noch nichts eingetragen/.test(x.innerText)&&!x.classList.contains('txt'));if(ph)ph.remove();if(t)t.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('beforeend',h)}}}
-{const s0=saveArt;saveArt=function(id){const i=getI(id);const a=document.getElementById('f_e0'),b=document.getElementById('f_e1');if(i&&a&&b&&val('f_name').trim()){const lo=num(a.value)||0,hi=num(b.value)||0;if(lo&&hi&&lo>hi){toast('„von“ darf nicht größer sein als „bis“');return}i.dmin=lo;i.dmax=hi}return s0.apply(this,arguments)}}
+else if(einsatzTxt(e)){const h=`<div class="txt"><div class="s">Einsatzkonzentration</div>${einsatzTxt(e)}${e.src==='cat'?' <span class="s">· Richtwert aus dem Katalog, ungeprüft</span>':''}</div>`;const t=[...box.querySelectorAll('.txt')].find(x=>/Verwendung/.test(x.innerText));const ph=[...box.children].find(x=>/Noch nichts eingetragen/.test(x.innerText)&&!x.classList.contains('txt'));if(ph)ph.remove();if(t)t.insertAdjacentHTML('afterend',h);else box.insertAdjacentHTML('beforeend',h)}}
+function saveArt_L3(id){const i=getI(id);const a=document.getElementById('f_e0'),b=document.getElementById('f_e1');if(i&&a&&b&&val('f_name').trim()){const lo=num(a.value)||0,hi=num(b.value)||0;if(lo&&hi&&lo>hi){toast('„von“ darf nicht größer sein als „bis“');return}i.dmin=lo;i.dmax=hi}return saveArt_L2.apply(this,arguments)}
 /* Dosierung prüfen */
 function dosPage(){const X=RCH.dos,m=$('#main');const all=rzAll();let h=rumBack+`<div class="rz-t" style="font-size:1.25rem">Dosierung prüfen</div>`;
 if(!all.length){m.innerHTML=h+`<div class="card rz-empty"><div class="s" style="font-size:.92rem">Lege zuerst ein Rezept an, dann kannst du es hier prüfen.</div><div class="btns"><button class="btn" onclick="rzEdit(null)">Rezept anlegen</button></div></div>`;return}
@@ -40,22 +40,22 @@ const CATP=[['beschr','b'],['verw','v'],['form','f'],['dens','d']];
 function catFillOne(it){const c=it&&it.cid&&CM[it.cid];if(!c)return 0;let n=0;CATP.forEach(([x,y])=>{const cv=c[y];if(cv==null||cv===''||cv===0)return;if(y==='f'&&!FORMS.includes(cv))return;const cur=it[x];const empty=x==='dens'?!(cur>0):!cur;it.fc=it.fc||{};const same=it.fc[x]!==undefined&&it.fc[x]===cur;if(empty||same){if(cur!==cv){it[x]=cv;n++}it.fc[x]=cv}});return n}
 function catFill(){let n=0;S.items.forEach(it=>{n+=catFillOne(it)});return n}
 function catFillDens(){return catFill()}
-{const m0=mk;mk=function(c,o){const it=m0.apply(this,arguments);catFillOne(it);return it}}
-{const l0=loadCatX;loadCatX=function(){l0.apply(this,arguments);try{if(catFill())save()}catch(e){}}}
+function mk_L2(c,o){const it=mk_L1.apply(this,arguments);catFillOne(it);return it}
+function loadCatX_L2(){loadCatX_L1.apply(this,arguments);try{if(catFill())save()}catch(e){}}
 const fcSame=(i,x)=>!!(i.fc&&i.fc[x]!==undefined&&i.fc[x]===i[x]);
 const VTAG=' · Vorschlag aus dem Katalog, ungeprüft';
-{const a1=artikel;artikel=function(i){a1.apply(this,arguments);const box=document.getElementById('af2'),af1=document.getElementById('af1');if(!box)return;
+function artikel_L5(i){artikel_L4.apply(this,arguments);const box=document.getElementById('af2'),af1=document.getElementById('af1');if(!box)return;
 if(R.edit){const lb=document.getElementById('f_beschr'),lv=document.getElementById('f_verw');
 if(lb){lb.placeholder='z. B. Emulgator für Öl-in-Wasser-Cremes';const sp=lb.closest('label').querySelector('span');if(sp)sp.textContent='Beschreibung / Funktion'+(fcSame(i,'beschr')?VTAG:'')}
 if(lv){const sp=lv.closest('label').querySelector('span');if(sp&&fcSame(i,'verw'))sp.textContent+=VTAG}
 if(af1&&fcSame(i,'form')){const sp=af1.querySelector('#pk_form')&&af1.querySelector('#pk_form').closest('.fld').querySelector('span');if(sp)sp.textContent='Form'+VTAG}}
 else{[...box.querySelectorAll('.txt .s')].forEach(e=>{const t=e.textContent.trim();if(t==='Beschreibung')e.textContent='Beschreibung / Funktion'+(fcSame(i,'beschr')?VTAG:'');else if(t==='Verwendung / Wirkweise'&&fcSame(i,'verw'))e.textContent+=VTAG});
-if(af1&&fcSame(i,'form')){const kv=[...af1.querySelectorAll('.kv')].find(k=>k.firstChild&&k.firstChild.textContent==='Form');if(kv&&kv.lastElementChild)kv.lastElementChild.insertAdjacentHTML('beforeend','<div class="s">Vorschlag aus dem Katalog, ungeprüft</div>')}}}}
+if(af1&&fcSame(i,'form')){const kv=[...af1.querySelectorAll('.kv')].find(k=>k.firstChild&&k.firstChild.textContent==='Form');if(kv&&kv.lastElementChild)kv.lastElementChild.insertAdjacentHTML('beforeend','<div class="s">Vorschlag aus dem Katalog, ungeprüft</div>')}}}
 
 /* ---------- Katalog 1.3: Fettkennzahlen, Rechtshinweis, zusammengeführte Einträge ---------- */
 const CIDMAP={K0194:'K0222'};
 function cidRemap(){let n=0;(S.items||[]).forEach(i=>{if(CIDMAP[i.cid]){i.cid=CIDMAP[i.cid];n++}});(S.rez||[]).forEach(r=>(r.phasen||[]).forEach(p=>(p.z||[]).forEach(z=>{if(CIDMAP[z.cid]){z.cid=CIDMAP[z.cid];n++}})));return n}
-{const l1=loadCatX;loadCatX=function(){l1.apply(this,arguments);try{if(cidRemap())save()}catch(e){}}}
+function loadCatX_L3(){loadCatX_L2.apply(this,arguments);try{if(cidRemap())save()}catch(e){}}
 const dz=s=>String(s).replace(/(\d)\.(\d)/g,'$1,$2');
 /* Fettkennzahlen: eigener Wert am Artikel (i.sapk, i.sapn, i.iod, i.smp) vor Katalogwert; derselbe Wert geht in die Rechner */
 const FZK=[['sapk','sap_koh','Verseifungszahl (mg KOH/g)','z. B. 185–200'],['sapn','sap_naoh','NaOH-Bedarf (g je g Fett)','z. B. 0,132–0,143'],['iod','jodzahl','Jodzahl','z. B. 95–105'],['smp','schmelzpunkt','Schmelzpunkt','z. B. 61–66 °C']];
@@ -65,11 +65,11 @@ function fettOf(i){const c=(i&&i.cid&&CM[i.cid])||{};const o={};FZK.forEach(([k,
 if(o.sapn.src!=='own'&&o.sapk.src==='own'){const k=fettNum(o.sapk.v);if(k>0)o.sapn={v:String(Math.round(k*0.7130)/1000).replace(/^0$/,''),src:'calc',cat:o.sapn.cat}}
 o.any=FZK.some(([k])=>o[k].v!=='');o.src=o.sapk.src||o.sapn.src||o.iod.src||o.smp.src;return o}
 const fz=v=>String(v).replace(/(\d)\.(\d)/g,'$1,$2');
-{const a2=artikel;artikel=function(i){a2.apply(this,arguments);const box=document.getElementById('af2');if(!box)return;const c=i&&i.cid&&CM[i.cid]||{};const f=fettOf(i);
+function artikel_L6(i){artikel_L5.apply(this,arguments);const box=document.getElementById('af2');if(!box)return;const c=i&&i.cid&&CM[i.cid]||{};const f=fettOf(i);
 if(R.edit){if(!(FZKAT.includes(i.kat)||f.any))return;const h=`<div class="cap" style="margin:16px 0 2px">Fettkennzahlen</div><div class="two"><label class="fld"><span>Verseifungszahl (mg KOH/g)</span><input id="f_sapk" value="${esc(i.sapk||'')}" placeholder="${esc(f.sapk.cat?fz(f.sapk.cat):'z. B. 185–200')}"></label><label class="fld"><span>NaOH-Bedarf (g je g Fett)</span><input id="f_sapn" value="${esc(i.sapn||'')}" placeholder="${esc(f.sapn.v?fz(f.sapn.v):'z. B. 0,135')}"></label></div><div class="two"><label class="fld"><span>Jodzahl</span><input id="f_iod" value="${esc(i.iod||'')}" placeholder="${esc(f.iod.cat?fz(f.iod.cat):'z. B. 95–105')}"></label><label class="fld"><span>Schmelzpunkt</span><input id="f_smp" value="${esc(i.smp||'')}" placeholder="${esc(f.smp.cat?fz(f.smp.cat):'z. B. 61–66 °C')}"></label></div><div class="hint">Wert oder Spanne (zum Beispiel 185–200). Der Rechner nimmt bei einer Spanne die Mitte. Leer lassen heißt: Richtwert aus dem Katalog. Trägst du nur die Verseifungszahl ein, rechnet die App den NaOH-Bedarf daraus.</div>`;box.insertAdjacentHTML('beforeend',h);return}
 if(c.w){const w=document.createElement('div');w.id='warnbox';w.setAttribute('role','alert');w.style.cssText='background:#FBE9E7;border:1.5px solid var(--err);color:#7A1F16;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px;line-height:1.4';w.innerHTML='<b>Warnhinweis</b><br>'+esc(c.w);box.insertAdjacentElement('beforebegin',w)}
-if(f.any){const rows=FZK.filter(([k])=>f[k].v!=='').map(([k,,l])=>`<div class="kv"><span>${l}</span><span>${esc(fz(f[k].v))}${f[k].src==='own'?' <span class="s">· eigener Wert</span>':f[k].src==='calc'?' <span class="s">· berechnet</span>':''}</span></div>`).join('');const nur=FZK.every(([k])=>f[k].src!=='own');box.insertAdjacentHTML('beforeend',`<div class="txt" id="fettbox"><div class="s">Fettkennzahlen</div>${rows}${nur?'<div class="s">Richtwerte aus dem Katalog, ungeprüft</div>':'<div class="s">Eigene Werte haben Vorrang vor dem Katalog.</div>'}${c.sap_quelle&&nur?'<div class="s">'+esc(c.sap_quelle)+'</div>':''}</div>`)}}}
-{const s2=saveArt;saveArt=function(id){const i=getI(id);if(i&&document.getElementById('f_name')&&val('f_name').trim()){FZK.forEach(([k])=>{const e=document.getElementById('f_'+k);if(e)i[k]=e.value.trim()})}return s2.apply(this,arguments)}}
+if(f.any){const rows=FZK.filter(([k])=>f[k].v!=='').map(([k,,l])=>`<div class="kv"><span>${l}</span><span>${esc(fz(f[k].v))}${f[k].src==='own'?' <span class="s">· eigener Wert</span>':f[k].src==='calc'?' <span class="s">· berechnet</span>':''}</span></div>`).join('');const nur=FZK.every(([k])=>f[k].src!=='own');box.insertAdjacentHTML('beforeend',`<div class="txt" id="fettbox"><div class="s">Fettkennzahlen</div>${rows}${nur?'<div class="s">Richtwerte aus dem Katalog, ungeprüft</div>':'<div class="s">Eigene Werte haben Vorrang vor dem Katalog.</div>'}${c.sap_quelle&&nur?'<div class="s">'+esc(c.sap_quelle)+'</div>':''}</div>`)}}
+function saveArt_L4(id){const i=getI(id);if(i&&document.getElementById('f_name')&&val('f_name').trim()){FZK.forEach(([k])=>{const e=document.getElementById('f_'+k);if(e)i[k]=e.value.trim()})}return saveArt_L3.apply(this,arguments)}
 
 /* ---------- Rechner Kaltverseifung (sei) ----------
    Laugenmenge = Summe(Fett g × Verseifungszahl) × (1 − Laugenunterschuss). Die Zahlen kommen aus fettOf(i), also genau die Werte der Artikelseite. */
@@ -124,7 +124,7 @@ rzPoolFix(d);RE={id:null,base:0,d,dirty:true,photo:''};stack.push(R);R={name:'re
 /* Seifenwerte: eigener Wert am Artikel (i.rzf, i.hae, i.sfar, i.sch, i.sein) vor Katalogwert (rzf, haerte, seifenfarbe, schaum, seifeneinsatz) */
 const SWK=[['rzf','rzf','Ranziditätsfaktor (RZF)','z. B. 30'],['hae','haerte','Härte','z. B. 87'],['sfar','seifenfarbe','Seifenfarbe','z. B. weiß bis cremefarben'],['sch','schaum','Schaum','z. B. cremig, stabil'],['sein','seifeneinsatz','Einsatz in Seife','z. B. bis 100 %']];
 function swOf(i){const c=(i&&i.cid&&CM[i.cid])||{};const o={};SWK.forEach(([k,ck])=>{const own=i&&i[k]!=null&&String(i[k]).trim()!==''?String(i[k]).trim():'';const cv=c[ck]!=null&&c[ck]!==''?String(c[ck]):'';o[k]={v:own||cv,src:own?'own':cv?'cat':'',cat:cv}});o.any=SWK.some(([k])=>o[k].v!=='');o.own=SWK.some(([k])=>o[k].src==='own');return o}
-{const a3=artikel;artikel=function(i){a3.apply(this,arguments);const box=document.getElementById('af2'),m=document.getElementById('main');if(!box||!m||!i)return;
+function artikel_L7(i){artikel_L6.apply(this,arguments);const box=document.getElementById('af2'),m=document.getElementById('main');if(!box||!m||!i)return;
 /* lose Blöcke aus „Meine Angaben“ entfernen */
 const fb=box.querySelector('#fettbox');if(fb)fb.remove();
 [...box.querySelectorAll('.cap')].forEach(c=>{if(c.textContent.trim()==='Fettkennzahlen'){let n=c.nextElementSibling;while(n&&(n.classList.contains('two')||n.classList.contains('hint'))){const x=n.nextElementSibling;n.remove();n=x}c.remove()}});
@@ -145,8 +145,8 @@ if(ed)parts.push(acc('Seifenwerte','Härte, RZF, Einsatz',SWK.map(([k,,l,ph])=>`
 else if(sw.any){const nur=!sw.own;parts.push(acc('Seifenwerte','Härte, RZF, Einsatz',`<div id="swbox">${SWK.filter(([k])=>sw[k].v!=='').map(([k,,l])=>`<div class="kv"><span>${l}</span><span>${esc(fz(sw[k].v))}${tag(sw[k].src)}</span></div>`).join('')}${nur?'<div class="s">Richtwerte aus dem Katalog, ungeprüft</div>':'<div class="s">Eigene Werte haben Vorrang vor dem Katalog.</div>'}${c.sq&&nur?'<div class="s">'+esc(c.sq)+'</div>':''}</div>`))}
 else parts.push(acc('Seifenwerte','Härte, RZF, Einsatz','<div class="s">Noch keine Werte. Du kannst sie beim Bearbeiten eintragen.</div>'));
 }
-const ds=[...m.querySelectorAll(':scope > details.acc')];const last=ds[ds.length-1];if(last)last.insertAdjacentHTML('afterend',parts.join(''))}}
-{const s3=saveArt;saveArt=function(id){const i=getI(id);if(i&&document.getElementById('f_name')&&val('f_name').trim()){const d=document.getElementById('f_dens');if(d){const n=pNum(d.value);i.dens=n>0?n:0}SWK.forEach(([k])=>{const e=document.getElementById('f_'+k);if(e)i[k]=e.value.trim()})}return s3.apply(this,arguments)}}
+const ds=[...m.querySelectorAll(':scope > details.acc')];const last=ds[ds.length-1];if(last)last.insertAdjacentHTML('afterend',parts.join(''))}
+function saveArt_L5(id){const i=getI(id);if(i&&document.getElementById('f_name')&&val('f_name').trim()){const d=document.getElementById('f_dens');if(d){const n=pNum(d.value);i.dens=n>0?n:0}SWK.forEach(([k])=>{const e=document.getElementById('f_'+k);if(e)i[k]=e.value.trim()})}return saveArt_L4.apply(this,arguments)}
 
 
 /* ---------- Seifenrechner Teil B: Eigenschaften (Härte, RZF) und Vorschlag aus dem Bestand ---------- */

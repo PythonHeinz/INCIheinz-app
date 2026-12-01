@@ -4,8 +4,9 @@ const CP1252={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:
 function pdfHex(s){let h='';for(const ch of String(s)){let c=ch.codePointAt(0);if(c>255||(c>=128&&c<160))c=CP1252[c]||63;else if(c<32)c=32;h+=(c<16?'0':'')+c.toString(16)}return '<'+h+'>'}
 let PDFCTX=null;
 function pdfW(s,sz,b){if(!PDFCTX)PDFCTX=document.createElement('canvas').getContext('2d');PDFCTX.font=(b?'bold ':'')+'100px Arial, Helvetica, "Liberation Sans", sans-serif';return PDFCTX.measureText(String(s)).width*sz/100}
-function pdfWrap(s,w,sz,b){const out=[];String(s==null?'':s).split(/\r?\n/).forEach(par=>{if(!par.trim()){out.push('');return}let line='';par.split(/\s+/).filter(Boolean).forEach(word=>{const t=line?line+' '+word:word;if(pdfW(t,sz,b)<=w||!line)line=t;else{out.push(line);line=word}
+function pdfWrap_L1(s,w,sz,b){const out=[];String(s==null?'':s).split(/\r?\n/).forEach(par=>{if(!par.trim()){out.push('');return}let line='';par.split(/\s+/).filter(Boolean).forEach(word=>{const t=line?line+' '+word:word;if(pdfW(t,sz,b)<=w||!line)line=t;else{out.push(line);line=word}
 while(pdfW(line,sz,b)>w&&line.length>1){let k=line.length-1;while(k>1&&pdfW(line.slice(0,k),sz,b)>w)k--;out.push(line.slice(0,k));line=line.slice(k)}});out.push(line)});return out}
+function pdfWrap(){return pdfWrap_L2.apply(this,arguments)}
 function pdfJpeg(url){const m=/^data:image\/jpe?g;base64,(.+)$/.exec(url||'');if(!m)return null;const bin=atob(m[1]);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
 let i=2;while(i<u.length){if(u[i]!==0xFF){i++;continue}const mk=u[i+1];if(mk>=0xC0&&mk<=0xC3){return {data:u,h:u[i+5]*256+u[i+6],w:u[i+7]*256+u[i+8],n:u[i+9]}}const len=u[i+2]*256+u[i+3];i+=2+len}return null}
 function pdfBuild(pages,imgs){const enc=new TextEncoder();const parts=[];let off=0;const offs=[];const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);off+=b.length};
@@ -23,7 +24,7 @@ offs[pn+1]=off;add((pn+1)+' 0 obj\n<< /Length '+c.length+' >>\nstream\n'+c+'\nen
 const total=firstPage+N*2;const xr=off;let x='xref\n0 '+total+'\n0000000000 65535 f \n';for(let n=1;n<total;n++)x+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
 add(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
 const TT=s=>{try{return typeof trStr==='function'?trStr(s):s}catch(e){return s}};
-function rzPdf(id,vn,o){o=Object.assign({foto:1,eck:1,ablauf:1,inci:1},o||{});const r=rzGet(id);const v=rzVer(r,vn||rzCurV(r).n);const d=v.d;const sum=rzSum(d)||1;
+function rzPdf_L1(id,vn,o){o=Object.assign({foto:1,eck:1,ablauf:1,inci:1},o||{});const r=rzGet(id);const v=rzVer(r,vn||rzCurV(r).n);const d=v.d;const sum=rzSum(d)||1;
 const M=54,CW=487,TOP=54,BOT=788;const pages=[];const imgs=[];let c='',y=TOP;
 const col=a=>a.join(' ');
 const T=(x,yy,s,sz,b,cl,al)=>{if(s===''||s==null)return;if(DOCL)s=TT(String(s));let xx=x;if(al==='r')xx=x-pdfW(s,sz,b);c+='BT /'+(b?'F2':'F1')+' '+sz+' Tf '+col(cl||PDFX.K)+' rg '+xx.toFixed(2)+' '+(842-yy).toFixed(2)+' Td '+pdfHex(s)+' Tj ET\n'};
@@ -61,16 +62,19 @@ if(c)pages.push(c);
 // Fußzeile
 const N=pages.length;const ft=pages.map((p,k)=>{c='';LN(M,806,M+CW);T(M,822,'INCIheinz  ·  '+TT('privates Rezeptbuch'),8,false,PDFX.G);T(M+CW,822,TT('Seite')+' '+(k+1)+' / '+N,8,false,PDFX.G,'r');return p+c});
 return pdfBuild(ft,imgs)}
+function rzPdf(){return rzPdf_L2.apply(this,arguments)}
 let RZS=null;
 function rzShareName(n){const a=String(n||'Rezept').replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9._-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');return (a||'Rezept')+'.pdf'}
-function sheetRzShare(id){const all=rzAll();if(!all.length){sheetMsg('Noch keine Rezepte','Lege zuerst ein Rezept an, dann kannst du es hier teilen.');return}
+function sheetRzShare_L1(id){const all=rzAll();if(!all.length){sheetMsg('Noch keine Rezepte','Lege zuerst ein Rezept an, dann kannst du es hier teilen.');return}
 if(id)RZS={id,fixed:1,o:{foto:1,eck:1,ablauf:1,inci:0}};else{RZS={id:(RZS&&rzGet(RZS.id)?RZS.id:(all.filter(r=>!r.demo)[0]||all[0]).id),o:(RZS&&RZS.o)||{foto:1,eck:1,ablauf:1,inci:0}}}
 const L=all.slice().sort((a,b)=>FOLD(rzCurV(a).d.name)<FOLD(rzCurV(b).d.name)?-1:1);const opts=[['foto','Foto'],['eck','Eckdaten'],['ablauf','Ablauf und Hinweise'],['inci','INCI-Entwurf']];
 openSheet(`<h2>Rezept teilen</h2><div class="s">Dein Rezept als gestaltetes PDF, zum Zeigen oder Verschicken, zum Beispiel per Messenger oder E-Mail.</div>
 ${RZS.fixed?`<div style="margin-top:14px;font-weight:600" class="nm">${esc(rzCurV(rzGet(RZS.id)).d.name)}</div>`:`<div class="cap" style="margin:14px 0 2px">Welches Rezept?</div><div style="max-height:30vh;overflow:auto">${L.map(r=>{const v=rzCurV(r);return `<label class="chk" style="padding:8px 0;border-bottom:1px solid var(--line);margin:0;align-items:flex-start"><input type="radio" name="rzsr" ${RZS.id===r.id?'checked':''} onchange="RZS.id='${r.id}'"> <span><span class="nm">${esc(v.d.name)}</span>${r.demo?' <span class="s">Testrezept</span>':''}<br><span class="s">Version ${v.n}${r.photo?' · Foto':''}</span></span></label>`}).join('')}</div>`}
 <div class="cap" style="margin:14px 0 6px">Das soll enthalten sein</div><div class="tb" style="gap:8px;flex-wrap:wrap">${opts.map(x=>`<button type="button" class="pill ${RZS.o[x[0]]?'on':''}" style="width:auto;height:auto" onclick="RZS.o['${x[0]}']=RZS.o['${x[0]}']?0:1;this.classList.toggle('on')">${x[1]}</button>`).join('')}</div>
 <div class="btns"><button class="btn" onclick="rzShareGo()">Als PDF teilen</button><button class="btn sec" onclick="rzShareGo(1)">Als Datei speichern</button><button class="btn sec" onclick="sheetBack()">Zurück</button></div>`)}
-function rzShareGo(dl){const r=RZS&&rzGet(RZS.id);if(!r){toast('Bitte ein Rezept wählen');return}
+function sheetRzShare(){return sheetRzShare_L2.apply(this,arguments)}
+function rzShareGo_L1(dl){const r=RZS&&rzGet(RZS.id);if(!r){toast('Bitte ein Rezept wählen');return}
 let blob;try{blob=rzPdf(r.id,rzCurV(r).n,RZS.o)}catch(e){console.error(e);toast('PDF konnte nicht erstellt werden');return}
 const nm=rzShareName(rzCurV(r).d.name);SHARE22=dl?0:1;try{dlBlob(nm,blob)}finally{SHARE22=0}closeSheet();toast(dl?'PDF gespeichert':'PDF erstellt')}
+function rzShareGo(){return rzShareGo_L2.apply(this,arguments)}
 
