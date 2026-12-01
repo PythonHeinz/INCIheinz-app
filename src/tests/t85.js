@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-const NEW=JSON.parse(fs.readFileSync('/mnt/user-data/outputs/netlify/katalog.json','utf8'));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+const NEW=JSON.parse(fs.readFileSync(`${APP}/katalog.json`,'utf8'));
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 let ok=0,bad=0;const chk=(n,c)=>{if(c)ok++;else{bad++;console.log('FEHLER:',n)}};const W=()=>p.waitForTimeout(300);
 const r0=await p.evaluate(()=>({n:CAT.length,k194:!!CM['K0194'],a:CM['K0222'].a,nb:CM['K0538'].n,w:!!CM['K0798'].w,sap:CM['K0068'].sap_koh}));
 console.log(JSON.stringify(r0));

@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 const out=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,250));const r={};
 r.eanGood=eanOk('4006381333931');r.eanBad=eanOk('4006381333932');r.eanFind=eanFind('Art 123 EAN 4006381333931 und 4006381333932 sowie 12345').join(',');
 r.parseEan=parseProduct('Produktname: Sheabutter\nArtikelnummer: A1\nBarcode 4006381333931\nINCI: Butyrospermum Parkii Butter').ean;

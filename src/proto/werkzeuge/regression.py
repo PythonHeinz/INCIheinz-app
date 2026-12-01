@@ -8,7 +8,7 @@ Die Tests melden uneinheitlich (manche 'ok N bad M [fehler]', manche nur JSON-Au
 auffällig, wenn mindestens eines zutrifft: Exit-Code != 0, Zeitüberschreitung, 'bad N' mit N > 0, eine Zeile
 'FEHLER', ein nicht leeres Fehlerfeld am Ende ('[ ... ]' mit Meldung) oder 'pageerror'/'Error' in der Ausgabe.
 Das ist eine Heuristik: sie ersetzt nicht das Lesen der Ausgabe, macht aber Vorher-Nachher-Vergleiche möglich.
-Tests laufen gegen /mnt/user-data/outputs/netlify (Ergebnis von src/build.sh).
+Tests laufen gegen die App in der Repo-Wurzel (von src/build.sh befüllt; Pfad/Adresse über src/tests/app.js). Mit --http über einen statischen Server statt file://.
 
 Goldener Vergleich: Die meisten Tests geben nur Werte aus (kein 'bad'). Deshalb liegen die Ausgaben des
 Ausgangsstands in werkzeuge/golden_2026-11-30/. Mit  --vergleich werkzeuge/golden_2026-11-30  meldet der Lauf jeden
@@ -32,7 +32,7 @@ def nummern(von, bis):
 
 
 KURZGEKUERZT = {122}
-DATUMTESTS = {110, 113, 122, 136}   # Ausgaben enthalten Tages-/Build-Datum
+DATUMTESTS = {110, 113, 122, 136, 141}   # Ausgaben enthalten Tages-/Build-Datum
 
 def maske(text):
     text = re.sub(r'\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])[a-z0-9]{7}\b', 'ID', text)
@@ -86,10 +86,16 @@ if __name__ == '__main__':
     a.add_argument('--aus', default='')
     a.add_argument('--json', default='')
     a.add_argument('--vergleich', default='')
+    a.add_argument('--http', action='store_true', help='App über einen statischen HTTP-Server (Port 8799) ausliefern statt über file://')
     x = a.parse_args()
     if x.aus:
         os.makedirs(x.aus, exist_ok=True)
     GOLD = os.path.abspath(x.vergleich) if x.vergleich else ''
+    srv = None
+    if x.http:
+        wurzel = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+        srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8799', '--bind', '127.0.0.1', '-d', wurzel], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        os.environ['INCI_BASIS_URL'] = 'http://127.0.0.1:8799'; time.sleep(1.5)
     nr = nummern(x.von, x.bis)
     erg = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=x.parallel) as ex:
@@ -102,4 +108,5 @@ if __name__ == '__main__':
     if x.json:
         with open(x.json, 'w', encoding='utf-8') as f:
             json.dump({'tests': erg, 'auffaellig': af}, f, ensure_ascii=False, indent=1)
+    if srv: srv.terminate()
     sys.exit(1 if af else 0)

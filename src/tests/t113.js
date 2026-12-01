@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 const out=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,300));const r={};S.items=[];S.rez=[];S.chg=[];
 const arg=CAT.find(c=>/^argan/i.test(c.n));
 S.tm={'Shampoo Bars':{src:'en',de:'Shampoo-Stücke',es:'Barras de champú',st:{de:'hand',es:'hand'}},'Stir until uniform.':{src:'en',de:'Bis zur Gleichmäßigkeit rühren.',st:{de:'ki'}}};

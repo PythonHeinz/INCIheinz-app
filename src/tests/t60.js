@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 // Testdaten: laden, alle Rezepte mischbar, entfernen, Rückgängig
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const T=async f=>{const r=await p.evaluate(f);await p.waitForTimeout(250);return r};
 const n0=await T(()=>S.items.length);
 await T(()=>{S.expert=true;save();sheetSettings()});await p.screenshot({path:'/tmp/t/d1.png'});

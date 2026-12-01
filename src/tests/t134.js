@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:900}});await ctx.addInitScript(()=>{localStorage.setItem('inciheinz-fresh','1')});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,350));const o={};
 const Z=(n,g)=>({id:uid(),item:'',cid:'',name:n,g});
 const kor=mk(null,{name:'Koriander ätherisch',kind:'v',total:0});kor.unk=true;S.items.push(kor);S.items.push(mk(null,{name:'Majoran süß',kind:'v',total:5}));S.items.push(mk(null,{name:'Teebaumöl',kind:'v',total:5}));

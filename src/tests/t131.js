@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:900}});await ctx.addInitScript(()=>{localStorage.setItem('inciheinz-fresh','1')});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,350));const o={};
 const Z=(n,g)=>({id:uid(),item:'',cid:'',name:n,g});
 const mkd=()=>({name:'Shampoo Bar',zweck:'',ph:'',ergibt:'',zeit:'',grad:'',phasen:[{id:uid(),typ:'',name:'Zutaten',pool:true,z:[]},{id:uid(),typ:'',name:'Dry phase',z:[Z('SCI',154),Z('SCS',112)]},{id:uid(),typ:'',name:'Wet phase',z:[Z('Glycerin',6),Z('Zitronensäure',2)]}],mod:[{id:uid(),t:'notiz',titel:'Notiz',text:'Aus Foto erfasst'}]});

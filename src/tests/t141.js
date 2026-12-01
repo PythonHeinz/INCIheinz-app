@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 /* t141: Service Worker mit Dateiliste (3c-2b): Cache enthält alle Dateien der Version, Start ohne Netz, Update tauscht den ganzen Satz (kein Mischstand), alter Cache wird gelöscht. */
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
-const SRC='/mnt/user-data/outputs/netlify';const ROOT='/home/claude/inciheinz-app';
+const SRC=APP;const ROOT=APP;
 let NEU=false;
 const MIME={'.html':'text/html','.json':'application/json','.js':'text/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'};
 const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];let f=path.join(SRC,u==='/'?'/index.html':u);if(!fs.existsSync(f))f=path.join(ROOT,u);

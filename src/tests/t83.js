@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-const NEW=JSON.parse(fs.readFileSync('/mnt/user-data/outputs/netlify/katalog.json','utf8'));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+const NEW=JSON.parse(fs.readFileSync(`${APP}/katalog.json`,'utf8'));
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 let ok=0,bad=0;const chk=(n,c)=>{if(c)ok++;else{bad++;console.log('FEHLER:',n)}};const W=()=>p.waitForTimeout(300);
 const r0=await p.evaluate(()=>{S.expert=true;demoLoad();return {n:CAT.length,items:S.items.length}});
 chk('eingebetteter Katalog 1044',r0.n===1053);

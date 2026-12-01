@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:900}});await ctx.addInitScript(()=>{if(!sessionStorage.getItem('x')){localStorage.setItem('inciheinz-fresh','1');sessionStorage.setItem('x','1')}});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,350));const o={};
 S.items.push(mk(null,{name:'Basilikum ätherisch',kind:'v',total:5}));rzAltSeedLoad();
 let got=null;const dl=dlFile;dlFile=(n,c)=>{got=c};doBackup();dlFile=dl;

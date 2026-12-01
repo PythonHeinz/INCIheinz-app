@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 const out=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,350));const r={};S.expert=true;S.items=[];S.rez=[];S.chg=[];S.tm={};S.mut='de';
 localStorage.setItem('inciheinz-ki-key','K');localStorage.setItem('inciheinz-ki-cfg',JSON.stringify({model:'m',ok:true}));
 const arg=CAT.find(c=>/^argan/i.test(c.n)),zit=CAT.find(c=>/^zitronens/i.test(c.n));

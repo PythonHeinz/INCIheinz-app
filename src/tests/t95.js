@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 const out=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,200));const r={};
 const it=mk(CM['K1016'],{kind:'m',total:100});S.items.push(it);go('artikel',it.id);await W();
 const w=document.getElementById('warnbox');r.w=w?w.innerText.slice(0,160):null;r.bg=w&&getComputedStyle(w).backgroundColor;r.col=w&&getComputedStyle(w).color;

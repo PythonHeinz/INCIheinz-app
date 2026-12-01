@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const T=async f=>{const r=await p.evaluate(f);await p.waitForTimeout(250);return r};
 const out={};
 await T(()=>{S.expert=true});

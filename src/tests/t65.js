@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const T=async f=>{const r=await p.evaluate(f);await p.waitForTimeout(300);return r};const o={};
 // Regal-Check
 o.ck=await T(()=>{go('check',CAT.find(c=>/lavendel/i.test(c.n)).k);return {link:document.body.innerText.includes('Alle übernehmen'),cnt:document.querySelector('#cc').textContent}});

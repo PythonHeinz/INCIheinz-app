@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:860}});await ctx.addInitScript(()=>{localStorage.setItem('inciheinz-fresh','1')});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,300));const o={};
 S.expert=true;save();tbsLoad();await W();
 const it=mk(null,{name:'Mein Spezialöl',kind:'v',total:0});it.unk=true;it.kat='Pflanzenöl';S.items.push(it);const em=S.items.find(i=>i.cid);em.total=0;em.unk=false;save();

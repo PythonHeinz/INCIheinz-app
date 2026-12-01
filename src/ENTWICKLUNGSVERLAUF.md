@@ -630,3 +630,9 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 - Weitere Änderung: `import('./lib/speicher.js')` (js56) → `new URL('lib/speicher.js',document.baseURI)`, weil relative Importe in klassischen Skripten gegen die Skriptdatei laufen.
 - Prüfung: Regression t83–t141 ohne Befund (59), neuer Test t141 über HTTP (Cache enthält alle 69 Dateien, Start ohne Netz, Update tauscht den ganzen Satz, alter Cache weg); Inventur unverändert (138 Globale, 277 Handlernamen).
 - Nicht getestet: Handy, echte Installation, Update von der alten Einzeldatei-Version auf die neue (Übergang: alter Knopf legt die neue `index.html` in den alten Cache, die Skripte kommen dann online nach; danach übernimmt der neue Service Worker). Vor dem Veröffentlichen gemeinsam testen, Backup vorher.
+
+## 2026-12-01 – INCIheinz-Fundament, Phase 3c-2c (App im Repo, Tests gegen Repo-Dateien)
+- `src/build.sh` legt nach dem Bauen den ganzen Satz (`index.html`, `css/`, `js/`, `lib/`, `sw.js`, `katalog.json`) in die Repo-Wurzel; auf diesem Zweig ist die Wurzel damit die lauffähige, aufgeteilte App (die Wurzel von `main` bleibt unberührt). Der Ordner `/mnt/user-data/outputs/netlify` ist nur noch Zwischenstation des Builds.
+- Alle 86 Tests lesen Pfad und Adresse aus `src/tests/app.js` (`APP`, `BASE`; Umgebung `INCI_APP`, `INCI_BASIS_URL`), nichts mehr aus dem Build-Ordner. `regression.py --http` startet einen statischen Server über die Repo-Wurzel (Port 8799) und lässt alle Tests darüber laufen (Wunsch des Root-Strangs: Tests gegen die Modul-Dateien über HTTP, ohne Build-Ausgabe).
+- Prüfung: Regression t83–t141 ohne Befund, sowohl über file:// als auch über HTTP (je 59 Tests). t141 in die Datums-/Build-Maske aufgenommen (Build-Kennung steckt in der Ausgabe).
+- Offen für Phase 3c: Auflösen der Umhüllungsketten (3c-3), ES-Module je Bereich (3c-4), Inline-Handler → `data-click` (3c-5).

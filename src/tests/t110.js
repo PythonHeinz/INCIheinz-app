@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 const out=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,300));const r={};S.expert=true;S.items=[];S.rez=[];S.chg=[];
 localStorage.setItem('inciheinz-ki-key','K');localStorage.setItem('inciheinz-ki-cfg',JSON.stringify({model:'m',ok:true}));
 const c=CAT.find(c=>/sonnenblumen/i.test(c.n))||CAT.find(c=>c.sap_naoh);const it=mk(c,{kind:'w',total:100});S.items.push(it);const oldN=it.notiz||'';

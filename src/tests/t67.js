@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 // Korrekturrunde 06.11. (nachts): Editor/Phasen, Minuten, Ziehen, Entwurf, Zurück-Geste, Tastatur, Menüs, Import, Export, Umrechnen
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:860},deviceScaleFactor:2});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const T=async(f,a)=>{const r=await p.evaluate(f,a);await p.waitForTimeout(250);return r};
 let ok=0,bad=0;const chk=(n,c)=>{if(c){ok++}else{bad++;console.log('FEHLER:',n)}};
 await T(()=>{S.expert=true;demoLoad()});

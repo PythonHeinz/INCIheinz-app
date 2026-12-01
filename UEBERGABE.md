@@ -13,8 +13,8 @@ Eine App mit zwei Seiten (Lager und Rezeptbuch, Register im Kopf). Aktueller Sta
 Alles liegt im Repo unter `src/`. Neuer Chat:
 1. Repo klonen (add_repo PythonHeinz/INCIheinz-app), `cd src && ./build.sh`
 2. Ergebnis (seit Phase 3c-2b als Einzeldateien): `/mnt/user-data/outputs/netlify/{index.html, css/app.css, js/*.js (61), sw.js, katalog.json, lib/}`
-3. Test: Playwright gegen `file:///mnt/user-data/outputs/netlify/index.html` (Beispiele in `src/tests/`)
-4. Veröffentlichen: den ganzen Satz (index.html, css/, js/, sw.js, katalog.json, lib/) ins Repo-Wurzelverzeichnis kopieren – nie nur einzelne Dateien –, committen, `git push origin HEAD:main`.
+3. Test: Playwright gegen die App in der Repo-Wurzel (`src/tests/app.js`: `APP`, `BASE`; `src/build.sh` befüllt die Wurzel). Regression: `python3 -I src/proto/werkzeuge/regression.py --vergleich src/proto/werkzeuge/golden_2026-11-30` (file://) und zusätzlich mit `--http` (statischer Server)
+4. Veröffentlichen: den ganzen Satz (index.html, css/, js/, sw.js, katalog.json, lib/) – `build.sh` legt ihn selbst in die Repo-Wurzel, nie nur einzelne Dateien – committen, `git push origin HEAD:main`.
 
 Pipeline (seit 01.12.2026, Phase 3c-1): `tpl7_quelle.html` + `js_reihenfolge.txt` + `jsN.js` + `css_zusatz.css`/`css18.css`/`css23.css` + `qr.js` → `patch7.py` (setzt zusammen, keine Textersetzungen; erzeugt Symboltabelle SY aus `src/symbole` und Sprachtabellen LANGS aus `i18n_es.py`/`i18n7.py`; schreibt `tpl6.html` und `teile.json`) → `build_netlify.py` (Einzeldateien `js/<teil>.js`, `css/app.css`, `index.html` mit Skript-Liste, `sw.js` mit Dateiliste und Cache-Name `inciheinz-v<Version>-<Build>`). `patch6.py`/`patch4.py` gibt es seit 3c-2a nicht mehr. Änderungen am Code gehören direkt in die Quelldateien (kein `R(alt,neu)` mehr). Prüfung `node --check chk.js`.
 

@@ -16,3 +16,10 @@ node --check chk.js && echo "Build OK -> /mnt/user-data/outputs/netlify/"
 
 # Wissensdatei für den App-Guide: immer aus der Landkarte erzeugen
 mkdir -p "$H/../wissen" && cp "$H/APP_LANDKARTE.md" "$H/../wissen/app-landkarte.md"
+
+# Seit Phase 3c-2c: die lauffähige App liegt in der Repo-Wurzel (Tests und Veröffentlichung nehmen sie von dort).
+# Immer als ganzer Satz kopieren (Service-Worker-Dateiliste und Dateien gehören zusammen).
+R="$H/.."; N=/mnt/user-data/outputs/netlify
+rm -rf "$R/js" "$R/css" "$R/lib"; mkdir -p "$R/lib"
+cp -r "$N/js" "$N/css" "$R/"; cp "$N"/lib/*.js "$R/lib/"; cp "$N/index.html" "$N/sw.js" "$N/katalog.json" "$R/"
+echo "App in der Repo-Wurzel aktualisiert (index.html, css/, js/, lib/, sw.js, katalog.json)"

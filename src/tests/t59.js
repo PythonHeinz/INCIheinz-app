@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 // Rezeptbuch: sammelt Texte, die in EN noch nicht übersetzt sind
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 const T=async f=>{const r=await p.evaluate(f);await p.waitForTimeout(200);return r};
 const set=new Set();
 const grab=async()=>{(await p.evaluate(()=>{LANG='en';const out=[];const root=document.getElementById('app');const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(!e||e.closest('.nm,textarea,script,style'))continue;const s=n.nodeValue.trim();if(!s||!/[A-Za-zÄÖÜäöüß]{3}/.test(s))continue;if(trStr(s)===s)out.push(s)}

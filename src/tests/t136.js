@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 /* t136: Update-Knopf im Mehr-Menü (js55). Läuft gegen einen lokalen http-Server (file:// kennt keine Prüfung). */
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
-const DIR='/mnt/user-data/outputs/netlify';
+const DIR=`${APP}`;
 const srv=http.createServer((q,r)=>{const f=path.join(DIR,(q.url.split('?')[0]==='/'?'/index.html':q.url.split('?')[0]));if(!fs.existsSync(f)){r.writeHead(404);r.end();return}
 const ext=path.extname(f);r.writeHead(200,{'content-type':ext==='.html'?'text/html':ext==='.json'?'application/json':'text/javascript'});r.end(fs.readFileSync(f))});
 (async()=>{await new Promise(x=>srv.listen(8766,x));

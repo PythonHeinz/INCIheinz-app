@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 const out=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,300));const r={};S.items=[];S.inv=[];
 const jo=CAT.find(c=>/^jojoba/i.test(c.n));S.items.push(mk(jo,{kind:'v',total:50}));const n0=S.items.length;
 const o=invCheck({lieferant:'Dragonspice',rechnungsnr:'1220984',datum:'2024-07-26',positionen:[

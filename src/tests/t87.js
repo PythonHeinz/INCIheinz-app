@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 let ok=0,bad=0;const chk=(n,c)=>{if(c)ok++;else{bad++;console.log('FEHLER:',n)}};const W=()=>p.waitForTimeout(300);
 const ids=await p.evaluate(()=>{const mkI=(nm,n,f)=>{const it=mk({id:'',n:nm,i:'Inci '+nm,k:'Pflanzenöl',u:'g'},{});it.sapn=String(n);it.form=f;S.items.push(it);return it.id};return [mkI('TestKokos',0.183,'fest'),mkI('TestPalm',0.142,'fest'),mkI('TestOliv',0.135,'Öl'),mkI('TestRaps',0.133,'flüssig')]});
 await p.evaluate(()=>{tab('rechner')});await W();await p.evaluate(()=>{rchOpen('sei')});await W();

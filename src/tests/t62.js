@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 // Änderungen nach QA-Bericht: Dichte fehlt, Mischbar-Logik, Module, Werkbank, Mehr-Menü, Versionsliste
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:860},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const T=async f=>{const r=await p.evaluate(f);await p.waitForTimeout(250);return r};
 await T(()=>{S.expert=true;demoLoad()});
 const mandel=await T(()=>{const i=S.items.find(x=>FOLD(x.name)==='mandelol');i.dens=0;save();return i.id});

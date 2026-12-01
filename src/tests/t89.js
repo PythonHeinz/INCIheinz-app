@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 let ok=0,bad=0;const chk=(n,c)=>{if(c)ok++;else{bad++;console.log('FEHLER:',n)}};const W=()=>p.waitForTimeout(300);
 const ids=await p.evaluate(()=>{const names=['Kokosöl','Olivenöl','Shea Butter Bio','Kakaobutter Bio','Rapsöl','Avocadoöl','Traubenkernöl','Babassuöl raffiniert'];const o={};names.forEach(n=>{const c=CAT.find(x=>x.n===n);if(!c){o[n]=null;return}const it=mk(c,{kind:'m',total:2000});S.items.push(it);o[n]=it.id});return o});console.log(JSON.stringify(ids));
 chk('Artikel da',Object.values(ids).every(x=>x));

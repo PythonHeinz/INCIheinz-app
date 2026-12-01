@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 // sucht deutsche Reste in EN und ES
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 const T=async f=>{try{await p.evaluate(f)}catch(e){}await p.waitForTimeout(250)};
 await T(()=>{S.expert=true;demoLoad()});
 const DE=/\b(und|der|die|das|für|mit|oder|ein|eine|dein|deine|deiner|nicht|wird|werden|zum|zur|von|bei|aus|dir|du|im|Diese|Rezept|Rohstoff|Lager|Einstellungen|speichern|laden|Mengen|Wähle|auswählen|noch)\b/;

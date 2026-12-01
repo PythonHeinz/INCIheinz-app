@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 /* t139: Neuer Speicher im Schattenmodus (js56): Spiegelung nach save(), Status im Mehr-Menü, alter Speicher unverändert; unter file:// aus. */
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
-const DIR='/mnt/user-data/outputs/netlify';
+const DIR=`${APP}`;
 const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];const f=path.join(DIR,u==='/'?'/index.html':u);if(!fs.existsSync(f)){r.writeHead(404);r.end();return}
 const e=path.extname(f);r.writeHead(200,{'content-type':e==='.html'?'text/html':e==='.json'?'application/json':'text/javascript'});r.end(fs.readFileSync(f))});
 (async()=>{await new Promise(x=>srv.listen(8769,x));

@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1200);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1200);
 let ok=0,bad=0;const chk=(n,c)=>{if(c)ok++;else{bad++;console.log('FEHLER:',n)}};const W=()=>p.waitForTimeout(300);
 const id=await p.evaluate(()=>{S.expert=true;demoLoad();tab('rez');const r=rzAll().find(x=>x.vers.length&&rzCurV(x).d.mod.length)||rzAll()[0];const c=JSON.parse(JSON.stringify(rzCurV(r)));c.n=r.vers.length+1;c.d.phasen[0].z[0].g=(+c.d.phasen[0].z[0].g||1)+3;c.d.phasen[0].z.pop();c.d.mod.forEach(m=>m.text=(m.text||'')+' neu');c.d.mod.push({id:'zz',t:'abfuell',titel:'Abfüllen',text:'in Dosen'});c.d.zweck='Test';c.diff=['x'];r.vers.push(c);save();go('rezv',r.id);return r.id});await W();
 await p.screenshot({path:'/tmp/s_rv.png'});

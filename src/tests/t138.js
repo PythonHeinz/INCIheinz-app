@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 /* t138: Medienverwaltung (src/lib/medien.js): Größen, Original optional, Aufräumen, Platz. */
 const {chromium}=require('playwright');const http=require('http');const fs=require('fs');const path=require('path');
-const APP='/mnt/user-data/outputs/netlify',LIB=path.resolve(__dirname,'../lib');
+const LIB=path.resolve(__dirname,'../lib');
 const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];const f=u.startsWith('/lib/')?path.join(LIB,u.slice(5)):path.join(APP,u==='/'?'/index.html':u);if(!fs.existsSync(f)){r.writeHead(404);r.end();return}
 const e=path.extname(f);r.writeHead(200,{'content-type':e==='.html'?'text/html':'text/javascript'});r.end(fs.readFileSync(f))});
 (async()=>{await new Promise(x=>srv.listen(8768,x));

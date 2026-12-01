@@ -1,6 +1,7 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:412,height:900},deviceScaleFactor:2})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const T=async f=>{const r=await p.evaluate(f);await p.waitForTimeout(300);return r};
 await T(()=>{S.expert=false;S.cols=['menge'];S.items.slice(0,3).forEach(i=>{i.unk=true;i.mhd='2020-01-01'});Q.view='liste';Q.gap='';Q.cat='';Q.seg=0;Q.q='';Q.xcol='';Q.sort='name';Q.dir=1;lager()});
 console.log('default ri',await T(()=>document.querySelectorAll('.tr .ri').length),'cols',await T(()=>viewCols().join()));await p.screenshot({path:'s56a.png'});

@@ -1,7 +1,8 @@
+const {APP,BASE}=require('./app.js');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:412,height:900}});await ctx.addInitScript(()=>{localStorage.setItem('inciheinz-fresh','1')});const p=await ctx.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto('file:///mnt/user-data/outputs/netlify/index.html');await p.waitForTimeout(1500);
+await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const out=await p.evaluate(async()=>{const W=()=>new Promise(x=>setTimeout(x,350));const r={};const T=()=>document.getElementById('sheet').innerText;
 r.fresh=[S.items.length,S.rez.length,!!S.rez[0].bsp,S.seeded];
 tab('rez');await W();r.stat=document.querySelector('#main').innerText.slice(0,120).replace(/\n/g,' | ');
