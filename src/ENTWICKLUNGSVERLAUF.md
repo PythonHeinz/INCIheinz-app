@@ -609,3 +609,7 @@ Verworfen: „In aktueller Version überschreiben“ (widerspricht der Versionie
 ## 2026-12-01 – INCIheinz-Fundament, Kern-Absprache mit AIUIheinz
 - Auf Wunsch des Entwicklers die Steuerdateien von AIUIheinz (`docs/agent/PROJEKTANWEISUNG.md`, `STAND.md`, `NEUES_WERKZEUG.md`, `MODULE.md`) gelesen. Befund: AIUIheinz hat Anbieter-, Bild-, Medien- und Kostenmodule bereits; Beschluss 6b ändert sich (Kern wird herausgelöst statt neu gebaut). Siehe `src/KERN_ANBINDUNG.md`.
 - Im Repo AIUIheinz (main, Commit d55d01d): `docs/agent/ANFRAGE_INCIheinz_Fundament.md` (Mitteilung Kern-Repo, Befund, sieben Fragen, Ablaufvorschlag), Zeile „AIUIheinz-Kern (vorgeschlagen, nicht beauftragt)“ in der Strangtabelle von `STAND.md`. Kein Code dort geändert.
+
+## 2026-12-01 – INCIheinz-Fundament: Antwort des Root-Strangs AIUIheinz angenommen
+- Entscheidung des Entwicklers (Root, 01.12.2026, 01:17): **kein Kern-Repo, keine Untermodule**; die Plattform AIUIheinz ist der Kern; INCIheinz wird Werkzeug (`tools/inciheinz/`) und wird über einen Portierungsweg als eigenständige App ausgeliefert (Strang `AIUIheinz-Portierung`, Trockenlauf zuerst). Beschlüsse 6a/6b/6c entfallen, 9 und Phase 4 umgedeutet (`KONZEPT_FUNDAMENT.md`).
+- Neu: `src/KI_SCHNITTSTELLE.md` (Fehlercodes, Zeitgrenze, Aufrufstellen, Testfälle aus js33.js), `src/KERN_ANBINDUNG.md` neu gefasst. Reihenfolge bleibt: 3c, 3d, dann Umzug in die Plattform nach grüner Regression.

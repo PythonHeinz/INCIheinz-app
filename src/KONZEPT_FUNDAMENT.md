@@ -145,14 +145,14 @@ Vorschlag, **ausdrücklich zur Entscheidung**:
 | 3 | Handler | Zuerst Brücke (Funktionen bleiben global erreichbar über `window`), Umstellung auf `data-click` später |
 | 4 | Katalog | Als Datei laden (eine Quelle `katalog.json`), nicht mehr eingebettet |
 | 5 | Übersetzung | Schlüssel mit Termdatenbank (Terminologie ist bei Rohstoffen und Rezepten sensibel), aber als **eigener Schritt nach dem Modulumbau und vor den Scannern**; bis dahin bleibt die Textersetzung |
-| 6a | KI-Kern, Pflege | Gemeinsames Repo, in beiden Projekten als Untermodul mit fester Version eingebunden; die installierte App liefert es mit |
-| 6b | KI-Kern, Ausbau | Dieser Strang baut Medienverwaltung, Bild-Eingabe, JSON-Modus, Zeitlimit und später `generateImage` im Kern-Repo; AIUIheinz bindet danach ein |
-| 6c | Test-Adapter | Die Direktanbindung an Gemini bleibt nur als Adapter im Kern (für Tests) |
+| 6a | ~~KI-Kern, Pflege~~ | **Entfällt (01.12.2026, Entscheidung des Entwicklers über den Root-Strang AIUIheinz):** kein Untermodul, kein Kern-Repo. Die Plattform AIUIheinz (`lib/`, `tools/`) ist der gemeinsame Kern; INCIheinz wird ein Werkzeug der Plattform (Insel `tools/inciheinz/`) und per Portierungsweg als eigenständige App ausgeliefert |
+| 6b | ~~KI-Kern, Ausbau~~ | **Entfällt (01.12.2026).** Bild-Eingabe, Medien, Bild erzeugen gibt es in `lib/` der Plattform schon; JSON-Modus mit Schema, Zeitgrenze und einheitliche Fehlercodes ergänzt ein eigener kleiner Auftrag in `lib/providers.js` (nach Strang Bild). INCIheinz liefert Fehlerliste und Testfälle (`src/KI_SCHNITTSTELLE.md`); die Medien bleiben zunächst Insel-eigen (`src/lib/medien.js`) |
+| 6c | ~~Test-Adapter~~ | **Entfällt (01.12.2026):** Google nativ gibt es schon in `lib/providers.js`; bis die schmale Schnittstelle steht, bleibt `kiCall`/`kiRaw` als Adapter in INCIheinz |
 | 7 | Medien | Liste 480 px, Detail **1600 px** (bestätigt), Original **optional pro Foto** behalten (sinnvoll für Fotos von Datenblättern, Etiketten, Zetteln); keine 3200-px-Fassung. Größen sind Schätzwerte: 480 px ca. 30–60 KB, 1600 px ca. 250–500 KB |
 | 8 | Datenmodell | Relational entwerfen (Ids und Verweise statt eingebetteter Kopien), Backend zunächst IndexedDB, SQLite später möglich |
-| 9 | Release v0.1 | Pflicht: Module, Speicherschicht mit getrennten Medien, KI-Kern. Nicht Pflicht: Scanner-Engine, Labor, LiteRT, Wissensdatenbank, SQLite, Termdatenbank |
+| 9 | Release v0.1 | Pflicht: Module, Speicherschicht mit getrennten Medien, Plattform-Bausteine eingebunden (statt „KI-Kern“, 01.12.2026). Nicht Pflicht: Scanner-Engine, Labor, LiteRT, Wissensdatenbank, SQLite, Termdatenbank |
 | 10 | Branch | Phase 3 auf neuem Branch `fundament/module`; `fundament/phase1` bleibt die Dokumentation |
 
-**Kern-Repo:** `PythonHeinz/heinz-kern` (privat, angelegt vom Entwickler am 30.11.2026, enthält nur den ersten Commit mit README).
+**Kern-Repo:** entfällt. `PythonHeinz/heinz-kern` (leer) ist überflüssig; der Entwickler löscht oder archiviert es. Antwort des Root-Strangs: `docs/agent/ANFRAGE_INCIheinz_Fundament.md` im Repo AIUIheinz, Abschnitt „Antworten“. Phase 4 heißt jetzt „Anbieter-Anschluss über die schmale Schnittstelle“; Portierung als eigener Strang `AIUIheinz-Portierung` (Trockenlauf an einem kleinen Werkzeug zuerst).
 
 **Noch zu klären (kein Beschluss):** Reihenfolge von Phase 3b bis 3d im Einzelnen; ob die Termdatenbank zugleich als Wissensbasis für die Scanner dient.
