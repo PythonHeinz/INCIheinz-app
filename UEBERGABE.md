@@ -16,13 +16,13 @@ Alles liegt im Repo unter `src/`. Neuer Chat:
 3. Test: Playwright gegen `file:///mnt/user-data/outputs/netlify/index.html` (Beispiele in `src/tests/`)
 4. Veröffentlichen: die drei Dateien ins Repo-Wurzelverzeichnis kopieren, committen, `git push origin HEAD:main`.
 
-Pipeline: `tpl5_pre6.html` → `patch7.py` (R(alt,neu,anzahl) = exakter Ersatz mit Zählprüfung; hängt js7…js19 an und `css18.css` an das Stylesheet, führt `p7b.py` aus) → `patch6.py` (Symbole) → `patch4.py` (i18n über `i18n7.py`: N7-Wörterbuch, P7-Regex) → `build_netlify.py`. Prüfung `node --check chk.js`.
+Pipeline (seit 01.12.2026, Phase 3c-1): `tpl7_quelle.html` + `js_reihenfolge.txt` + `jsN.js` + `css_zusatz.css`/`css18.css`/`css23.css` + `qr.js` → `patch7.py` (setzt nur noch zusammen, keine Textersetzungen mehr) → `patch6.py` (Symbole) → `patch4.py` (i18n über `i18n7.py`: N7-Wörterbuch, P7-Regex) → `build_netlify.py`. Änderungen am Code gehören direkt in die Quelldateien (kein `R(alt,neu)` mehr). Prüfung `node --check chk.js`.
 
 ## Fallstricke
 - Nach dem Bauen `/mnt/user-data/outputs/netlify/index.html` (und bei Änderung `sw.js`) in die Repo-Wurzel kopieren, sonst liefert die App den alten Stand aus (08.11.2026 passiert). Die laufende App meldet eine neue Version per Banner „Neue Version verfügbar“ (js14, Meta `inci-build` wird bei jedem Build neu gesetzt); Schließen und zweimal Öffnen genügt ebenfalls (Service Worker lädt im Hintergrund nach).
 - Build aus sauberem Klon: `src/proto/es_vals.txt` (spanische Texte in Reihenfolge der EN-Schlüssel) ist Teil des Repos; `build.sh` legt die nötigen Ordner und Startdateien selbst an.
 - R()-Patches treffen auch Text in neuen js-Dateien: gepatchte Strings nicht in js16/js17 wiederholen; Zählfehler = AssertionError.
-- Strings mit `'` in p7b.py als `r'''…'''` schreiben (sonst verschwinden Anführungszeichen).
+- (entfällt seit 3c-1: `p7b.py` gibt es nicht mehr; Quelltext direkt in den Dateien ändern.)
 - Literales `</body></html>` in JS-Strings bricht den Build → `'</bo'+'dy></ht'+'ml>'`.
 - Funktionsdeklarationen werden gehoistet; spätere Neudefinitionen (js16/js17) überschreiben frühere.
 - Neue sichtbare Texte immer in `i18n7.py` (N7/P7) übersetzen (EN/ES).

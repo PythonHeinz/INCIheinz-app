@@ -16,7 +16,7 @@ import json, re, sys, collections, os
 
 BASIS = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))   # src/proto
 TESTS = os.path.abspath(os.path.join(BASIS, '..', 'tests'))
-VORLAGE = 'tpl5_pre6.html'
+VORLAGE = 'tpl7_quelle.html'   # bis 3c-1 tpl5_pre6.html
 
 
 def lies(pfad):
@@ -25,11 +25,8 @@ def lies(pfad):
 
 
 def dateien():
-    """JS-Dateien in Ladereihenfolge (aus patch7.py)."""
-    p7 = lies(os.path.join(BASIS, 'patch7.py'))
-    kopf = p7[:p7.index('\nR(')]
-    namen = re.findall(r"open\('([A-Za-z0-9_]+\.js)'", kopf)
-    return namen
+    """JS-Dateien in Ladereihenfolge (js_reihenfolge.txt; bis 3c-1 aus patch7.py gelesen)."""
+    return [l for l in lies(os.path.join(BASIS, 'js_reihenfolge.txt')).split('\n') if l]
 
 
 def quellen():

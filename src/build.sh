@@ -3,7 +3,6 @@
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p /mnt/user-data/uploads/lager-app /mnt/user-data/outputs/netlify /mnt/user-data/outputs/proto /home/claude/work/proto
-cp "$H/uploads_lager-app/qr.js" /mnt/user-data/uploads/lager-app/
 [ -f /mnt/user-data/outputs/netlify/sw.js ] || cp "$H/../sw.js" /mnt/user-data/outputs/netlify/sw.js
 cp -r "$H/symbole" /mnt/user-data/outputs/
 mkdir -p /mnt/user-data/outputs/netlify/lib && cp "$H"/lib/*.js /mnt/user-data/outputs/netlify/lib/
