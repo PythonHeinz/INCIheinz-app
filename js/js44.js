@@ -20,7 +20,7 @@ return rzPrintDoc_L1(css,withLang(l,()=>trStr(title)),doc.body.innerHTML)}
 const docRun=(L,fn)=>{DOCL=L||LANG;try{return fn()}finally{DOCL=null}};
 function rzPubGo_L2(){const k=RZX&&RZX.kind;return docRun(RZX&&RZX.lang,()=>rzPubGo_L1())}
 function rzShareGo_L2(dl){return docRun(RZS&&RZS.lang,()=>rzShareGo_L1(dl))}
-function docLangHtml(cur,fn){return `<div class="cap" style="margin:14px 0 6px">Sprache des Dokuments</div><div class="tb" style="gap:8px;flex-wrap:wrap">${DOC_LANGS.map(x=>`<button type="button" class="pill ${cur===x[0]?'on':''}" style="width:auto;height:auto" onclick="${fn}('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="s" style="margin-top:6px">Texte ohne Übersetzung erscheinen in ihrer Originalsprache. Übersetzungen pflegst du am Rezept.</div>`}
+function docLangHtml(cur,fn){return `<div class="cap" style="margin:14px 0 6px">Sprache des Dokuments</div><div class="tb" style="gap:8px;flex-wrap:wrap">${DOC_LANGS.map(x=>`<button type="button" class="pill ${cur===x[0]?'on':''}" style="width:auto;height:auto" data-click="${fn}" data-click-a0="${x[0]}">${x[1]}</button>`).join('')}</div><div class="s" style="margin-top:6px">Texte ohne Übersetzung erscheinen in ihrer Originalsprache. Übersetzungen pflegst du am Rezept.</div>`}
 function docLangPick(o,l){o.lang=l;const s=shEl();if(!s)return;s.querySelectorAll('#doclang .pill').forEach((b,i)=>b.classList.toggle('on',DOC_LANGS[i][0]===l))}
 function docLangPut(o,fn){const s=shEl();if(!s||s.querySelector('#doclang'))return;if(!o.lang)o.lang=LANG;const b=s.querySelector('.btns');const d=document.createElement('div');d.id='doclang';d.innerHTML=docLangHtml(o.lang,fn);if(b)b.parentNode.insertBefore(d,b);else s.appendChild(d);try{trWalk(d)}catch(e){}}
 function rzxLang(l){docLangPick(RZX,l)}function rzsLang(l){docLangPick(RZS,l)}
@@ -28,7 +28,7 @@ function sheetRzPub_L2(k,keep){sheetRzPub_L1(k,keep);if(RZX&&(k==='card'||k==='b
 function sheetRzShare_L2(id){sheetRzShare_L1(id);if(RZS)docLangPut(RZS,'rzsLang')}
 /* Zielsprache (Muttersprache) global in den App-Einstellungen */
 function mutSet(l){S.mut=l;save();sheetMutLang();setNavFix()}
-function sheetMutLang(){setSub('Meine Sprache (Zielsprache)',`<div class="tb" style="gap:8px;flex-wrap:wrap">${DOC_LANGS.map(x=>`<button type="button" class="pill ${mutL()===x[0]?'on':''}" style="width:auto;height:auto" onclick="mutSet('${x[0]}')">${x[1]}</button>`).join('')}</div><div class="s" style="margin-top:10px">In diese Sprache übersetzt die KI fremdsprachige Rezepte beim Import und bei „Übersetzen“. Die Sprache der App stellst du unter „Sprache“ ein.</div>`)}
+function sheetMutLang(){setSub('Meine Sprache (Zielsprache)',`<div class="tb" style="gap:8px;flex-wrap:wrap">${DOC_LANGS.map(x=>`<button type="button" class="pill ${mutL()===x[0]?'on':''}" style="width:auto;height:auto" data-click="mutSet" data-click-a0="${x[0]}">${x[1]}</button>`).join('')}</div><div class="s" style="margin-top:10px">In diese Sprache übersetzt die KI fremdsprachige Rezepte beim Import und bei „Übersetzen“. Die Sprache der App stellst du unter „Sprache“ ein.</div>`)}
 /* Artikeldaten aus KI-Lesungen: Freitexte in der Zielsprache, Original bleibt als Quelle erhalten */
 function kiProdSys(){const l=langName(mutL());return KI_PROD_SYS+` Sprache der Ausgabe ist ${l}: name, sonstige.name und Freitext in sonstige.wert schreibst du auf ${l}. Der Name ist die übliche Bezeichnung des Rohstoffs in dieser Sprache, ohne Marke, Shop-Zusätze und Packungsgröße. In name_original steht der Name wörtlich wie im Dokument. INCI-Bezeichnungen, Zahlen, Einheiten, CAS-Nummern und H-Sätze bleiben unverändert.`}
 
@@ -48,5 +48,10 @@ function invCommit_L2(){const r=invCommit_L1.apply(this,arguments);if(!document.
 function rzImportOpen_L3(){const r=rzImportOpen_L2.apply(this,arguments);if(!document.getElementById('sheet'))draftsClear();return r}
 function prodApply_L6(){const r=prodApply_L5.apply(this,arguments);if(!document.getElementById('sheet'))draftsClear();return r}
 /* Import-Blatt des Lagers: Rechnung (KI) zusätzlich anbieten */
-function sheetImport_L2(){sheetImport_L1.apply(this,arguments);if(!kiOn())return;const s=shEl();if(!s||s.querySelector('#invrow'))return;const b=s.querySelector('.btns');const d=document.createElement('div');d.id='invrow';d.innerHTML='<div class="cap" style="margin:14px 0 2px">Mit KI</div>'+rowH(['import','Rechnung importieren','Preise mit Rechnungsdatum eintragen',"sheetInv()"]);if(b)b.parentNode.insertBefore(d,b);else s.appendChild(d);try{trWalk(d)}catch(e){}}
+function sheetImport_L2(){sheetImport_L1.apply(this,arguments);if(!kiOn())return;const s=shEl();if(!s||s.querySelector('#invrow'))return;const b=s.querySelector('.btns');const d=document.createElement('div');d.id='invrow';d.innerHTML='<div class="cap" style="margin:14px 0 2px">Mit KI</div>'+rowH(['import','Rechnung importieren','Preise mit Rechnungsdatum eintragen',"sheetInv"]);if(b)b.parentNode.insertBefore(d,b);else s.appendChild(d);try{trWalk(d)}catch(e){}}
+Object.assign(ACTIONS,{
+  "rzxLang":function(event,a){rzxLang(a[0])},
+  "rzsLang":function(event,a){rzsLang(a[0])},
+  "mutSet":function(event,a){mutSet(a[0])}
+});
 

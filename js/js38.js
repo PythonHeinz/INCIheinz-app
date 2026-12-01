@@ -24,5 +24,8 @@ ${r.drop?`<div class="s" style="margin-top:8px">${r.drop} Aussage${r.drop===1?''
 const e2=document.getElementById('ausk');if(e2)e2.innerHTML=html;if(b){b.disabled=false;b.textContent='Neu erklären lassen'}}
 catch(x){KI_AUS_BUSY=false;const e2=document.getElementById('ausk');if(e2)e2.innerHTML=`<div class="err" style="margin-top:8px">${esc(kiErrText(x))}</div>`;if(b){b.disabled=false;b.textContent='Mit KI erklären'}}}
 function sheetAus_L2(){sheetAus_L1.apply(this,arguments);if(!kiOn())return;const s=shEl();if(!s)return;const L=ausData().filter(f=>f.sev>0||f.typ==='wenig');if(!L.length)return;
-s.insertAdjacentHTML('beforeend',`<div class="btns" style="margin-top:14px"><button class="btn sec" id="auskib" onclick="ausKi()">Mit KI erklären</button></div><div class="s" style="margin-top:4px">Gesendet werden nur die Hinweise dieser Tabelle (Rezeptnamen, Rohstoffnamen, Zahlen), keine Adressen oder Kontodaten.</div><div id="ausk"></div>`)}
+s.insertAdjacentHTML('beforeend',`<div class="btns" style="margin-top:14px"><button class="btn sec" id="auskib" data-click="ausKi">Mit KI erklären</button></div><div class="s" style="margin-top:4px">Gesendet werden nur die Hinweise dieser Tabelle (Rezeptnamen, Rohstoffnamen, Zahlen), keine Adressen oder Kontodaten.</div><div id="ausk"></div>`)}
+Object.assign(ACTIONS,{
+  "ausKi":function(event,a){ausKi()}
+});
 

@@ -34,7 +34,7 @@ KI_RZ_BUSY=true;const b=document.getElementById('rzkib');if(b){b.disabled=true;b
 try{const raw=await kiCall(KI_RZ_SYS+' Der Text kann von einer Webseite kopiert sein und Menüs, Werbung, Kommentare oder Cookie-Hinweise enthalten. Lies nur das eine Rezept heraus und ignoriere den Rest.','<text>\n'+t+'\n</text>',{json:true});const r=kiRezCheck(kiJson(raw));r.ki=true;await rzKiLok(r);RZIM=r;KI_RZ_BUSY=false;rzImportPrev(t)}
 catch(x){KI_RZ_BUSY=false;const e2=document.getElementById('er');if(e2){e2.textContent=kiErrText(x);e2.scrollIntoView({block:'center'})}const b2=document.getElementById('rzkib');if(b2){b2.disabled=false;b2.textContent='Mit KI genauer lesen'}}}
 function sheetRzImport_L2(){sheetRzImport_L1.apply(this,arguments);if(!kiOn()||!RZKIMODE)return;const s=shEl();if(!s)return;
-s.insertAdjacentHTML('beforeend',`<div class="btns" style="margin-top:8px"><button class="btn sec" id="rzkib" onclick="rzKiRun()">Mit KI genauer lesen</button></div><div class="s" style="margin-top:4px">Der Text geht dafür an den KI-Anbieter. Du siehst vorher eine Vorschau.</div>`)}
+s.insertAdjacentHTML('beforeend',`<div class="btns" style="margin-top:8px"><button class="btn sec" id="rzkib" data-click="rzKiRun">Mit KI genauer lesen</button></div><div class="s" style="margin-top:4px">Der Text geht dafür an den KI-Anbieter. Du siehst vorher eine Vorschau.</div>`)}
 function rzImportPrev_L2(){rzImportPrev_L1.apply(this,arguments);if(!(RZIM&&RZIM.ki))return;const s=shEl();const bt=s&&s.querySelector('.btns');if(bt)bt.insertAdjacentHTML('beforebegin','<div class="hint" style="margin-top:10px">Von der KI vorgeschlagen, noch nicht geprüft. Prüfe Zutaten und Mengen, bevor du speicherst.</div>')}
 
 /* A2: Foto oder Handschrift. Das Foto liegt nur im Arbeitsspeicher, wird verkleinert gesendet und danach verworfen (Beschluss 07.11.2026: Originalfoto wird nicht gespeichert). */
@@ -46,5 +46,10 @@ try{KI_PHOTO=await Promise.all(files.map(f=>kiShrink(f)));const raw=await kiCall
 KI_PHOTO=null;const r=kiRezCheck(kiJson(raw));r.ki=true;r.foto=true;await rzKiLok(r);r.d.mod=r.d.mod.filter(m=>!(m.t==='notiz'&&/Aus Text mit KI/.test(m.text)));r.d.mod.push({id:uid(),t:'notiz',titel:'',text:'Aus Foto/Handschrift erfasst, bitte prüfen.'});RZIM=r;KI_RZ_BUSY=false;rzImportPrev('')}
 catch(x){KI_PHOTO=null;KI_RZ_BUSY=false;bs.forEach(b=>{b.disabled=false});const e2=document.getElementById('er');if(e2){e2.textContent=kiErrText(x);e2.scrollIntoView({block:'center'})}}}
 function sheetRzImport_L3(){sheetRzImport_L2.apply(this,arguments);if(!kiOn()||!RZKIMODE)return;const s=shEl();if(!s)return;
-s.insertAdjacentHTML('beforeend',`<div class="two" style="margin-top:10px"><button class="btn sec kifb" onclick="rzKiFoto('cam')">Foto mit KI lesen</button><button class="btn sec kifb" onclick="rzKiFoto('gal')">Aus Galerie mit KI (bis 5)</button></div><div class="s" style="margin-top:4px">Das Foto wird verkleinert an den KI-Anbieter gesendet und nicht gespeichert.</div>`)}
+s.insertAdjacentHTML('beforeend',`<div class="two" style="margin-top:10px"><button class="btn sec kifb" data-click="rzKiFoto_cam">Foto mit KI lesen</button><button class="btn sec kifb" data-click="rzKiFoto_gal">Aus Galerie mit KI (bis 5)</button></div><div class="s" style="margin-top:4px">Das Foto wird verkleinert an den KI-Anbieter gesendet und nicht gespeichert.</div>`)}
+Object.assign(ACTIONS,{
+  "rzKiRun":function(event,a){rzKiRun()},
+  "rzKiFoto_cam":function(event,a){rzKiFoto('cam')},
+  "rzKiFoto_gal":function(event,a){rzKiFoto('gal')}
+});
 

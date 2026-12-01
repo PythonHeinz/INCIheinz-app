@@ -10,10 +10,13 @@ const aEsc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</
 // Attributtext für eine Aktion: x = "schluessel" oder ["schluessel",arg0,arg1…]; leer/undefined = kein Handler
 function CA(x,ev='click'){if(x==null||x==='')return '';const k=Array.isArray(x)?x[0]:x;const ar=Array.isArray(x)?x.slice(1):[];
   return 'data-'+ev+'="'+k+'"'+ar.map((v,i)=>' data-'+ev+'-a'+i+'="'+aEsc(v)+'"').join('')}
+// Aktion über Schlüssel + Argumente aufrufen (a = [schluessel,arg0,…]); für Daten, die einen Handler enthalten
+const ARUN=(a,ev)=>{const f=ACTIONS[a[0]];return f?f.call(null,ev,a.slice(1).map(String)):undefined};
 function aFire(ev){const t=ev.type,at='data-'+t,direct=AEV_DIRECT.indexOf(t)>=0;let el=ev.target;if(el&&el.nodeType!==1)el=el.parentElement;
   for(;el;el=el.parentElement){
     if(el.hasAttribute(at)){const fn=ACTIONS[el.getAttribute(at)];
-      if(fn){const a=[];for(let i=0;el.hasAttribute(at+'-a'+i);i++)a.push(el.getAttribute(at+'-a'+i));
+      if(!fn)throw new Error('Aktion fehlt: '+el.getAttribute(at));
+      {const a=[];for(let i=0;el.hasAttribute(at+'-a'+i);i++)a.push(el.getAttribute(at+'-a'+i));
         if(fn.call(el,ev,a)===false)ev.preventDefault();if(ev.cancelBubble)break}}
     if(direct)break}}
 AEV_BUBBLE.forEach(t=>document.addEventListener(t,aFire,false));

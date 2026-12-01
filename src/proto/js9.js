@@ -17,7 +17,7 @@ if(q0&&q0.m>0&&U[q0.u]){const rx=/(?:€\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1
 return r}
 function parseProduct(){return parseProduct_L2.apply(this,arguments)}
 let PP=null;
-function sheetProduct_L1(id){PP={id:id||null};openSheet(`<h2>Aus Produktseite übernehmen</h2><div class="hint" style="margin:0 0 8px">Öffne die Produktseite deines Lieferanten, kopiere den Text (oder die wichtigen Teile) und füge ihn hier ein. Die App liest nur Fakten aus: Name, INCI, Artikelnummer, Form und Preise. Beschreibungstexte werden nicht übernommen. Du siehst vorher eine Vorschau.</div><textarea id="pt" rows="8" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:#fff" placeholder="Text hier einfügen"></textarea><div class="err" id="er"></div><div class="btns"><button class="btn" onclick="prodRead()">Auslesen</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
+function sheetProduct_L1(id){PP={id:id||null};openSheet(`<h2>Aus Produktseite übernehmen</h2><div class="hint" style="margin:0 0 8px">Öffne die Produktseite deines Lieferanten, kopiere den Text (oder die wichtigen Teile) und füge ihn hier ein. Die App liest nur Fakten aus: Name, INCI, Artikelnummer, Form und Preise. Beschreibungstexte werden nicht übernommen. Du siehst vorher eine Vorschau.</div><textarea id="pt" rows="8" style="width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:#fff" placeholder="Text hier einfügen"></textarea><div class="err" id="er"></div><div class="btns"><button class="btn" data-click="prodRead">Auslesen</button><button class="btn sec" data-click="closeSheet">Abbrechen</button></div>`)}
 function sheetProduct(){return sheetProduct_L6.apply(this,arguments)}
 function prodRead_L1(){const r=parseProduct(val('pt'));if(!r.name&&!r.inci&&!r.offers.length&&!r.nr){$('#er').textContent='Es wurden keine verwertbaren Angaben gefunden. Kopiere bitte etwas mehr Text der Seite, z. B. mit Produktname, INCI und Preisen.';return}PP.r=r;prodPrev()}
 function prodRead(){return prodRead_L2.apply(this,arguments)}
@@ -26,8 +26,8 @@ const ck=(k,l,v,old)=>v?`<label class="chk" style="align-items:flex-start;margin
 const ls=Object.keys(S.lief).sort((a,b)=>a.localeCompare(b));
 openSheet(`<h2>Das wurde gefunden</h2><div class="s">Abgewählte Angaben werden nicht übernommen.</div>
 ${ck('name','Name',r.name,i&&i.name)}${ck('inci','INCI',r.inci,i&&i.inci)}${ck('nr','Artikelnummer (beim Bezug)',r.nr)}${ck('form','Form',r.form,i&&i.form)}${ck('ean','EAN',r.ean,i&&i.ean)}${ck('url','Link (Quelle)',r.url,i&&i.quelle)}
-${r.offers.length?`<div class="cap" style="margin:16px 0 0">Preise</div>${r.offers.map((o,n)=>`<label class="chk" style="margin-top:8px"><input type="checkbox" id="po_${n}" checked> ${nf(o.m,3)} ${o.u} · ${eur(o.p)}</label>`).join('')}<label class="fld"><span>Lieferant für diese Preise</span><select id="pp_l" onchange="if(this.value==='__n')prodNewLief()">${liefOpts(BZPRE)}</select></label>`:''}
-<div class="err" id="er"></div><div class="btns"><button class="btn" onclick="prodApply()">${i?'Übernehmen':'Rohstoff anlegen'}</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
+${r.offers.length?`<div class="cap" style="margin:16px 0 0">Preise</div>${r.offers.map((o,n)=>`<label class="chk" style="margin-top:8px"><input type="checkbox" id="po_${n}" checked> ${nf(o.m,3)} ${o.u} · ${eur(o.p)}</label>`).join('')}<label class="fld"><span>Lieferant für diese Preise</span><select id="pp_l" data-change="value___n_prodNewLief">${liefOpts(BZPRE)}</select></label>`:''}
+<div class="err" id="er"></div><div class="btns"><button class="btn" data-click="prodApply">${i?'Übernehmen':'Rohstoff anlegen'}</button><button class="btn sec" data-click="closeSheet">Abbrechen</button></div>`)}
 function prodPrev(){return prodPrev_L2.apply(this,arguments)}
 function prodNewLief(){LIEFCB=n=>{BZPRE=n||'';prodPrev();BZPRE=''};sheetLiefEdit(null)}
 function prodApply_L1(){const r=PP.r;const on=k=>{const e=document.getElementById('pp_'+k);return e&&e.checked};
@@ -41,3 +41,8 @@ if(on('form')&&r.form)it.form=r.form;if(on('ean')&&r.ean)it.ean=r.ean;if(on('url
 offs.forEach(o=>it.bezug.push({id:uid(),lief,nr:on('nr')?r.nr:'',preis:o.p,menge:toB(o.m,o.u),kind:U[o.u].k,datum:today()}));
 adoptLief();save();closeSheet();stack=[];R={name:'artikel',id:it.id,edit:false};draw();toast(PP.id?'Übernommen – bitte kurz prüfen':'Rohstoff angelegt – bitte kurz prüfen')}
 function prodApply(){return prodApply_L6.apply(this,arguments)}
+Object.assign(ACTIONS,{
+  "prodRead":function(event,a){prodRead()},
+  "prodApply":function(event,a){prodApply()},
+  "value___n_prodNewLief":function(event,a){if(this.value==='__n')prodNewLief()}
+});

@@ -9,8 +9,8 @@ function densB(i,n,u){const c=densC(i,n,u);return c?c.n*U[c.u].f:toB(n,u)}
 const bzM=(i,m,u)=>densB(i,m,u);const bzK=(i,u)=>densC(i,1,u)?i.kind:U[u].k;
 function unitSelD(i,sel){let l=unitsOf(i.kind);if(i.dens>0&&'wv'.includes(i.kind))l=l.concat(unitsOf(i.kind==='w'?'v':'w'));return l.map(u=>`<option value="${u}" ${u===sel?'selected':''}>${u}</option>`).join('')}
 function expertCard(){return `<div class="card" style="padding:12px 14px;margin:8px 0 18px"><div class="cap" style="margin:0 0 2px">Einheitensystem</div>
-<label class="chk" style="margin:6px 0"><input type="radio" name="us" ${!S.imp?'checked':''} onchange="setImp(0)"> Metrisch (g, ml, cm)</label>
-<label class="chk" style="margin:6px 0"><input type="radio" name="us" ${S.imp?'checked':''} onchange="setImp(1)"> Imperial (oz, lb, fl oz, in, ft)</label>
+<label class="chk" style="margin:6px 0"><input type="radio" name="us" ${!S.imp?'checked':''} data-change="setImp"> Metrisch (g, ml, cm)</label>
+<label class="chk" style="margin:6px 0"><input type="radio" name="us" ${S.imp?'checked':''} data-change="setImp_2"> Imperial (oz, lb, fl oz, in, ft)</label>
 <div class="s">Die Einheiten oz, lb, fl oz, in und ft stehen im Expertenmodus bei jeder Eingabe zur Verfügung. Preise je 100 g/ml bleiben metrisch.</div>
 <div class="cap" style="margin:16px 0 2px">Dichte</div><div class="s">Trage beim Bearbeiten eines Rohstoffs die Dichte in g/ml ein. Dann kannst du Mengen und Preise wahlweise in g oder ml angeben, die App rechnet um.</div>
 <div class="cap" style="margin:16px 0 2px">Listenspalten</div><div class="s">In der Listenansicht wählst du über den Spalten-Knopf bis zu 8 Spalten, ordnest sie und blätterst seitlich. Zusätzlich gibt es Kategorie, Form, Lieferant, Mindestmenge, EAN und Dichte.</div></div>`}
@@ -24,7 +24,7 @@ const colW=cols=>cols.length>3?170+cols.reduce((a,k)=>a+cw(k)+8,0)+60:0;
 let CCL=[];
 function colsAll(){const ex=S.cols||['menge'];const all=COLORDER.concat(COLX);return ex.filter(k=>all.includes(k)).concat(all.filter(k=>!ex.includes(k)))}
 function sheetColsX(){const ex=S.cols||['menge'];if(!CCL.length)CCL=colsAll().map(k=>({k,on:ex.includes(k)}));
-openSheet(`<h2>Spalten anzeigen</h2><div class="s" style="margin-bottom:6px">Bis zu 8 Spalten neben dem Namen, in der Reihenfolge von oben nach unten. Mehr als drei Spalten blätterst du seitlich. Die Spalte, nach der du sortierst, wird automatisch ergänzt.</div>${CCL.map((c,n)=>`<div class="chk" style="padding:6px 0;border-bottom:1px solid var(--line);margin:0;display:flex;align-items:center;gap:8px"><input type="checkbox" ${c.on?'checked':''} onchange="CCL[${n}].on=this.checked"><span style="flex:1">${COLS[c.k][0]==='€/100'?'Preis je 100 g/ml':COLS[c.k][0]}</span><button class="ib" aria-label="Nach oben" onclick="colMv(${n},-1)" style="width:36px;height:36px">↑</button><button class="ib" aria-label="Nach unten" onclick="colMv(${n},1)" style="width:36px;height:36px">↓</button></div>`).join('')}<div class="btns"><button class="btn" onclick="saveColsX()">Fertig</button></div>`)}
+openSheet(`<h2>Spalten anzeigen</h2><div class="s" style="margin-bottom:6px">Bis zu 8 Spalten neben dem Namen, in der Reihenfolge von oben nach unten. Mehr als drei Spalten blätterst du seitlich. Die Spalte, nach der du sortierst, wird automatisch ergänzt.</div>${CCL.map((c,n)=>`<div class="chk" style="padding:6px 0;border-bottom:1px solid var(--line);margin:0;display:flex;align-items:center;gap:8px"><input type="checkbox" ${c.on?'checked':''} data-change="CCL_on_checked" data-change-a0="${n}"><span style="flex:1">${COLS[c.k][0]==='€/100'?'Preis je 100 g/ml':COLS[c.k][0]}</span><button class="ib" aria-label="Nach oben" data-click="colMv" data-click-a0="${n}" style="width:36px;height:36px">↑</button><button class="ib" aria-label="Nach unten" data-click="colMv_2" data-click-a0="${n}" style="width:36px;height:36px">↓</button></div>`).join('')}<div class="btns"><button class="btn" data-click="saveColsX">Fertig</button></div>`)}
 function colMv(n,d){const m=n+d;if(m<0||m>=CCL.length)return;const t=CCL[n];CCL[n]=CCL[m];CCL[m]=t;sheetColsX()}
 function saveColsX(){const v=CCL.filter(c=>c.on).map(c=>c.k).slice(0,8);S.cols=v.length?v:['menge'];CCL=[];save();closeSheet();lbody()}
 function sheetCols_L2(){if(S.expert){CCL=[];sheetColsX()}else sheetCols_L1()}
@@ -44,3 +44,11 @@ d.querySelector('button').onclick=()=>updApply();document.body.appendChild(d)}
 async function updApply(){try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();const w=reg.installing||reg.waiting;if(w&&w.state!=='activated')await new Promise(ok=>{const f=()=>{if(w.state==='activated'||w.state==='redundant'){w.removeEventListener('statechange',f);ok()}};w.addEventListener('statechange',f);setTimeout(ok,25000)})}}}catch(e){}location.reload()}
 async function chkUpd(){try{if(!navigator.onLine||!location.protocol.startsWith('http'))return;const r=await fetch('index.html?u='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.clone().text();const m=t.match(/name="inci-build" content="([^"]+)"/);const cur=document.querySelector('meta[name="inci-build"]');if(!m||!cur||m[1]===cur.content)return;showUpd(r)}catch(e){}}
 setTimeout(chkUpd,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkUpd()});
+Object.assign(ACTIONS,{
+  "setImp":function(event,a){setImp(0)},
+  "setImp_2":function(event,a){setImp(1)},
+  "saveColsX":function(event,a){saveColsX()},
+  "CCL_on_checked":function(event,a){CCL[V(a[0])].on=this.checked},
+  "colMv":function(event,a){colMv(V(a[0]),-1)},
+  "colMv_2":function(event,a){colMv(V(a[0]),1)}
+});

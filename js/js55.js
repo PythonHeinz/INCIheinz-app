@@ -6,7 +6,7 @@ function upd55Ver(){const m=document.querySelector('meta[name="inci-build"]');re
 function upd55Fmt(b){const x=String(b).match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/);return x?x[3]+'.'+x[2]+'.'+x[1]+' '+x[4]+':'+x[5]:''}
 function upd55Set(btn,st,cls){const b=document.getElementById('upd55b'),s=document.getElementById('upd55s');if(b)b.querySelector('span').textContent=btn;if(s){s.className='upd55s '+(cls||'');s.textContent=st}}
 function upd55Row(){const v=upd55Ver();
-return `<div class="cap" style="margin:12px 0 0">App</div><div class="upd55w"><button class="upd55" id="upd55b" onclick="upd55Go()">${ic('refresh','var(--onpri)',20)}<span>Nach Update suchen</span></button><div class="upd55s" id="upd55s">${v?'Version vom '+v:''}</div></div>`}
+return `<div class="cap" style="margin:12px 0 0">App</div><div class="upd55w"><button class="upd55" id="upd55b" data-click="upd55Go">${ic('refresh','var(--onpri)',20)}<span>Nach Update suchen</span></button><div class="upd55s" id="upd55s">${v?'Version vom '+v:''}</div></div>`}
 async function upd55Go(){
 const b=document.getElementById('upd55b');if(!b||b.disabled)return;
 if(UPD55){/* neue Version liegt bereit: einspielen */
@@ -23,4 +23,7 @@ else{UPD55={res:r,b:m[1]};upd55Set('Jetzt aktualisieren','Neue Version vom '+upd
 }catch(e){upd55Set('Nach Update suchen','Prüfung nicht möglich. Bist du online?','err')}
 b.disabled=false}
 function sheetMehr_L9(){UPD55=null;sheetMehr_L8.apply(this,arguments);const s=shEl();if(s)s.insertAdjacentHTML('beforeend',upd55Row())}
+Object.assign(ACTIONS,{
+  "upd55Go":function(event,a){upd55Go()}
+});
 

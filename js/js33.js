@@ -21,17 +21,17 @@ catch(e){if(e.name==='AbortError')throw kiErr('zeit');if(e.message&&e.status)thr
 async function kiCall(system,user,opts){if(!kiOn())throw kiErr('aus');return kiRaw(kiLs(KI_KEY),kiModel(),system,user,opts)}
 function kiJson(t){let s=String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();try{return JSON.parse(s)}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(s.slice(a,b+1))}catch(e2){}}}throw kiErr('format')}
 const kiErrText=e=>({aus:'KI ist ausgeschaltet.',key:'Der Schlüssel wurde nicht akzeptiert.',modell:'Das Modell wurde nicht gefunden. Prüfe den Modellnamen.',limit:'Das Limit ist erreicht. Versuche es später noch einmal.',dienst:'Der Dienst antwortet gerade nicht.',leer:'Es kam keine Antwort.',zeit:'Zeitüberschreitung. Bist du online? Bleibe während der Anfrage in der App.',netz:'Keine Verbindung. Bist du online? Bleibe während der Anfrage in der App.','zu-lang':'Die Anfrage ist zu lang.',format:'Die Antwort der KI war nicht lesbar. Versuche es noch einmal.',pruef:'Die Antwort der KI passt nicht zur Aufgabe. Es wurde nichts übernommen.'}[e&&e.message]||'Es ging etwas schief.');
-function rowKI(){return rowH(['flask','KI-Funktionen',kiOn()?'An · '+esc(kiModel()):'Aus',"sheetKI()"])}
+function rowKI(){return rowH(['flask','KI-Funktionen',kiOn()?'An · '+esc(kiModel()):'Aus',"sheetKI"])}
 function kiRow(){return rowKI()}
 function sheetKI_L1(){const on=kiOn();const has=!!kiLs(KI_KEY);
 setSub('KI-Funktionen',`<div class="s" style="margin-bottom:10px;line-height:1.5">Die KI hilft beim Bedienen der App und später beim Erfassen und Auswerten. Sie ist nur an, wenn ein geprüfter Schlüssel hinterlegt ist. Ohne Schlüssel läuft die App wie bisher, nur mit Texterkennung.</div>
 <div class="card" style="padding:12px 14px;margin-bottom:12px"><b>${on?'KI ist freigeschaltet':'KI ist aus'}</b><div class="s">${on?'Modell: '+esc(kiModel()):'Hinterlege einen Schlüssel und prüfe ihn.'}</div></div>
 <label class="fld"><span>Modell</span><input id="kimodel" value="${esc(kiModel())}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 8px">${KI_MODELS.map(m=>`<button class="pill" onclick="document.getElementById('kimodel').value='${m[0]}'">${m[1]}</button>`).join('')}</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 8px">${KI_MODELS.map(m=>`<button class="pill" data-click="document_getElementById_kimodel" data-click-a0="${m[0]}">${m[1]}</button>`).join('')}</div>
 <div class="s" style="margin-bottom:6px">Tippe ein Modell an oder trage einen eigenen Namen ein. Nach dem Prüfen siehst du die Antwortzeit, so kannst du Modelle vergleichen.</div>
 <label class="fld"><span>Schlüssel (API-Key)</span><input id="kikey" type="password" placeholder="${has?'Schlüssel gespeichert, neu eingeben zum Ersetzen':'Schlüssel einfügen'}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <div id="kimsg" class="s" style="min-height:1.3em;margin:6px 0">${esc(KI_MSG)}</div>
-<div class="btns"><button class="btn" id="kibtn" onclick="kiCheckBtn()">Schlüssel prüfen</button>${has?'<button class="btn sec" onclick="kiRemove()">Schlüssel entfernen</button>':''}</div>
+<div class="btns"><button class="btn" id="kibtn" data-click="kiCheckBtn">Schlüssel prüfen</button>${has?'<button class="btn sec" data-click="kiRemove">Schlüssel entfernen</button>':''}</div>
 <div class="s" style="margin-top:14px;line-height:1.5">Der Schlüssel bleibt nur auf diesem Gerät und ist nicht in der Sicherung. Bei einer Frage an die KI gehen der Fragetext und nur die dafür nötigen Angaben an Google. Beim App-Guide sind das deine Frage und die Beschreibung der App, keine Lager- oder Rezeptdaten. Wenn du den Schlüssel entfernst, ist die KI sofort aus.</div>`)}
 function sheetKI(){return sheetKI_L2.apply(this,arguments)}
 async function kiCheckBtn(){if(KI_BUSY)return;const m=document.getElementById('kimodel'),k=document.getElementById('kikey');const model=((m&&m.value)||KI_MODEL).trim()||KI_MODEL;const key=((k&&k.value)||'').trim()||kiLs(KI_KEY)||'';
@@ -55,6 +55,14 @@ if(c.k&&Object.keys(c.k).length)o.k=c.k;if(c.bew.length)o.bew=c.bew.map(b=>({id:
 let nb=0;DEMOKI.bezug.forEach(b=>{const it=S.items.find(x=>x.cid===b.cid);if(it){it.bezug.push({id:uid(),lief:b.lief,nr:'',preis:b.preis,menge:b.menge,kind:it.kind,datum:iso(b.off).slice(0,10),demo:1});nb++}});
 save();closeSheet();undoOffer('KI-Testsatz geladen',snap,JSON.stringify(S),true);toast(n+' Chargen, '+nb+' Preise geladen')}
 function demoKiRm(){const snap=JSON.stringify(S);S.chg=(S.chg||[]).filter(c=>c.demo!=='ki');S.items.forEach(i=>{i.bezug=(i.bezug||[]).filter(b=>!b.demo)});S.rez.forEach(r=>{if(r.demo&&r.vers.length>1)r.vers=r.vers.filter(v=>!/Zutatentausch$/.test(v.note||''))});save();closeSheet();undoOffer('KI-Testsatz entfernt',snap,JSON.stringify(S),true);toast('KI-Testsatz entfernt')}
-function demoBlockHtml_L2(){const h=demoBlockHtml_L1();if(!h)return h;const c=demoKiCount();return h+`<div style="height:18px"></div><div class="s" style="margin-bottom:8px">KI-Testsatz: etwa 55 Chargen mit Nachbewertungen und Preisverläufe, mit eingebauten Auffälligkeiten zum Prüfen der Auswertung.${c?' Geladen: '+c+' Chargen.':''}</div><div class="btns"><button class="btn" onclick="demoKiLoad()">KI-Testsatz laden</button>${c?'<button class="btn sec" onclick="demoKiRm()">KI-Testsatz entfernen</button>':''}</div>`}
+function demoBlockHtml_L2(){const h=demoBlockHtml_L1();if(!h)return h;const c=demoKiCount();return h+`<div style="height:18px"></div><div class="s" style="margin-bottom:8px">KI-Testsatz: etwa 55 Chargen mit Nachbewertungen und Preisverläufe, mit eingebauten Auffälligkeiten zum Prüfen der Auswertung.${c?' Geladen: '+c+' Chargen.':''}</div><div class="btns"><button class="btn" data-click="demoKiLoad">KI-Testsatz laden</button>${c?'<button class="btn sec" data-click="demoKiRm">KI-Testsatz entfernen</button>':''}</div>`}
 function demoRm_L2(){demoRm_L1.apply(this,arguments);S.items.forEach(i=>{i.bezug=(i.bezug||[]).filter(b=>!b.demo)});save()}
+Object.assign(ACTIONS,{
+  "kiCheckBtn":function(event,a){kiCheckBtn()},
+  "document_getElementById_kimodel":function(event,a){document.getElementById('kimodel').value=a[0]},
+  "kiRemove":function(event,a){kiRemove()},
+  "demoKiLoad":function(event,a){demoKiLoad()},
+  "demoKiRm":function(event,a){demoKiRm()},
+  "sheetKI":function(event,a){sheetKI()}
+});
 

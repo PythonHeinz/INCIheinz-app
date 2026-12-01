@@ -15,6 +15,10 @@ function hsh(s){let h=5381;for(let k=0;k<s.length;k++)h=((h<<5)+h+s.charCodeAt(k
 function stampAll(){const t=today();(S.items||[]).forEach(i=>{const c=Object.assign({},i,{chg:'',h:'',foto:i.foto?i.foto.length:0});const h=hsh(JSON.stringify(c));if(i.h!==h){if(i.h)i.chg=t;i.h=h}})}
 
 function codeLabel(s){const own=ownId(s);if(own)return own.name;const code=s.replace(/\s+/g,'');const h=S.items.find(i=>i.ean&&(i.ean===code||i.ean===s));return h?h.name:s}
-function camDone(cs){if(cs.length===1){handleCode(cs[0]);return}openSheet(`<h2>${cs.length} Codes erkannt</h2><div class="s" style="margin-bottom:6px">Wähle, welcher Code gelten soll.</div>`+cs.map(c=>`<div class="hit" onclick="closeSheet();handleCode(${attr(c)})"><b>${esc(codeLabel(c))}</b><div class="s" style="font-family:ui-monospace,Menlo,Consolas,monospace">${esc(c)}</div></div>`).join('')+`<div class="btns"><button class="btn sec" onclick="closeSheet();camStart()">Nochmal scannen</button></div>`)}
+function camDone(cs){if(cs.length===1){handleCode(cs[0]);return}openSheet(`<h2>${cs.length} Codes erkannt</h2><div class="s" style="margin-bottom:6px">Wähle, welcher Code gelten soll.</div>`+cs.map(c=>`<div class="hit" data-click="closeSheet_handleCode" data-click-a0="${attr(c)}"><b>${esc(codeLabel(c))}</b><div class="s" style="font-family:ui-monospace,Menlo,Consolas,monospace">${esc(c)}</div></div>`).join('')+`<div class="btns"><button class="btn sec" data-click="closeSheet_camStart">Nochmal scannen</button></div>`)}
 function tierHist(i,o){const a=i.bezug.filter(y=>y.lief===o.lief&&(y.nr||'')===(o.nr||'')&&Math.round(y.menge*1000)===Math.round(o.menge*1000)).sort((x,y)=>x.datum<y.datum?-1:x.datum>y.datum?1:0).reverse();if(a.length<2)return '';return `<div class="cap" style="margin:14px 0 2px">Bisherige Preise</div>`+a.map(y=>`<div class="kv"><span>${dde(y.datum)}</span><span>${eur(y.preis)}</span></div>`).join('')}
+Object.assign(ACTIONS,{
+  "closeSheet_handleCode":function(event,a){closeSheet();handleCode(V(a[0]))},
+  "closeSheet_camStart":function(event,a){closeSheet();camStart()}
+});
 

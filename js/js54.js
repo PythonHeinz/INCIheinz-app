@@ -10,7 +10,7 @@ const snAltOk=a=>{a=String(a).trim();return a&&!/^[\d.,?\s]+$/.test(a)&&!/^(inci
 function snHtml_L2(i){const al=i.alt;if(al)i=Object.assign({},i,{alt:al.filter(snAltOk)});return snHtml_L1(i).replace('Alternativen / Tauschstoffe','Weitere Namen (Sonja)')}
 /* Artikelseite: Alternativen festlegen (Lager) */
 function artikel_L13(i){artikel_L12.apply(this,arguments);try{if(R.edit||!i||!i.name)return;const box=document.getElementById('af2');if(!box||document.getElementById('altlnk'))return;const n=rzAltEntries(i.name).reduce((s,e)=>s+(e.zu||[]).length,0);
-box.insertAdjacentHTML('beforeend',`<div id="altlnk" class="row" onclick="rzAltEdit(rzAltQ(rzAltEnsure(${JSON.stringify(i.name).replace(/"/g,'&quot;')})),'closeSheet()')"><div class="t"><b>Alternativen</b><div class="s">${n?n+' eingetragen':'Tauschstoffe festlegen'}</div></div></div>`);if(LANG!=='de'&&typeof trWalk==='function')trWalk(document.getElementById('altlnk'))}catch(e){}}
+box.insertAdjacentHTML('beforeend',`<div id="altlnk" class="row" data-click="rzAltEdit_rzAltQ_rzAltEnsure" data-click-a0="${JSON.stringify(i.name).replace(/"/g,'&quot;')}"><div class="t"><b>Alternativen</b><div class="s">${n?n+' eingetragen':'Tauschstoffe festlegen'}</div></div></div>`);if(LANG!=='de'&&typeof trWalk==='function')trWalk(document.getElementById('altlnk'))}catch(e){}}
 
 /* Export der Bestandstabelle: Spalte „Alternativen“ (optional), Wiederherstellen „nur ergänzen“ übernimmt neue Alternativ-Einträge */
 function rzAltTxt(i){const l=[];rzAltEntries(i.name).forEach(e=>(e.zu||[]).forEach(n=>{const t=String(n).split('|')[0];if(!l.includes(t))l.push(t)}));return l.join('; ')}
@@ -18,4 +18,7 @@ function restoreMerge_L4(){const d=IMP&&IMP.json;restoreMerge_L3.apply(this,argu
 
 /* Einmalig: ist schon ein Testbestand Sonja geladen, wird die Vorbefüllung nachgeholt */
 async function load_L3(){const r=await load_L2.apply(this,arguments);try{if(S&&!S.altSeeded&&Array.isArray(S.items)&&S.items.some(i=>i.tb==='sonja')){rzAltSeedLoad()}if(S&&!S.altSeeded&&Array.isArray(S.items)){S.altSeeded=1;save()}}catch(e){}return r}
+Object.assign(ACTIONS,{
+  "rzAltEdit_rzAltQ_rzAltEnsure":function(event,a){rzAltEdit(rzAltQ(rzAltEnsure(V(a[0]))),'closeSheet()')}
+});
 

@@ -7,7 +7,7 @@ try{const imgs=await Promise.all(files.map(kiShrink));const raw=await kiCall(kiP
 const r=prodKiCheck(kiJson(raw));PP.r=r;KI_PROD_BUSY=false;prodPrev()}
 catch(x){KI_PROD_BUSY=false;bs.forEach(b=>b.disabled=false);const e2=document.getElementById('er');if(e2){e2.textContent=kiErrText(x);e2.scrollIntoView({block:'center'})}}}
 function sheetProduct_L5(){sheetProduct_L4.apply(this,arguments);if(!kiOn())return;const s=shEl();if(!s)return;const bt=s.querySelector('.btns');
-const h=`<div class="two" style="margin:10px 0 0"><button class="btn sec kipb" onclick="prodKiFoto('cam')">Foto mit KI lesen</button><button class="btn sec kipb" onclick="prodKiFoto('gal')">Screenshots mit KI (bis 5)</button></div><div class="s" style="margin:4px 0 8px">Die Bilder werden verkleinert an den KI-Anbieter gesendet und nicht gespeichert. Du siehst vorher eine Vorschau.</div>`;
+const h=`<div class="two" style="margin:10px 0 0"><button class="btn sec kipb" data-click="prodKiFoto_cam">Foto mit KI lesen</button><button class="btn sec kipb" data-click="prodKiFoto_gal">Screenshots mit KI (bis 5)</button></div><div class="s" style="margin:4px 0 8px">Die Bilder werden verkleinert an den KI-Anbieter gesendet und nicht gespeichert. Du siehst vorher eine Vorschau.</div>`;
 if(bt)bt.insertAdjacentHTML('beforebegin',h);else s.insertAdjacentHTML('beforeend',h)}
 /* Datenblatt-Werte (Dichte, Verseifungszahl, NaOH-Bedarf, Jodzahl, Schmelzpunkt) mit Haken in der Vorschau, Weiteres als Block in die Notiz */
 const PX=[['dens','Dichte (g/ml)',i=>densOf(i)>0?nf(densOf(i),3):'',v=>nf(v,3)],['sapk','Verseifungszahl (mg KOH/g)',i=>fettOf(i).sapk.v,v=>v],['sapn','NaOH-Bedarf (g je g Fett)',i=>fettOf(i).sapn.v,v=>v],['iod','Jodzahl',i=>fettOf(i).iod.v,v=>v],['smp','Schmelzpunkt',i=>fettOf(i).smp.v,v=>v]];
@@ -25,3 +25,7 @@ if(og&&it.name===r.name&&!(it.notiz||'').includes(r.orig))it.notiz=(it.notiz?it.
 if(pick.dens)it.dens=pick.dens;['sapk','sapn','iod','smp'].forEach(k=>{if(pick[k])it[k]=String(pick[k])});
 if(sl)it.notiz=(it.notiz?it.notiz+'\n\n':'')+'Aus Datenblatt ('+dde(today())+'): '+sl;save();draw()}
 function sheetProduct_L6(){sheetProduct_L5.apply(this,arguments);if(!kiOn())return;const s=shEl();const b=s&&s.querySelector('.kipb');if(b&&b.parentElement)b.parentElement.insertAdjacentHTML('beforebegin','<div class="s" style="margin-top:10px">Auch Datenblätter und Sicherheitsdatenblätter gehen. Gelesen werden dann zusätzlich Dichte, Verseifungszahl, Jodzahl, Schmelzpunkt und weitere technische Angaben.</div>')}
+Object.assign(ACTIONS,{
+  "prodKiFoto_cam":function(event,a){prodKiFoto('cam')},
+  "prodKiFoto_gal":function(event,a){prodKiFoto('gal')}
+});

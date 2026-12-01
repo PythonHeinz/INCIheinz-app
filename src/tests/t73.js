@@ -6,7 +6,7 @@ let ok=0,bad=0;const chk=(n,c)=>{if(c)ok++;else{bad++;console.log('FEHLER:',n)}}
 const W=()=>p.waitForTimeout(250);
 await p.evaluate(()=>{S.expert=true;demoLoad()});
 const txt=()=>p.evaluate(()=>{const s=document.getElementById('sheet');return s?s.innerText.replace(/\s+/g,' ').trim():null});
-const rows=()=>p.evaluate(()=>[...document.querySelectorAll('#sheet .row')].map((r,i)=>({i,on:r.getAttribute('onclick')||'',t:r.innerText.split('\n')[0]})));
+const rows=()=>p.evaluate(()=>[...document.querySelectorAll('#sheet .row')].map((r,i)=>({i,on:r.getAttribute('data-click')||'',t:r.innerText.split('\n')[0]})));
 for(const w of ['lager','rez']){
  await p.evaluate(w=>{tab(w);sheetMehr()},w);await W();const base=await txt();const rs=await rows();
  chk(w+': Mehr offen',!!base&&rs.length>3);

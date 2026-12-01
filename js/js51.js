@@ -14,8 +14,11 @@ ${ro('<span class="badge u" style="font-size:.66rem;padding:1px 7px">ohne Katalo
 ${ro('<span class="badge" style="font-size:.66rem;padding:1px 7px">eigen</span>','eigen','Eigener Rohstoff, den es nicht im Katalog gibt, zum Beispiel eine Eigenkreation.')}
 ${ro('<span class="s">kein Tag</span>','mit Katalog verknüpft','Der Rohstoff ist ein angelegter Artikel mit Katalogdaten wie INCI und Kategorie.')}
 <div class="hint" style="margin-top:8px">Zutaten in einem Rezept, die nicht im Lager sind, stehen dort nur als Text und zeigen „fehlt“, bis du den Rohstoff anlegst.</div>
-<div class="btns"><button class="btn" onclick="closeSheet()">Schließen</button></div>`)}
+<div class="btns"><button class="btn" data-click="closeSheet">Schließen</button></div>`)}
 function lager_L4(){lager_L3.apply(this,arguments);try{const m=document.getElementById('main');if(!m||R.name!=='lager')return;
-m.querySelectorAll('.tr').forEach(r=>{const mm=(r.getAttribute('onclick')||'').match(/go\('artikel','([^']+)'\)/);const it=mm&&S.items.find(i=>i.id===mm[1]);if(!it)return;const t=lgTag(it);if(!t)return;const tt=r.querySelector('.nm .t');if(tt)tt.insertAdjacentHTML('afterend',t)});
-if(!document.getElementById('lgleg'))m.insertAdjacentHTML('beforeend','<div style="text-align:center;margin:10px 0 4px"><a href="#" class="lnk" id="lgleg" onclick="lgLegend();return false">Symbole erklärt</a></div>')}catch(e){}}
+m.querySelectorAll('.tr').forEach(r=>{const mm=r.getAttribute('data-click')==='go_artikel'?[0,r.getAttribute('data-click-a0')]:null;const it=mm&&S.items.find(i=>i.id===mm[1]);if(!it)return;const t=lgTag(it);if(!t)return;const tt=r.querySelector('.nm .t');if(tt)tt.insertAdjacentHTML('afterend',t)});
+if(!document.getElementById('lgleg'))m.insertAdjacentHTML('beforeend','<div style="text-align:center;margin:10px 0 4px"><a href="#" class="lnk" id="lgleg" data-click="lgLegend">Symbole erklärt</a></div>')}catch(e){}}
+Object.assign(ACTIONS,{
+  "lgLegend":function(event,a){lgLegend();return false}
+});
 

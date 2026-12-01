@@ -25,17 +25,17 @@ function outFile_L1(base,head,rows,fmt,txt,sheet){if(fmt==='xlsx'){dlBlob(base+'
 else if(fmt==='csv'){const q=v=>'"'+String(v==null?'':csvNum(v)).replace(/"/g,'""')+'"';dlBlob(base+'.csv',new Blob(['﻿'+[head].concat(rows).map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));closeSheet();toast('CSV-Datei gespeichert')}
 else sheetText(txt)}
 function outFile(){return outFile_L3.apply(this,arguments)}
-function sheetText(txt){openSheet(`<h2>Text</h2><textarea id="xt" readonly style="width:100%;height:220px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.82rem;background:var(--surf);color:var(--txt)">${esc(txt)}</textarea><div class="btns"><button class="btn" onclick="xtCopy()">Kopieren</button>${navigator.share?`<button class="btn sec" onclick="xtShare()">Teilen</button>`:''}</div>`)}
+function sheetText(txt){openSheet(`<h2>Text</h2><textarea id="xt" readonly style="width:100%;height:220px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:.82rem;background:var(--surf);color:var(--txt)">${esc(txt)}</textarea><div class="btns"><button class="btn" data-click="xtCopy">Kopieren</button>${navigator.share?`<button class="btn sec" data-click="xtShare">Teilen</button>`:''}</div>`)}
 function xtCopy(){const t=$('#xt');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}toast('Kopiert')}
 function xtShare(){navigator.share({text:$('#xt').value}).catch(()=>{})}
 let XF='xlsx';
-function fmtRadios_L1(){return `<div class="cap" style="margin:14px 0 2px">Format</div>`+[['xlsx','Excel (.xlsx)','empfohlen, öffnet sich überall korrekt'],['csv','CSV (.csv)','für Tabellen-Programme, UTF-8 mit Semikolon'],['txt','Text','zum Kopieren oder Teilen, z. B. per Messenger']].map(f=>`<label class="chk" style="align-items:flex-start;margin-top:10px"><input type="radio" name="xf" value="${f[0]}" ${XF===f[0]?'checked':''} onchange="XF=this.value"> <span>${f[1]}<br><span class="s">${f[2]}</span></span></label>`).join('')}
+function fmtRadios_L1(){return `<div class="cap" style="margin:14px 0 2px">Format</div>`+[['xlsx','Excel (.xlsx)','empfohlen, öffnet sich überall korrekt'],['csv','CSV (.csv)','für Tabellen-Programme, UTF-8 mit Semikolon'],['txt','Text','zum Kopieren oder Teilen, z. B. per Messenger']].map(f=>`<label class="chk" style="align-items:flex-start;margin-top:10px"><input type="radio" name="xf" value="${f[0]}" ${XF===f[0]?'checked':''} data-change="XF_value"> <span>${f[1]}<br><span class="s">${f[2]}</span></span></label>`).join('')}
 function fmtRadios(){return fmtRadios_L2.apply(this,arguments)}
 /* sheetExport: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 /* Einkaufsliste */
 let XG='lief';
 function sheetExpShop(){if(!S.shop.some(s=>getI(s.item))){sheetMsg('Einkaufsliste leer','Es gibt nichts zu exportieren.');return}XG=E.mode==='liste'?'liste':'lief';
-openSheet(`<h2>Einkaufsliste exportieren</h2><div class="cap" style="margin:8px 0 2px">Aufbau</div>${[['lief','Nach Lieferant','sortiert und gruppiert je Lieferant'],['liste','Alle Rohstoffe','eine Liste, alphabetisch']].map(f=>`<label class="chk" style="align-items:flex-start;margin-top:10px"><input type="radio" name="xg" value="${f[0]}" ${XG===f[0]?'checked':''} onchange="XG=this.value"> <span>${f[1]}<br><span class="s">${f[2]}</span></span></label>`).join('')}${fmtRadios()}<div class="btns"><button class="btn" onclick="shopGo()">Exportieren</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
+openSheet(`<h2>Einkaufsliste exportieren</h2><div class="cap" style="margin:8px 0 2px">Aufbau</div>${[['lief','Nach Lieferant','sortiert und gruppiert je Lieferant'],['liste','Alle Rohstoffe','eine Liste, alphabetisch']].map(f=>`<label class="chk" style="align-items:flex-start;margin-top:10px"><input type="radio" name="xg" value="${f[0]}" ${XG===f[0]?'checked':''} data-change="XG_value"> <span>${f[1]}<br><span class="s">${f[2]}</span></span></label>`).join('')}${fmtRadios()}<div class="btns"><button class="btn" data-click="shopGo">Exportieren</button><button class="btn sec" data-click="closeSheet">Abbrechen</button></div>`)}
 function shopGo(){const rows=S.shop.filter(s=>getI(s.item)).map(s=>{const i=getI(s.item);const u=pickU(s.menge,i.kind);const c=s.lief?cost(s,s.lief):null;const bz=i.bezug.filter(b=>b.lief===s.lief).slice().reverse().sort((a,b)=>a.datum<b.datum?1:a.datum>b.datum?-1:0)[0];return {l:s.lief||'',n:i.name,m:Math.round(s.menge/U[u].f*1000)/1000,u,p:c!=null?Math.round(c*100)/100:'',nr:bz&&bz.nr&&bz.nr!=='[Nr.]'?bz.nr:'',st:fmt(i.total,i.kind)}});
 if(XG==='lief')rows.sort((a,b)=>(a.l===''?1:0)-(b.l===''?1:0)||a.l.localeCompare(b.l)||a.n.localeCompare(b.n));else rows.sort((a,b)=>a.n.localeCompare(b.n));
 const head=['Lieferant','Rohstoff','Menge','Einheit','Preis (€, geschätzt)','Artikelnr.','Aktuell im Lager'];
@@ -50,16 +50,16 @@ if(sc==='bestand'&&!(i.total>0||i.unk))return false;if(sc==='knapp'&&!low(i))ret
 if(XS.kat&&i.kat!==XS.kat)return false;const b=lastB(i);if(pmin!=null&&!(b&&b.preis>=pmin))return false;if(pmax!=null&&!(b&&b.preis<=pmax))return false;return true}).sort((a,b)=>a.name.localeCompare(b.name))}
 function sheetExpStock(){const kats=[...new Set(S.items.map(i=>i.kat))].sort();
 openSheet(`<h2>Bestandstabelle exportieren</h2>
-<label class="fld"><span>Welche Rohstoffe?</span><select id="xs1" onchange="xsSet()">${[['alle','Alle (auch aufgebrauchte)'],['bestand','Nur mit Bestand'],['knapp','Nur knappe (unter Mindestmenge)'],['bald','Läuft in 30 Tagen ab oder abgelaufen'],['abg','Nur abgelaufene'],['leer','Nur aufgebrauchte']].map(o=>`<option value="${o[0]}" ${XS.scope===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
-<label class="fld"><span>Kategorie</span><select id="xs2" onchange="xsSet()"><option value="">Alle Kategorien</option>${kats.map(k=>`<option ${XS.kat===k?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
-<div class="two"><label class="fld"><span>Preis ab (€)</span><input id="xs3" inputmode="decimal" value="${esc(XS.pmin)}" oninput="xsSet()"></label><label class="fld"><span>Preis bis (€)</span><input id="xs4" inputmode="decimal" value="${esc(XS.pmax)}" oninput="xsSet()"></label></div>
+<label class="fld"><span>Welche Rohstoffe?</span><select id="xs1" data-change="xsSet">${[['alle','Alle (auch aufgebrauchte)'],['bestand','Nur mit Bestand'],['knapp','Nur knappe (unter Mindestmenge)'],['bald','Läuft in 30 Tagen ab oder abgelaufen'],['abg','Nur abgelaufene'],['leer','Nur aufgebrauchte']].map(o=>`<option value="${o[0]}" ${XS.scope===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></label>
+<label class="fld"><span>Kategorie</span><select id="xs2" data-change="xsSet"><option value="">Alle Kategorien</option>${kats.map(k=>`<option ${XS.kat===k?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
+<div class="two"><label class="fld"><span>Preis ab (€)</span><input id="xs3" inputmode="decimal" value="${esc(XS.pmin)}" data-input="xsSet"></label><label class="fld"><span>Preis bis (€)</span><input id="xs4" inputmode="decimal" value="${esc(XS.pmax)}" data-input="xsSet"></label></div>
 <div class="s" style="margin-top:4px">Der Preis bezieht sich auf den zuletzt erfassten Bezug.</div>
 <div class="cap" style="margin:14px 0 6px">Spalten</div><div id="xcols" style="display:flex;flex-wrap:wrap;gap:8px"></div>${fmtRadios()}
 <div id="xcnt" style="margin-top:14px;font-weight:600;font-size:.95rem"></div>
-<div class="btns"><button class="btn" onclick="xsGo()">Exportieren</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`);xsRender()}
+<div class="btns"><button class="btn" data-click="xsGo">Exportieren</button><button class="btn sec" data-click="closeSheet">Abbrechen</button></div>`);xsRender()}
 function xsSet(){XS.scope=val('xs1');XS.kat=val('xs2');XS.pmin=val('xs3');XS.pmax=val('xs4');xsCnt()}
 function xsCnt(){const n=xsFilter().length;$('#xcnt').textContent=n+(n===1?' Rohstoff wird exportiert':' Rohstoffe werden exportiert')}
-function xsRender(){$('#xcols').innerHTML=Object.keys(XCOLS).map(k=>`<button class="pill" style="${XS.cols[k]?'background:var(--pri);color:#fff;border-color:var(--pri)':''}" onclick="XS.cols['${k}']=XS.cols['${k}']?0:1;xsRender()">${XCOLS[k]}</button>`).join('');xsCnt()}
+function xsRender(){$('#xcols').innerHTML=Object.keys(XCOLS).map(k=>`<button class="pill" style="${XS.cols[k]?'background:var(--pri);color:#fff;border-color:var(--pri)':''}" data-click="XS_cols_XS" data-click-a0="${k}" data-click-a1="${k}">${XCOLS[k]}</button>`).join('');xsCnt()}
 function xsGo(){const l=xsFilter();const ks=Object.keys(XCOLS).filter(k=>XS.cols[k]);if(!l.length){toast('Kein Rohstoff passt zum Filter');return}if(!ks.length){toast('Bitte mindestens eine Spalte wählen');return}
 const row=i=>{const b=lastB(i);const u=pickU(i.total,i.kind);const m={name:i.name,inci:i.inci,kat:i.kat,menge:i.unk?'':Math.round(i.total/U[u].f*1000)/1000,einheit:i.unk?'':u,ean:i.ean||'',mhd:i.mhd||'',min:i.min?fmt(i.min,i.kind):'',lief:b?b.lief:'',preis:b?b.preis:'',pmenge:b?fmt(b.menge,b.kind):'',verw:i.verw,notiz:i.notiz,neu:i.neu||'',chg:i.chg||i.neu||'',dens:i.dens>0?i.dens:'',beschr:i.beschr||'',dmin:einsatzOf(i).lo||'',dmax:einsatzOf(i).hi||'',sapk:fettOf(i).sapk.v,sapn:fettOf(i).sapn.v,iod:fettOf(i).iod.v,smp:fettOf(i).smp.v,alt:rzAltTxt(i)};return ks.map(k=>m[k])};
 const rows=l.map(row);const txt=[ks.map(k=>XCOLS[k]).join('\t')].concat(rows.map(r=>r.map(v=>String(v==null?'':csvNum(v)).replace(/[\t\r\n]+/g,' ')).join('\t'))).join('\n');
@@ -72,10 +72,19 @@ function sheetBackup_L1(){openSheet(`<h2>Sicherung der ganzen App</h2>
 <p style="margin:6px 0"><b>Wo liegt die Datei?</b> Sie landet im Download-Ordner deines Handys (Android: Dateien › Downloads). Von dort kopierst du sie an einen sicheren Ort außerhalb des Handys, zum Beispiel in dein Google Drive, per E-Mail an dich selbst oder auf den PC.</p>
 <p style="margin:6px 0"><b>Wichtig:</b> Die Daten der App liegen nur im Browser dieses Handys. Wer die App deinstalliert oder die Browserdaten löscht, verliert sie. Die Sicherungsdatei bleibt dagegen erhalten, solange du sie nicht löschst.</p></div>
 <div class="s" style="margin-top:8px">${S.lastBackup?'Letzte Sicherung: '+dde(S.lastBackup):'Noch keine Sicherung erstellt.'}</div>
-<div class="btns"><button class="btn" onclick="doBackup()">Sicherung jetzt speichern</button><button class="btn sec" onclick="closeSheet()">Schließen</button></div>`)}
+<div class="btns"><button class="btn" data-click="doBackup">Sicherung jetzt speichern</button><button class="btn sec" data-click="closeSheet">Schließen</button></div>`)}
 function sheetBackup(){return sheetBackup_L3.apply(this,arguments)}
 /* doBackup: Deklaration steht jetzt weiter oben (3c-3), dort mit dem Text der letzten */
 HILFE.splice(HILFE.findIndex(h=>h[0]==='Katalog aktualisieren'),0,
 ['Wo liegt meine Sicherung?','Die Sicherung ist eine .json-Datei und landet im Download-Ordner deines Handys. Die Daten der App selbst liegen nur im Browser dieses Handys und sind weg, wenn du die App deinstallierst oder Browserdaten löschst. Kopiere die Sicherungsdatei deshalb nach außen, zum Beispiel in dein Google Drive, per E-Mail an dich selbst oder auf den PC. Auf einem neuen Handy installierst du die App, wählst Mehr › Import und die Datei und dann „Alles ersetzen“.'],
 ['Export als Excel, CSV oder Text','Unter Mehr › Export bekommst du die Einkaufsliste (nach Lieferant oder als ganze Liste) und die Bestandstabelle. Du wählst vorher das Format: Excel (empfohlen), CSV oder Text zum Kopieren und Teilen. Bei der Bestandstabelle filterst du, welche Rohstoffe und welche Spalten dabei sein sollen, zum Beispiel nur abgelaufene oder nur Rohstoffe über einem Preis. Das ist etwas anderes als die Sicherung, die immer die ganze App enthält.']);
+Object.assign(ACTIONS,{
+  "xtCopy":function(event,a){xtCopy()},
+  "xtShare":function(event,a){xtShare()},
+  "shopGo":function(event,a){shopGo()},
+  "XG_value":function(event,a){XG=this.value},
+  "xsSet":function(event,a){xsSet()},
+  "xsGo":function(event,a){xsGo()},
+  "XS_cols_XS":function(event,a){XS.cols[a[0]]=XS.cols[a[1]]?0:1;xsRender()}
+});
 

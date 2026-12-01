@@ -14,10 +14,16 @@ function krAdd(t){S.kiRegeln=S.kiRegeln||[];const c=krCheck(t,S.kiRegeln);if(c.f
 function krDel(id){S.kiRegeln=(S.kiRegeln||[]).filter(r=>r.id!==id);save();sheetRegeln()}
 function krNew(){const el=document.getElementById('krin');const r=krAdd(el&&el.value);if(r.fehler){toast(r.fehler);return}sheetRegeln()}
 function sheetRegeln(){const l=S.kiRegeln||[];openSheet(`<h2>Meine Regeln</h2><div class="s" style="margin-bottom:6px;line-height:1.5">Regeln, die der Rezept-Chat immer beachtet, zum Beispiel „Plane Seifen immer mit 5 % Überfettung“. Sie stehen unter den festen App-Regeln und können diese nicht aufheben. Wirk- und Gesundheitsaussagen sind nicht erlaubt.</div>
-${l.length?l.map(r=>`<div class="row" style="padding:6px 2px"><div class="t">${esc(r.text)}<div class="s">${dde(r.date)}</div></div><button class="lnk" onclick="krDel('${r.id}')">Löschen</button></div>`).join(''):'<div class="s">Noch keine Regeln.</div>'}
-<label class="fld" style="margin-top:8px"><span>Neue Regel</span><input id="krin" maxlength="200"></label><div class="btns"><button class="btn" onclick="krNew()">Regel speichern</button><button class="btn sec" onclick="sheetKI()">Zurück</button></div>`)}
+${l.length?l.map(r=>`<div class="row" style="padding:6px 2px"><div class="t">${esc(r.text)}<div class="s">${dde(r.date)}</div></div><button class="lnk" data-click="krDel" data-click-a0="${r.id}">Löschen</button></div>`).join(''):'<div class="s">Noch keine Regeln.</div>'}
+<label class="fld" style="margin-top:8px"><span>Neue Regel</span><input id="krin" maxlength="200"></label><div class="btns"><button class="btn" data-click="krNew">Regel speichern</button><button class="btn sec" data-click="sheetKI">Zurück</button></div>`)}
 function chatRule(ti){const t=CH.turns[ti];if(!t)return;const el=document.getElementById('chatin');const first=String(t.text).split(/[.!?\n]/)[0].trim().slice(0,200);
-openSheet(`<h2>Als Regel merken</h2><div class="s" style="margin-bottom:6px">Formuliere die Regel in einem Satz. Du kannst sie ändern, bevor sie gespeichert wird.</div><label class="fld"><span>Regel</span><textarea id="krin" rows="3" maxlength="200">${esc(first)}</textarea></label><div class="btns"><button class="btn" onclick="chatRuleSave()">Regel speichern</button><button class="btn sec" onclick="sheetChat()">Abbrechen</button></div>`)}
+openSheet(`<h2>Als Regel merken</h2><div class="s" style="margin-bottom:6px">Formuliere die Regel in einem Satz. Du kannst sie ändern, bevor sie gespeichert wird.</div><label class="fld"><span>Regel</span><textarea id="krin" rows="3" maxlength="200">${esc(first)}</textarea></label><div class="btns"><button class="btn" data-click="chatRuleSave">Regel speichern</button><button class="btn sec" data-click="sheetChat">Abbrechen</button></div>`)}
 function chatRuleSave(){const el=document.getElementById('krin');const r=krAdd(el&&el.value);if(r.fehler){toast(r.fehler);return}toast('Regel gespeichert');sheetChat()}
-function sheetKI_L2(){sheetKI_L1.apply(this,arguments);const s=shEl();if(!s||!kiOn())return;s.insertAdjacentHTML('beforeend',rowH(['flask','Meine Regeln',(S.kiRegeln||[]).length+' Regeln für den Rezept-Chat',"sheetRegeln()"]))}
+function sheetKI_L2(){sheetKI_L1.apply(this,arguments);const s=shEl();if(!s||!kiOn())return;s.insertAdjacentHTML('beforeend',rowH(['flask','Meine Regeln',(S.kiRegeln||[]).length+' Regeln für den Rezept-Chat',"sheetRegeln"]))}
+Object.assign(ACTIONS,{
+  "krNew":function(event,a){krNew()},
+  "krDel":function(event,a){krDel(a[0])},
+  "chatRuleSave":function(event,a){chatRuleSave()},
+  "sheetRegeln":function(event,a){sheetRegeln()}
+});
 

@@ -69,11 +69,17 @@ function sheetRzShare_L1(id){const all=rzAll();if(!all.length){sheetMsg('Noch ke
 if(id)RZS={id,fixed:1,o:{foto:1,eck:1,ablauf:1,inci:0}};else{RZS={id:(RZS&&rzGet(RZS.id)?RZS.id:(all.filter(r=>!r.demo)[0]||all[0]).id),o:(RZS&&RZS.o)||{foto:1,eck:1,ablauf:1,inci:0}}}
 const L=all.slice().sort((a,b)=>FOLD(rzCurV(a).d.name)<FOLD(rzCurV(b).d.name)?-1:1);const opts=[['foto','Foto'],['eck','Eckdaten'],['ablauf','Ablauf und Hinweise'],['inci','INCI-Entwurf']];
 openSheet(`<h2>Rezept teilen</h2><div class="s">Dein Rezept als gestaltetes PDF, zum Zeigen oder Verschicken, zum Beispiel per Messenger oder E-Mail.</div>
-${RZS.fixed?`<div style="margin-top:14px;font-weight:600" class="nm">${esc(rzCurV(rzGet(RZS.id)).d.name)}</div>`:`<div class="cap" style="margin:14px 0 2px">Welches Rezept?</div><div style="max-height:30vh;overflow:auto">${L.map(r=>{const v=rzCurV(r);return `<label class="chk" style="padding:8px 0;border-bottom:1px solid var(--line);margin:0;align-items:flex-start"><input type="radio" name="rzsr" ${RZS.id===r.id?'checked':''} onchange="RZS.id='${r.id}'"> <span><span class="nm">${esc(v.d.name)}</span>${r.demo?' <span class="s">Testrezept</span>':''}<br><span class="s">Version ${v.n}${r.photo?' · Foto':''}</span></span></label>`}).join('')}</div>`}
-<div class="cap" style="margin:14px 0 6px">Das soll enthalten sein</div><div class="tb" style="gap:8px;flex-wrap:wrap">${opts.map(x=>`<button type="button" class="pill ${RZS.o[x[0]]?'on':''}" style="width:auto;height:auto" onclick="RZS.o['${x[0]}']=RZS.o['${x[0]}']?0:1;this.classList.toggle('on')">${x[1]}</button>`).join('')}</div>
-<div class="btns"><button class="btn" onclick="rzShareGo()">Als PDF teilen</button><button class="btn sec" onclick="rzShareGo(1)">Als Datei speichern</button><button class="btn sec" onclick="sheetBack()">Zurück</button></div>`)}
+${RZS.fixed?`<div style="margin-top:14px;font-weight:600" class="nm">${esc(rzCurV(rzGet(RZS.id)).d.name)}</div>`:`<div class="cap" style="margin:14px 0 2px">Welches Rezept?</div><div style="max-height:30vh;overflow:auto">${L.map(r=>{const v=rzCurV(r);return `<label class="chk" style="padding:8px 0;border-bottom:1px solid var(--line);margin:0;align-items:flex-start"><input type="radio" name="rzsr" ${RZS.id===r.id?'checked':''} data-change="RZS_id" data-change-a0="${r.id}"> <span><span class="nm">${esc(v.d.name)}</span>${r.demo?' <span class="s">Testrezept</span>':''}<br><span class="s">Version ${v.n}${r.photo?' · Foto':''}</span></span></label>`}).join('')}</div>`}
+<div class="cap" style="margin:14px 0 6px">Das soll enthalten sein</div><div class="tb" style="gap:8px;flex-wrap:wrap">${opts.map(x=>`<button type="button" class="pill ${RZS.o[x[0]]?'on':''}" style="width:auto;height:auto" data-click="RZS_o_RZS" data-click-a0="${x[0]}" data-click-a1="${x[0]}">${x[1]}</button>`).join('')}</div>
+<div class="btns"><button class="btn" data-click="rzShareGo">Als PDF teilen</button><button class="btn sec" data-click="rzShareGo_2">Als Datei speichern</button><button class="btn sec" data-click="sheetBack">Zurück</button></div>`)}
 function sheetRzShare(){return sheetRzShare_L2.apply(this,arguments)}
 function rzShareGo_L1(dl){const r=RZS&&rzGet(RZS.id);if(!r){toast('Bitte ein Rezept wählen');return}
 let blob;try{blob=rzPdf(r.id,rzCurV(r).n,RZS.o)}catch(e){console.error(e);toast('PDF konnte nicht erstellt werden');return}
 const nm=rzShareName(rzCurV(r).d.name);SHARE22=dl?0:1;try{dlBlob(nm,blob)}finally{SHARE22=0}closeSheet();toast(dl?'PDF gespeichert':'PDF erstellt')}
 function rzShareGo(){return rzShareGo_L2.apply(this,arguments)}
+Object.assign(ACTIONS,{
+  "rzShareGo":function(event,a){rzShareGo()},
+  "rzShareGo_2":function(event,a){rzShareGo(1)},
+  "RZS_id":function(event,a){RZS.id=a[0]},
+  "RZS_o_RZS":function(event,a){RZS.o[a[0]]=RZS.o[a[1]]?0:1;this.classList.toggle('on')}
+});

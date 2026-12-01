@@ -45,7 +45,7 @@ const c=CAT.find(c=>FOLD(c.n)===f);it=c?mk(c,{kind:'w',total:0}):mk(null,{name:n
 it.unk=true;it.verw=(it.verw?it.verw+' · ':'')+'Aus Rezept angelegt, Menge offen';S.items.push(it);save();return it}
 let RZNR=null;
 function rzNewRaw(pi,zi){const z=RE.d.phasen[pi].z[zi];RZNR={pi,zi};
-openSheet(`<h2>Als Rohstoff anlegen</h2><div class="s" style="margin-bottom:6px">Nur der Name. Menge und Details trägst du später im Lager nach.</div><label class="fld"><span>Name</span><input id="rznn" value="${esc(rzName(z))}" autocomplete="off" onkeydown="if(event.key==='Enter')rzNewRawGo()"></label><div class="btns"><button class="btn" onclick="rzNewRawGo()">Anlegen</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`);
+openSheet(`<h2>Als Rohstoff anlegen</h2><div class="s" style="margin-bottom:6px">Nur der Name. Menge und Details trägst du später im Lager nach.</div><label class="fld"><span>Name</span><input id="rznn" value="${esc(rzName(z))}" autocomplete="off" data-keydown="key_Enter_rzNewRawGo"></label><div class="btns"><button class="btn" data-click="rzNewRawGo">Anlegen</button><button class="btn sec" data-click="closeSheet">Abbrechen</button></div>`);
 setTimeout(()=>{const e=document.getElementById('rznn');if(e){e.focus();e.select()}},60)}
 function rzNewRawGo(){const t=val('rznn').trim();if(!t){toast('Bitte einen Namen eingeben');return}const it=rzRawMake(t);if(!it)return;const z=RE.d.phasen[RZNR.pi].z[RZNR.zi];
 z.item=it.id;z.cid=it.cid||'';z.name=it.name;delete z.imp;RE.dirty=true;RZNR=null;closeSheet();rzEd();toast('Rohstoff angelegt, Menge offen')}
@@ -53,7 +53,7 @@ z.item=it.id;z.cid=it.cid||'';z.name=it.name;delete z.imp;RE.dirty=true;RZNR=nul
 /* Auswahl: bei unbekannter Zutat Suche mit dem Text starten, "neu anlegen" anbieten */
 function rzPickZ_L2(pi,zi){rzPickZ_L1.apply(this,arguments);const z=zi>=0?RE.d.phasen[pi].z[zi]:null;if(z&&rzZState(z)!=='l'){const e=document.getElementById('rzpq'),nm=rzName(z);if(e&&nm){e.value=nm;rzPickList()}}}
 function rzPickList_L2(){rzPickList_L1.apply(this,arguments);const box=document.getElementById('rzpl'),t=val('rzpq').trim();if(!box||!t)return;
-if(S.items.some(i=>FOLD(i.name)===FOLD(t)))return;const last=box.lastElementChild;const h=`<div class="hit" onclick="rzSetZ('n')"><b>„<span class="nm">${esc(t)}</span>“ als neuen Rohstoff anlegen</b><div class="s">Nur der Name, Menge offen</div></div>`;if(last)last.insertAdjacentHTML('beforebegin',h);else box.insertAdjacentHTML('beforeend',h)}
+if(S.items.some(i=>FOLD(i.name)===FOLD(t)))return;const last=box.lastElementChild;const h=`<div class="hit" data-click="rzSetZ_n"><b>„<span class="nm">${esc(t)}</span>“ als neuen Rohstoff anlegen</b><div class="s">Nur der Name, Menge offen</div></div>`;if(last)last.insertAdjacentHTML('beforebegin',h);else box.insertAdjacentHTML('beforeend',h)}
 function rzSetZ_L2(k,id){const p=RE.d.phasen[RZPK.pi];const z0=RZPK.zi>=0?p.z[RZPK.zi]:null;
 if(k==='n'){const t=val('rzpq').trim();if(!t)return;const it=rzRawMake(t);if(!it)return;k='i';id=it.id;toast('Rohstoff angelegt, Menge offen')}
 if(z0)delete z0.imp;return rzSetZ_L1.call(this,k,id)}
@@ -67,10 +67,18 @@ function rzConfirmAll(){rzUnmark(RE.d);RE.dirty=true;rzEd()}
 /* Phasenkarte: grau, Häkchen im Kopf */
 function rzPhCard_L2(p,pi,sum,isPool,hasRest){let h=rzPhCard_L1.apply(this,arguments);if(isPool||!p.imp)return h;
 h=h.replace('class="card rz-ph','class="card rz-ph imp');
-return h.replace('<button class="ib" style="width:36px;height:36px" onclick="rzPhMenu(',`<button class="rz-ok" onclick="rzConfirmPh('${p.id}')" aria-label="Phase bestätigen">${ic('check','currentColor',22)}</button><button class="ib" style="width:36px;height:36px" onclick="rzPhMenu(`)}
+return h.replace('<button class="ib" style="width:36px;height:36px" data-click="rzPhMenu"',`<button class="rz-ok" data-click="rzConfirmPh" data-click-a0="${p.id}" aria-label="Phase bestätigen">${ic('check','currentColor',22)}</button><button class="ib" style="width:36px;height:36px" data-click="rzPhMenu"`)}
 
 /* Editor: Hinweisband, graue Module mit Bestätigen-Knopf */
 function rzEd_L3(){rzEd_L2.apply(this,arguments);try{if(!RE)return;const m=$('#main');const n=rzImpCount(RE.d);
-if(n>0){const c=m.querySelector('.cap');if(c)c.insertAdjacentHTML('beforebegin',`<div class="rz-impb" id="rzimpb"><div><b>${n===1?'1 Eintrag noch nicht bestätigt':n+' Einträge noch nicht bestätigt'}</b><div class="s">Orange heißt: noch nicht von dir geprüft. Antippen zum Prüfen, Ersetzen oder Löschen, das Häkchen bestätigt.</div></div><button class="btn" style="width:auto;flex:none;padding:0 16px" onclick="rzConfirmAll()">Alle bestätigen</button></div>`)}
-RE.d.mod.forEach(x=>{if(!x.imp)return;const e=m.querySelector('.rz-dw[data-id="'+x.id+'"]');if(!e)return;e.classList.add('imp');const bar=e.querySelector('.rz-mt');if(bar)bar.insertAdjacentHTML('afterbegin',`<button type="button" class="rz-okb" onclick="rzConfirmMod('${x.id}')">Bestätigen</button>`)})}catch(e){}}
+if(n>0){const c=m.querySelector('.cap');if(c)c.insertAdjacentHTML('beforebegin',`<div class="rz-impb" id="rzimpb"><div><b>${n===1?'1 Eintrag noch nicht bestätigt':n+' Einträge noch nicht bestätigt'}</b><div class="s">Orange heißt: noch nicht von dir geprüft. Antippen zum Prüfen, Ersetzen oder Löschen, das Häkchen bestätigt.</div></div><button class="btn" style="width:auto;flex:none;padding:0 16px" data-click="rzConfirmAll">Alle bestätigen</button></div>`)}
+RE.d.mod.forEach(x=>{if(!x.imp)return;const e=m.querySelector('.rz-dw[data-id="'+x.id+'"]');if(!e)return;e.classList.add('imp');const bar=e.querySelector('.rz-mt');if(bar)bar.insertAdjacentHTML('afterbegin',`<button type="button" class="rz-okb" data-click="rzConfirmMod" data-click-a0="${x.id}">Bestätigen</button>`)})}catch(e){}}
+Object.assign(ACTIONS,{
+  "key_Enter_rzNewRawGo":function(event,a){if(event.key==='Enter')rzNewRawGo()},
+  "rzNewRawGo":function(event,a){rzNewRawGo()},
+  "rzSetZ_n":function(event,a){rzSetZ('n')},
+  "rzConfirmPh":function(event,a){rzConfirmPh(a[0])},
+  "rzConfirmAll":function(event,a){rzConfirmAll()},
+  "rzConfirmMod":function(event,a){rzConfirmMod(a[0])}
+});
 
