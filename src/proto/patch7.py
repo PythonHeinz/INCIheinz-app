@@ -25,9 +25,14 @@ LANGS='{en:{dict:%s,pats:%s},es:{dict:%s,pats:%s}}'%(json.dumps(EN,ensure_ascii=
 # --- Zusammensetzen
 t=rd('tpl7_quelle.html')
 names=[l for l in rd('js_reihenfolge.txt').split('\n') if l]
-js='\n'.join('/*@@TEIL %s@@*/\n'%n[:-3]+rd(n) for n in names)
+# Reihenfolge wie bisher: katalog-daten, kern-a, sprache, kern-b, symbole, kern-c, qr + kern-q, js7…js56 (+Testdaten), kern-d
+gen={'katalog-daten':'const CAT=__CAT__;\n','sprache':'const LANGS=%s;\n'%LANGS,'symbole':'const SY=%s;\n'%json.dumps(SY,ensure_ascii=False)}
+fest=['katalog-daten','kern-a','aktionen','sprache','kern-b','symbole','kern-c','qr-kern']
+namen_set={n[:-3] for n in names}
+folge=fest+[n[:-3] for n in names]+['kern-d']
+js=''.join('/*@@TEIL %s@@*/\n'%(n if n!='qr-kern' else 'qr')+(gen[n] if n in gen else (rd('qr.js')+rd('kern-q.js') if n=='qr-kern' else rd(n+'.js')+('\n' if n in namen_set else ''))) for n in folge)
 css=rd('css_zusatz.css')+rd('css18.css')+rd('css23.css')
-for k,v in (('/*@@INCLUDE_QR@@*/',rd('qr.js')),('/*@@INCLUDE_JS@@*/',js),('/*@@INCLUDE_CSS@@*/',css),('/*@@INCLUDE_SY@@*/',json.dumps(SY,ensure_ascii=False)),('/*@@INCLUDE_LANGS@@*/',LANGS)):
+for k,v in (('/*@@INCLUDE_JS@@*/',js),('/*@@INCLUDE_CSS@@*/',css)):
     assert t.count(k)==1,k
     t=t.replace(k,v)
 # Teile für die Aufteilung in Einzeldateien (build_netlify.py); die Einzeldatei tpl6.html bleibt wie bisher

@@ -72,7 +72,7 @@ function rzMod(mi,f,v){RE.d.mod[mi][f]=v;RE.dirty=true}
 function rzZg(pi,zi,v){const z=RE.d.phasen[pi].z[zi];let n=num(v);if(z.u==='ml')n=n*rzDensZ(z);z.g=n>0?n:0;RE.dirty=true;rzPcAll()}
 function rzZU(pi,zi){const z=RE.d.phasen[pi].z[zi];if(z.u==='ml'){z.u='g';RE.dirty=true;rzEd();return}
 if(rzDensZ(z)>0){z.u='ml';RE.dirty=true;rzEd();return}
-const i=rzItem(z);if(i){RZDN=null;rzDens(i.id,'rzEd()')}else toast('Für ml muss der Rohstoff im Lager sein und eine Dichte haben')}
+const i=rzItem(z);if(i){RZDN=null;rzDens(i.id,()=>rzEd())}else toast('Für ml muss der Rohstoff im Lager sein und eine Dichte haben')}
 function rzPcAll(){const d=RE.d,sum=rzSum(d);d.phasen.forEach((p,pi)=>p.z.forEach((z,zi)=>{const e=document.getElementById('pc_'+pi+'_'+zi);if(e)e.textContent=rzPc(z,sum)}));const s=document.getElementById('rzsumE');if(s)s.textContent=rzSumE(d)}
 function rzNorm100(){const d=RE.d,sum=rzSum(d);if(!(sum>0))return;const k=100/sum;d.phasen.forEach(p=>p.z.forEach(z=>z.g=Math.round(z.g*k*1000)/1000));RE.dirty=true;rzEd()}
 let RZSU='g';
@@ -195,7 +195,7 @@ $('#view').insertAdjacentHTML('beforeend',`<div class="rz-bar" id="rzbar"><butto
 function rmRows(){const r=rzGet(RM.id);const d=rzVer(r,RM.ver).d;return {d,c:rzCheck(d,RM.total)}}
 function rmList(){const {d,c}=rmRows();const box=document.getElementById('rm_list');if(!box)return;
 box.innerHTML=d.phasen.map((p,pi)=>`<div class="cap nm" style="margin:16px 0 8px;text-transform:none;letter-spacing:0;font-size:.9rem">${esc(p.name)}</div><div class="card">${p.z.map((z,zi)=>{const x=c.rows.find(a=>a.pi===pi&&a.zi===zi);const soll=rzR(x.need);const ist=RM.ist[z.id];
-return `<div class="rm-r"><input type="checkbox" id="rmc_${z.id}" ${RM.done[z.id]?'checked':''} onchange="rmChk('${z.id}',this.checked)" aria-label="Eingewogen"><div class="t" ${x.st==='dens'?`onclick="rzDens('${x.item.id}','draw()')"`:''}><b class="nm">${esc(rzName(z)||'Zutat')}</b><div class="s"><span class="dot ${rzDot(x.st)}"></span>${rzStTxt(x)||'&nbsp;'}</div></div><div class="rm-soll">${rzG(soll)}<small> g</small></div><input class="rm-ist" inputmode="decimal" enterkeyhint="next" placeholder="${rzIv(soll)}" value="${ist!=null?rzIv(ist):''}" oninput="rmIst('${z.id}',this.value)" onfocus="rmFoc(this)" onkeydown="rmKey(event,this)" aria-label="Ist-Einwaage"></div>`}).join('')}</div>`).join('');rmProg()}
+return `<div class="rm-r"><input type="checkbox" id="rmc_${z.id}" ${RM.done[z.id]?'checked':''} onchange="rmChk('${z.id}',this.checked)" aria-label="Eingewogen"><div class="t" ${x.st==='dens'?`onclick="rzDens('${x.item.id}',()=>draw())"`:''}><b class="nm">${esc(rzName(z)||'Zutat')}</b><div class="s"><span class="dot ${rzDot(x.st)}"></span>${rzStTxt(x)||'&nbsp;'}</div></div><div class="rm-soll">${rzG(soll)}<small> g</small></div><input class="rm-ist" inputmode="decimal" enterkeyhint="next" placeholder="${rzIv(soll)}" value="${ist!=null?rzIv(ist):''}" oninput="rmIst('${z.id}',this.value)" onfocus="rmFoc(this)" onkeydown="rmKey(event,this)" aria-label="Ist-Einwaage"></div>`}).join('')}</div>`).join('');rmProg()}
 function rmProg(){const {d}=rmRows();const all=d.phasen.flatMap(p=>p.z);const n=all.filter(z=>RM.done[z.id]).length;const e=document.getElementById('rm_prog');if(e)e.innerHTML=`<div class="s" style="margin:12px 0 4px">${n} von ${all.length} Zutaten eingewogen</div><div class="bar" style="margin-top:0"><div style="width:${all.length?n/all.length*100:0}%"></div></div>`}
 function rmTot(v){const n=num(v);if(!(n>0))return;RM.total=n;RM.ist={};rmList()}
 function rmChk(zid,on){RM.done[zid]=on;RM.touched=true;rmProg()}
@@ -209,7 +209,7 @@ function rmFinish(){const {d,c}=rmRows();const lines=c.rows.map(x=>({x,use:RM.is
 const undone=lines.filter(l=>!RM.done[l.x.z.id]).length;
 const anyAb=lines.some(l=>l.x.item&&rzBase(l.x.item,l.use)!=null);
 const prev=lines.filter(l=>l.x.item).map(l=>{const i=l.x.item;const b=rzBase(i,l.use);
-if(b==null)return anyAb?`<div class="rz-dl"><span class="nm">${esc(i.name)}</span><span class="s">${i.unk?'Menge unbekannt':`<button class="lnk" onclick="rzDens('${i.id}','rmFinish()')">Dichte eintragen</button>`}</span></div>`:'';
+if(b==null)return anyAb?`<div class="rz-dl"><span class="nm">${esc(i.name)}</span><span class="s">${i.unk?'Menge unbekannt':`<button class="lnk" onclick="rzDens('${i.id}',()=>rmFinish())">Dichte eintragen</button>`}</span></div>`:'';
 return `<div class="rz-dl"><span class="nm">${esc(i.name)}</span><span>−${rzG(l.use)} g${b>i.total+1e-9?' <small class="amb">Lager reicht nicht</small>':''}</span></div>`}).join('');
 openSheet(`<h2>Fertig gemischt</h2>${undone?`<div class="hint" style="margin:0 0 8px">${undone} Zutat${undone>1?'en sind':' ist'} noch nicht abgehakt. Es gelten die Sollwerte, wenn du keine Ist-Einwaage eingetragen hast.</div>`:''}
 <div class="cap">Lagerabzug</div>${anyAb?prev:'<div class="s">Im Lager sind für diese Zutaten keine abziehbaren Mengen bekannt. Es wird nichts abgezogen.</div>'}

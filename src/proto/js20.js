@@ -32,4 +32,4 @@ openSheet(`<h2 class="nm">${esc(i.name)}</h2><div style="font-size:.92rem;line-h
 <label class="fld"><span>Dichte (g/ml)</span><input id="dn" inputmode="decimal" placeholder="z. B. 0,92" value="${i.dens>0?nf(i.dens,3):''}"></label>
 <div class="btns"><button class="btn" onclick="rzDensSave()">Speichern</button><button class="btn sec" onclick="closeSheet()">Abbrechen</button></div>`)}
 function rzDensSave(){const i=getI(RZDN.id);const n=num(val('dn'));if(!(n>0.3&&n<3)){toast('Bitte eine Dichte zwischen 0,3 und 3 eintragen');return}
-i.dens=n;i.chg=today();save();closeSheet();const a=RZDN.after;RZDN=null;toast('Dichte gespeichert');if(a)new Function(a)()}
+i.dens=n;i.chg=today();save();closeSheet();const a=RZDN.after;RZDN=null;toast('Dichte gespeichert');if(a)a()}
