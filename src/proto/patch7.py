@@ -25,11 +25,18 @@ LANGS='{en:{dict:%s,pats:%s},es:{dict:%s,pats:%s}}'%(json.dumps(EN,ensure_ascii=
 # --- Zusammensetzen
 t=rd('tpl7_quelle.html')
 names=[l for l in rd('js_reihenfolge.txt').split('\n') if l]
-js='\n'.join(rd(n) for n in names)
+js='\n'.join('/*@@TEIL %s@@*/\n'%n[:-3]+rd(n) for n in names)
 css=rd('css_zusatz.css')+rd('css18.css')+rd('css23.css')
 for k,v in (('/*@@INCLUDE_QR@@*/',rd('qr.js')),('/*@@INCLUDE_JS@@*/',js),('/*@@INCLUDE_CSS@@*/',css),('/*@@INCLUDE_SY@@*/',json.dumps(SY,ensure_ascii=False)),('/*@@INCLUDE_LANGS@@*/',LANGS)):
     assert t.count(k)==1,k
     t=t.replace(k,v)
+# Teile für die Aufteilung in Einzeldateien (build_netlify.py); die Einzeldatei tpl6.html bleibt wie bisher
+M=re.compile(r'/\*@@TEIL ([\w-]+)@@\*/\n')
+p=M.split(t)
+kopf=p[0];teile=[[p[i],p[i+1]] for i in range(1,len(p),2)]
+ende=teile[-1][1].index('</script>');fuss=teile[-1][1][ende:];teile[-1][1]=teile[-1][1][:ende]
+json.dump({'kopf':kopf,'teile':teile,'fuss':fuss},open('teile.json','w',encoding='utf-8'),ensure_ascii=False)
+t=M.sub('',t)
 open('tpl6.html','w',encoding='utf-8',newline='').write(t)
 print('ok',len(t),len(SY),'Symbole',len(EN),'Texte')
 rows=[('de','en','es')]+[(k,EN[k],ES.get(k,'')) for k in sorted(EN)]

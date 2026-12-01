@@ -12,14 +12,15 @@ Eine App mit zwei Seiten (Lager und Rezeptbuch, Register im Kopf). Aktueller Sta
 ## Quellen & Build
 Alles liegt im Repo unter `src/`. Neuer Chat:
 1. Repo klonen (add_repo PythonHeinz/INCIheinz-app), `cd src && ./build.sh`
-2. Ergebnis: `/mnt/user-data/outputs/netlify/{index.html,sw.js,katalog.json}`
+2. Ergebnis (seit Phase 3c-2b als Einzeldateien): `/mnt/user-data/outputs/netlify/{index.html, css/app.css, js/*.js (61), sw.js, katalog.json, lib/}`
 3. Test: Playwright gegen `file:///mnt/user-data/outputs/netlify/index.html` (Beispiele in `src/tests/`)
-4. Veröffentlichen: die drei Dateien ins Repo-Wurzelverzeichnis kopieren, committen, `git push origin HEAD:main`.
+4. Veröffentlichen: den ganzen Satz (index.html, css/, js/, sw.js, katalog.json, lib/) ins Repo-Wurzelverzeichnis kopieren – nie nur einzelne Dateien –, committen, `git push origin HEAD:main`.
 
-Pipeline (seit 01.12.2026, Phase 3c-1): `tpl7_quelle.html` + `js_reihenfolge.txt` + `jsN.js` + `css_zusatz.css`/`css18.css`/`css23.css` + `qr.js` → `patch7.py` (setzt nur noch zusammen, keine Textersetzungen mehr) → `patch6.py` (Symbole) → `patch4.py` (i18n über `i18n7.py`: N7-Wörterbuch, P7-Regex) → `build_netlify.py`. Änderungen am Code gehören direkt in die Quelldateien (kein `R(alt,neu)` mehr). Prüfung `node --check chk.js`.
+Pipeline (seit 01.12.2026, Phase 3c-1): `tpl7_quelle.html` + `js_reihenfolge.txt` + `jsN.js` + `css_zusatz.css`/`css18.css`/`css23.css` + `qr.js` → `patch7.py` (setzt zusammen, keine Textersetzungen; erzeugt Symboltabelle SY aus `src/symbole` und Sprachtabellen LANGS aus `i18n_es.py`/`i18n7.py`; schreibt `tpl6.html` und `teile.json`) → `build_netlify.py` (Einzeldateien `js/<teil>.js`, `css/app.css`, `index.html` mit Skript-Liste, `sw.js` mit Dateiliste und Cache-Name `inciheinz-v<Version>-<Build>`). `patch6.py`/`patch4.py` gibt es seit 3c-2a nicht mehr. Änderungen am Code gehören direkt in die Quelldateien (kein `R(alt,neu)` mehr). Prüfung `node --check chk.js`.
 
 ## Fallstricke
-- Nach dem Bauen `/mnt/user-data/outputs/netlify/index.html` (und bei Änderung `sw.js`) in die Repo-Wurzel kopieren, sonst liefert die App den alten Stand aus (08.11.2026 passiert). Die laufende App meldet eine neue Version per Banner „Neue Version verfügbar“ (js14, Meta `inci-build` wird bei jedem Build neu gesetzt); Schließen und zweimal Öffnen genügt ebenfalls (Service Worker lädt im Hintergrund nach).
+- Service Worker (seit 3c-2b): Alle Dateien einer Version liegen in einem eigenen Cache, Dateien kommen immer daraus (kein Mischstand). Neue Version = neuer `sw.js` (Build-Kennung steckt drin) → er lädt alles vor und übernimmt dann. Der Knopf „Aktualisieren“ (`updApply` in js14) stößt das an und lädt erst nach der Übernahme neu. Nie nur `index.html` oder einzelne `js/`-Dateien austauschen. Skripte laden relativ zum Dokument; dynamische Importe daher mit `new URL('lib/…',document.baseURI)` (js56).
+- Nach dem Bauen den ganzen Satz aus `/mnt/user-data/outputs/netlify/` in die Repo-Wurzel kopieren, sonst liefert die App den alten Stand aus (08.11.2026 passiert). Die laufende App meldet eine neue Version per Banner „Neue Version verfügbar“ (js14, Meta `inci-build` wird bei jedem Build neu gesetzt); Schließen und zweimal Öffnen genügt ebenfalls (Service Worker lädt im Hintergrund nach).
 - Build aus sauberem Klon: `src/proto/es_vals.txt` (spanische Texte in Reihenfolge der EN-Schlüssel) ist Teil des Repos; `build.sh` legt die nötigen Ordner und Startdateien selbst an.
 - R()-Patches treffen auch Text in neuen js-Dateien: gepatchte Strings nicht in js16/js17 wiederholen; Zählfehler = AssertionError.
 - (entfällt seit 3c-1: `p7b.py` gibt es nicht mehr; Quelltext direkt in den Dateien ändern.)

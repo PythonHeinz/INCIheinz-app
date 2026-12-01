@@ -11,8 +11,7 @@ async function upd55Go(){
 const b=document.getElementById('upd55b');if(!b||b.disabled)return;
 if(UPD55){/* neue Version liegt bereit: einspielen */
 b.disabled=true;upd55Set('Aktualisiere …','','');
-try{const ks=(await caches.keys()).filter(k=>k.startsWith('inciheinz-v'));for(const k of ks){const c=await caches.open(k);await c.put(new URL('index.html',location.href).href,UPD55.res.clone());await c.put(new URL('./',location.href).href,UPD55.res.clone())}}catch(e){}
-location.reload();return}
+await updApply();return}
 if(!location.protocol.startsWith('http')){upd55Set('Nach Update suchen','Updates gibt es nur in der installierten App, nicht in der Vorschau.','warn');return}
 if(!navigator.onLine){upd55Set('Nach Update suchen','Keine Internetverbindung. Prüfe die Verbindung und versuche es noch einmal.','err');return}
 b.disabled=true;upd55Set('Prüfe …','','');

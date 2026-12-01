@@ -2,7 +2,7 @@
    save() schreibt wie bisher. Zusätzlich wird der Zustand nach 2 s Ruhe in die neue Speicherschicht (lib/speicher.js)
    gespiegelt und mit S verglichen. Gelesen wird weiter aus dem alten Speicher. Fehler ändern nie etwas am Alten. */
 var SP56={st:'aus',quelle:'',t:null,busy:false,dirty:false,sp:null,mod:null,info:''};
-async function sp56Init(){if(SP56.sp)return;SP56.mod=await import('./lib/speicher.js');SP56.sp=await SP56.mod.oeffnen()}
+async function sp56Init(){if(SP56.sp)return;SP56.mod=await import(new URL('lib/speicher.js',document.baseURI).href);SP56.sp=await SP56.mod.oeffnen()}
 /* Beim Start: Stimmt der neue Speicher nachweislich mit dem alten Datensatz überein (Fingerabdruck), wird S aus dem neuen gelesen,
    sonst aus dem alten. Der alte Datensatz wird weiter geschrieben (Rückweg). */
 async function sp56Pick(v){try{if(!location.protocol.startsWith('http'))return v;await sp56Init();const fp=await SP56.sp.einstellung('_fp');
